@@ -116,7 +116,7 @@ public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUs
     private boolean isLegalMove(GamePosition position, Move move) {
         return pieceAt(position, move) != null
                 && pieceAt(position, move).color() == position.state().side()
-                && this.moveValidator.isValid(position.board(), move);
+                && this.moveValidator.isValid(position, move);
     }
 
     private Piece pieceAt(GamePosition position, Move move) {

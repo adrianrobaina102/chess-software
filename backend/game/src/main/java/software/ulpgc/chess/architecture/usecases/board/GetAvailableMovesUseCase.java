@@ -43,7 +43,7 @@ public class GetAvailableMovesUseCase implements UseCase<GetAvailableMovesUseCas
         if (!isTurnPiece(position, square)) {
             return List.of();
         }
-        return process(this.validator.validMoves(position.board(), square));
+        return process(this.validator.validMoves(position, square));
     }
 
     private List<String> process(List<Square> squares) {
