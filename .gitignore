@@ -46,3 +46,4 @@ build/
 ### Runtime game files ###
 games/
 *.db
+*.db-journal
