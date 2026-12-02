@@ -3,6 +3,7 @@ package software.ulpgc.chess;
 import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
+import software.ulpgc.chess.architecture.ports.out.*;
 import software.ulpgc.chess.architecture.usecases.game.CreateGameUseCase;
 import software.ulpgc.chess.architecture.usecases.board.GetAvailableMovesUseCase;
 import software.ulpgc.chess.architecture.usecases.board.GetGameStatusUseCase;
@@ -15,11 +16,6 @@ import software.ulpgc.chess.architecture.ports.in.GamePositionDeserializer;
 import software.ulpgc.chess.architecture.ports.in.MoveDeserializer;
 import software.ulpgc.chess.architecture.ports.in.PositionDeserializer;
 import software.ulpgc.chess.architecture.ports.in.StateDeserializer;
-import software.ulpgc.chess.architecture.ports.out.BoardSerializer;
-import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
-import software.ulpgc.chess.architecture.ports.out.GameStore;
-import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
-import software.ulpgc.chess.architecture.ports.out.StateSerializer;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.*;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.*;
@@ -58,7 +54,7 @@ public class Main {
 
         // 2. Casos de uso (Pure DI)
         GetInitialBoardUseCase getInitialBoardUseCase = new GetInitialBoardUseCase(gamePositionSerializer);
-        CreateGameUseCase createGameUseCase = new CreateGameUseCase(gameStore, gamePositionSerializer);
+        CreateGameUseCase createGameUseCase = new CreateGameUseCase(gamePositionSerializer, gameStore::save);
         GetGameUseCase getGameUseCase = GetGameUseCase.builder()
                 .gameStore(gameStore)
                 .serializer(gamePositionSerializer)
@@ -74,6 +70,7 @@ public class Main {
                 .gamePositionSerializer(gamePositionSerializer)
                 .checkDetector(checkDetector)
                 .positionSerializer(positionSerializer)
+                .gameListener(gameStore::save)
                 .build();
         MovePieceUseCase movePieceUseCase = new MovePieceUseCase(gamePositionDeserializer, moveDeserializer, gamePositionSerializer, moveValidator);
         GetAvailableMovesUseCase getAvailableMovesUseCase = new GetAvailableMovesUseCase(

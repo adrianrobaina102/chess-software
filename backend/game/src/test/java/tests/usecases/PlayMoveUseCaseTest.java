@@ -43,15 +43,16 @@ public class PlayMoveUseCaseTest {
         CheckDetector checkDetector = new CheckDetector(pseudoLegal);
         MoveValidator moveValidator = new ChessMoveValidator(pseudoLegal, checkDetector);
         GameStatusEvaluator statusEvaluator = new GameStatusEvaluator(moveValidator, checkDetector);
-        return new PlayMoveUseCase(
-                statusEvaluator,
-                fakeStore,
-                new UciMoveDeserializer(),
-                moveValidator,
-                new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer()),
-                checkDetector,
-                new AlgebraicPositionSerializer()
-        );
+        return PlayMoveUseCase.builder()
+                .gameStatusEvaluator(statusEvaluator)
+                .gameStore(fakeStore)
+                .moveDeserializer(new UciMoveDeserializer())
+                .moveValidator(moveValidator)
+                .gamePositionSerializer(new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer()))
+                .checkDetector(checkDetector)
+                .positionSerializer(new AlgebraicPositionSerializer())
+                .gameListener(fakeStore::save)
+                .build();
     }
 
     @Test

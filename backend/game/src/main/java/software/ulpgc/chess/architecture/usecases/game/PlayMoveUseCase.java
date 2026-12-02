@@ -1,5 +1,6 @@
 package software.ulpgc.chess.architecture.usecases.game;
 
+import software.ulpgc.chess.architecture.ports.out.GameListener;
 import software.ulpgc.chess.architecture.usecases.UseCase;
 
 import software.ulpgc.chess.architecture.domain.CheckDetector;
@@ -13,7 +14,6 @@ import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
 import software.ulpgc.chess.architecture.ports.out.GameStore;
 import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
 
-import javax.swing.text.Position;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
@@ -29,7 +29,9 @@ public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUs
     private final CheckDetector checkDetector;
     private final PositionSerializer positionSerializer;
 
-    public PlayMoveUseCase(GameStatusEvaluator gameStatusEvaluator, GameStore gameStore, MoveDeserializer moveDeserializer, MoveValidator moveValidator, GamePositionSerializer gamePositionSerializer, CheckDetector checkDetector, PositionSerializer positionSerializer) {
+    private final GameListener gameListener;
+
+    public PlayMoveUseCase(GameStatusEvaluator gameStatusEvaluator, GameStore gameStore, MoveDeserializer moveDeserializer, MoveValidator moveValidator, GamePositionSerializer gamePositionSerializer, CheckDetector checkDetector, PositionSerializer positionSerializer, GameListener gameListener) {
         this.gameStatusEvaluator = gameStatusEvaluator;
         this.gameStore = gameStore;
         this.moveDeserializer = moveDeserializer;
@@ -37,6 +39,7 @@ public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUs
         this.gamePositionSerializer = gamePositionSerializer;
         this.checkDetector = checkDetector;
         this.positionSerializer = positionSerializer;
+        this.gameListener = gameListener;
     }
     public static PlayMoveUseCase.Builder builder() {
         return new PlayMoveUseCase.Builder();
@@ -49,6 +52,7 @@ public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUs
         private GamePositionSerializer gamePositionSerializer;
         private CheckDetector checkDetector;
         private PositionSerializer positionSerializer;
+        private GameListener gameListener;
         public Builder gameStatusEvaluator(GameStatusEvaluator gameStatusEvaluator) {
             this.gameStatusEvaluator = gameStatusEvaluator;
             return this;
@@ -77,6 +81,10 @@ public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUs
             this.positionSerializer = positionSerializer;
             return this;
         }
+        public Builder gameListener(GameListener gameListener) {
+            this.gameListener = gameListener;
+            return this;
+        }
         public PlayMoveUseCase build() {
             return new PlayMoveUseCase(
                     Objects.requireNonNull(gameStatusEvaluator, "gameStatusEvaluator is required"),
@@ -85,7 +93,8 @@ public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUs
                     Objects.requireNonNull(moveValidator, "moveValidator is required"),
                     Objects.requireNonNull(gamePositionSerializer, "gamePositionSerializer is required"),
                     Objects.requireNonNull(checkDetector, "checkDetector is required"),
-                    Objects.requireNonNull(positionSerializer, "positionSerializer is required")
+                    Objects.requireNonNull(positionSerializer, "positionSerializer is required"),
+                    Objects.requireNonNull(gameListener, "gameListener is required")
             );
         }
     }
@@ -99,7 +108,7 @@ public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUs
             throw new IllegalArgumentException("Movimiento inválido: " + input.move());
         }
         GamePosition next = position.move(move);
-        this.gameStore.save(input.idGame(), next);
+        this.gameListener.onGameUpdated(input.idGame(), next);
         return GetGameUseCase.toOutput(
                 input.idGame(), next, this.gamePositionSerializer, this.gameStatusEvaluator, this.checkDetector, this.positionSerializer
         );

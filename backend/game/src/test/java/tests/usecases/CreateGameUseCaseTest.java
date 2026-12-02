@@ -33,8 +33,8 @@ public class CreateGameUseCaseTest {
             }
         };
         CreateGameUseCase useCase = new CreateGameUseCase(
-                fakeStore,
-                new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer())
+                new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer()),
+                fakeStore::save
         );
 
         CreateGameUseCase.Output output = useCase.execute();
