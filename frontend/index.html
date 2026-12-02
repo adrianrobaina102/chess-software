@@ -29,6 +29,22 @@
                 <div class="actions">
                     <button id="reset-btn" class="btn primary">Reiniciar Tablero</button>
                 </div>
+
+                <div class="auth-panel">
+                    <div id="auth-logged-out">
+                        <input type="text" id="auth-username" placeholder="Usuario">
+                        <input type="password" id="auth-password" placeholder="Contraseña">
+                        <div class="auth-actions">
+                            <button id="login-btn" class="btn">Entrar</button>
+                            <button id="register-btn" class="btn">Registrarse</button>
+                        </div>
+                    </div>
+                    <div id="auth-logged-in" hidden>
+                        <span id="auth-user-label"></span>
+                        <button id="logout-btn" class="btn">Cerrar sesión</button>
+                    </div>
+                    <div id="auth-message" class="auth-message"></div>
+                </div>
             </aside>
         </section>
     </main>

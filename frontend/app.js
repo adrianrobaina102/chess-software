@@ -6,6 +6,7 @@ const PIECE_SYMBOLS = {
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const GAME_STORAGE_KEY = 'chess.gameId';
+const AUTH_STORAGE_KEY = 'chess.authSession';
 
 class ChessGameClient {
     constructor(apiClient = new ChessApiClient()) {
@@ -14,6 +15,15 @@ class ChessGameClient {
         this.fenInput = document.getElementById('fen-display');
         this.turnIndicator = document.getElementById('turn-indicator');
         this.resetButton = document.getElementById('reset-btn');
+        this.authLoggedOut = document.getElementById('auth-logged-out');
+        this.authLoggedIn = document.getElementById('auth-logged-in');
+        this.authUsername = document.getElementById('auth-username');
+        this.authPassword = document.getElementById('auth-password');
+        this.authUserLabel = document.getElementById('auth-user-label');
+        this.authMessage = document.getElementById('auth-message');
+        this.loginButton = document.getElementById('login-btn');
+        this.registerButton = document.getElementById('register-btn');
+        this.logoutButton = document.getElementById('logout-btn');
 
         this.gameId = null;
         this.currentFen = '';
@@ -27,7 +37,52 @@ class ChessGameClient {
 
     async init() {
         this.resetButton.addEventListener('click', () => this.createNewGame());
+        this.loginButton.addEventListener('click', () => this.handleAuth('login'));
+        this.registerButton.addEventListener('click', () => this.handleAuth('register'));
+        this.logoutButton.addEventListener('click', () => this.logout());
+        this.renderAuthState();
         await this.loadOrCreateGame();
+    }
+
+    renderAuthState() {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        const session = raw ? JSON.parse(raw) : null;
+        if (session && session.username) {
+            this.authLoggedOut.hidden = true;
+            this.authLoggedIn.hidden = false;
+            this.authUserLabel.textContent = `Jugador: ${session.username}`;
+        } else {
+            this.authLoggedOut.hidden = false;
+            this.authLoggedIn.hidden = true;
+            this.authUserLabel.textContent = '';
+        }
+    }
+
+    async handleAuth(action) {
+        const username = this.authUsername.value.trim();
+        const password = this.authPassword.value;
+        this.authMessage.textContent = '';
+        try {
+            const result = action === 'register'
+                ? await this.apiClient.register(username, password)
+                : await this.apiClient.login(username, password);
+            if (!result.ok) {
+                this.authMessage.textContent = result.error;
+                return;
+            }
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(result.data));
+            this.authPassword.value = '';
+            this.renderAuthState();
+        } catch (error) {
+            console.error('Auth error:', error);
+            this.authMessage.textContent = 'Error conectando con auth-service (7071)';
+        }
+    }
+
+    logout() {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        this.authMessage.textContent = '';
+        this.renderAuthState();
     }
 
     async loadOrCreateGame() {
