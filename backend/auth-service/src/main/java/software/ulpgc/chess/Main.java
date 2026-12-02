@@ -15,13 +15,19 @@ import software.ulpgc.chess.infrastructure.adapters.RegisterUserEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.Sha256PasswordHasher;
 import software.ulpgc.chess.infrastructure.adapters.SqlUserStore;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class Main {
     public static void main(String[] args) throws SQLException {
-        Connection connection = DriverManager.getConnection("jdbc:sqlite:auth.db");
+        String dbPath = System.getenv().getOrDefault("AUTH_DB_PATH", "db/sqlite/auth.db");
+        File dbFile = new File(dbPath);
+        if (dbFile.getParentFile() != null) {
+            dbFile.getParentFile().mkdirs();
+        }
+        Connection connection = DriverManager.getConnection("jdbc:sqlite:" + dbPath);
         UserStore userStore = new SqlUserStore(connection, new SqliteDialect());
         PasswordHasher passwordHasher = new Sha256PasswordHasher();
         TokenProvider tokenProvider = new HmacTokenProvider("chess-auth-secret", 3_600_000L);

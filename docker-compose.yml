@@ -1,0 +1,22 @@
+services:
+  game-service:
+    image: maven:3.9-eclipse-temurin-25
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - ./games:/app/games
+    ports:
+      - "7070:7070"
+    command: mvn -f backend/game/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+
+  auth-service:
+    image: maven:3.9-eclipse-temurin-25
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - ./db/sqlite:/app/db/sqlite
+    environment:
+      - AUTH_DB_PATH=/app/db/sqlite/auth.db
+    ports:
+      - "7071:7071"
+    command: mvn -f backend/auth-service/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
