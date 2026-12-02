@@ -4,28 +4,28 @@ Resumen del estado actual y de las tareas pendientes, ordenadas por área con su
 
 ---
 
-## ✅ Ya completado (`v5.0.0` — `backend/game` + `frontend/`)
+## ✅ Ya completado (`v5.0.0+` — `backend/game` + `frontend/`)
 
 - Modelo de dominio inmutable (`GamePosition`, `Board`, `Square`, `Move`, `Piece`, `Color`, `File`, `Rank`, `State`, `CastlingRight`, `GameStatus`).
 - Serializadores y deserializadores FEN, UCI y notación algebraica.
 - Reglas de movimiento por pieza (`RookRule`, `BishopRule`, `QueenRule`, `KingRule`, `KnightRule`, `PawnRule`) con `SlidingPathGenerator` y `SingleStepPathGenerator`.
-- Validación de jugadas legales con detección de jaque, jaque mate y ahogado (`PseudoLegalMoveValidator`, `CheckDetector`, `ChessMoveValidator`, `GameStatusEvaluator`).
-- Persistencia de partidas en disco (`GameStore` + `FileGameStore`).
+- Validación de jugadas legales con detección de jaque, jaque mate, ahogado (`PseudoLegalMoveValidator`, `CheckDetector`, `ChessMoveValidator`, `GameStatusEvaluator`), coronación automática a Reina y **enroque completo** (`CastlingRule` + `State.canCastle` + `GamePosition`).
+- Persistencia de partidas en disco (`GameStore` + `FileGameStore`) y patrón Observer (`GameListener`) en creación y jugadas.
 - Casos de uso organizados en `usecases/board/` y `usecases/game/`, y adaptadores de entrada en `adapters/in/rest/` y `adapters/in/deserializers/`.
 - API REST completa de partidas (`POST /api/games`, `GET /api/games`, `PUT /api/games`) con manejo de errores `400`/`404`, junto a los endpoints `/api/board/*`.
-- Frontend SPA conectado a `/api/games` con `localStorage` (recupera partida tras F5), indicador de turno, resaltado de jugadas válidas/capturas y aviso visual de jaque, mate y ahogado.
-- Suite de **67 tests unitarios** (JUnit 5 + AssertJ) en verde y diagrama `.drawio` actualizado.
+- Frontend SPA desacoplado (`ChessApiClient` en `api.js` + `ChessGameClient` en `app.js`) con `localStorage` (recupera partida tras F5), indicador de turno, resaltado de jugadas válidas/capturas y aviso visual de jaque, mate y ahogado.
+- Suite de **80 tests unitarios** (JUnit 5 + AssertJ) en verde y diagrama `.drawio` actualizado.
 
 ---
 
 ## 📋 Tareas pendientes
 
-### 1. Reglas de ajedrez avanzadas (`backend/game` + `frontend/`)
+### 1. Reglas de ajedrez avanzadas *(aparcado por ahora)* (`backend/game` + `frontend/`)
 
 | Tarea | Dificultad | Qué aporta |
 | :--- | :---: | :--- |
-| **Promoción de peón** | **Media** | Permite coronar al llegar a la última fila (UCI tipo `e7e8q` + selector visual). |
-| **Enroque y captura al paso (*en passant*)** | **Media-Alta** | Completa las reglas oficiales del ajedrez usando `State` (`castlingRights` y casilla *en passant*). |
+| **Selector de coronación (`q/r/b/n`)** *(aparcado)* | **Media** | Permite elegir Dama, Torre, Alfil o Caballo al coronar (ahora corona a Reina automáticamente). |
+| **Captura al paso (*en passant*)** *(aparcado)* | **Media-Alta** | Completa las reglas oficiales del ajedrez usando casilla *en passant* en `State`. |
 
 ---
 
