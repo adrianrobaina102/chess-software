@@ -1,0 +1,54 @@
+package software.ulpgc.chess;
+
+import com.google.gson.Gson;
+import io.javalin.Javalin;
+import software.ulpgc.chess.architecture.ports.PasswordHasher;
+import software.ulpgc.chess.architecture.ports.TokenProvider;
+import software.ulpgc.chess.architecture.ports.UserRegisteredListener;
+import software.ulpgc.chess.architecture.ports.UserStore;
+import software.ulpgc.chess.architecture.usecases.AuthenticateUserUseCase;
+import software.ulpgc.chess.architecture.usecases.RegisterUserUseCase;
+import software.ulpgc.chess.infrastructure.Dialect.SqliteDialect;
+import software.ulpgc.chess.infrastructure.adapters.AuthenticateUserEndPoint;
+import software.ulpgc.chess.infrastructure.adapters.HmacTokenProvider;
+import software.ulpgc.chess.infrastructure.adapters.RegisterUserEndPoint;
+import software.ulpgc.chess.infrastructure.adapters.Sha256PasswordHasher;
+import software.ulpgc.chess.infrastructure.adapters.SqlUserStore;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class Main {
+    public static void main(String[] args) throws SQLException {
+        Connection connection = DriverManager.getConnection("jdbc:sqlite:auth.db");
+        UserStore userStore = new SqlUserStore(connection, new SqliteDialect());
+        PasswordHasher passwordHasher = new Sha256PasswordHasher();
+        TokenProvider tokenProvider = new HmacTokenProvider("chess-auth-secret", 3_600_000L);
+        Gson gson = new Gson();
+
+        UserRegisteredListener onUserRegistered = user -> {
+            try {
+                userStore.save(user);
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+            System.out.println("Usuario registrado: " + user.username());
+        };
+
+        RegisterUserUseCase registerUseCase = new RegisterUserUseCase(
+                userStore, passwordHasher, tokenProvider, onUserRegistered
+        );
+        AuthenticateUserUseCase authenticateUseCase = new AuthenticateUserUseCase(
+                userStore, passwordHasher, tokenProvider
+        );
+
+        Javalin app = Javalin.create().start(7071);
+        new RegisterUserEndPoint(registerUseCase, gson).execute(app);
+        new AuthenticateUserEndPoint(authenticateUseCase, gson).execute(app);
+
+        System.out.println("Auth-service iniciado en http://localhost:7071");
+        System.out.println(" - Registro: POST http://localhost:7071/api/register");
+        System.out.println(" - Login:    POST http://localhost:7071/api/auth/login");
+    }
+}
