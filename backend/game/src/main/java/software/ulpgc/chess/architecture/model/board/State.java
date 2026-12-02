@@ -20,6 +20,10 @@ public record State (Color side, Set<CastlingRight> castlingRights) {
     public static State init(){
         return new State(Color.White, EnumSet.allOf(CastlingRight.class));
     }
+    public boolean canCastle(CastlingRight right) {
+        return castlingRights.contains(right);
+    }
+
     public State nextTurn(Move move) {
         Color next = (side == Color.White) ? Color.Black : Color.White;
         return new State(next, updateCastlingRights(move));
