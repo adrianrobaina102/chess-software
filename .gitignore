@@ -45,3 +45,4 @@ build/
 
 ### Runtime game files ###
 games/
+*.db
