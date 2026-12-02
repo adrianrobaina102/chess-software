@@ -8,7 +8,8 @@ const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const GAME_STORAGE_KEY = 'chess.gameId';
 
 class ChessGameClient {
-    constructor() {
+    constructor(apiClient = new ChessApiClient()) {
+        this.apiClient = apiClient;
         this.boardElement = document.getElementById('board');
         this.fenInput = document.getElementById('fen-display');
         this.turnIndicator = document.getElementById('turn-indicator');
@@ -33,9 +34,8 @@ class ChessGameClient {
         const savedId = localStorage.getItem(GAME_STORAGE_KEY);
         if (savedId) {
             try {
-                const response = await fetch(`/api/games?id=${encodeURIComponent(savedId)}`);
-                if (response.ok) {
-                    const data = await response.json();
+                const data = await this.apiClient.getGame(savedId);
+                if (data) {
                     this.applyGameState(data);
                     if (this.gameStatus === 'Playing') {
                         this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
@@ -53,11 +53,7 @@ class ChessGameClient {
 
     async createNewGame() {
         try {
-            const response = await fetch('/api/games', { method: 'POST' });
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-            const data = await response.json();
+            const data = await this.apiClient.createGame();
             localStorage.setItem(GAME_STORAGE_KEY, data.idGame);
             this.applyGameState(data);
             this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
@@ -80,11 +76,9 @@ class ChessGameClient {
     }
 
     async fetchAvailableMoves(squareName) {
-        const url = `/api/board/moves?board=${encodeURIComponent(this.currentFen)}&square=${encodeURIComponent(squareName)}`;
         try {
-            const response = await fetch(url);
-            const moves = await response.json();
-            this.availableMoves = new Set(Array.isArray(moves) ? moves : []);
+            const moves = await this.apiClient.getAvailableMoves(this.currentFen, squareName);
+            this.availableMoves = new Set(moves);
             this.renderBoard();
         } catch (error) {
             console.error('Error fetching available moves:', error);
@@ -95,22 +89,16 @@ class ChessGameClient {
 
     async makeMove(fromSquare, toSquare) {
         const uciMove = `${fromSquare}${toSquare}`;
-        const url = `/api/games?id=${encodeURIComponent(this.gameId)}&move=${encodeURIComponent(uciMove)}`;
-
         try {
-            const response = await fetch(url, { method: 'PUT' });
-            if (response.status === 400) {
+            const result = await this.apiClient.playMove(this.gameId, uciMove);
+            if (!result.ok) {
                 this.selectedSquare = null;
                 this.availableMoves.clear();
                 this.renderBoard();
                 this.updateStatusMessage(false, uciMove);
                 return;
             }
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-            const data = await response.json();
-            this.applyGameState(data);
+            this.applyGameState(result.data);
             this.updateStatusMessage(true, uciMove);
         } catch (error) {
             console.error('Error applying move:', error);
