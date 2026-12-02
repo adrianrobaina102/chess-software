@@ -13,7 +13,20 @@
             <p class="subtitle">Frontend Ligero — Arquitectura Hexagonal</p>
         </header>
 
-        <section class="game-panel">
+        <section id="auth-screen" class="auth-screen">
+            <div class="auth-card">
+                <h2>Iniciar sesión o registrarse</h2>
+                <input type="text" id="auth-username" placeholder="Usuario">
+                <input type="password" id="auth-password" placeholder="Contraseña">
+                <div class="auth-actions">
+                    <button id="login-btn" class="btn primary">Entrar</button>
+                    <button id="register-btn" class="btn">Registrarse</button>
+                </div>
+                <div id="auth-message" class="auth-message"></div>
+            </div>
+        </section>
+
+        <section id="game-screen" class="game-panel" hidden>
             <div id="board" class="board"></div>
 
             <aside class="controls">
@@ -31,19 +44,10 @@
                 </div>
 
                 <div class="auth-panel">
-                    <div id="auth-logged-out">
-                        <input type="text" id="auth-username" placeholder="Usuario">
-                        <input type="password" id="auth-password" placeholder="Contraseña">
-                        <div class="auth-actions">
-                            <button id="login-btn" class="btn">Entrar</button>
-                            <button id="register-btn" class="btn">Registrarse</button>
-                        </div>
-                    </div>
-                    <div id="auth-logged-in" hidden>
+                    <div id="auth-logged-in">
                         <span id="auth-user-label"></span>
                         <button id="logout-btn" class="btn">Cerrar sesión</button>
                     </div>
-                    <div id="auth-message" class="auth-message"></div>
                 </div>
             </aside>
         </section>

@@ -228,3 +228,44 @@ header h1 {
 .btn:hover {
     opacity: 0.9;
 }
+
+.auth-screen {
+    display: flex;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+.auth-card {
+    background: #181a1f;
+    border: 1px solid #2e323c;
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.auth-card input {
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid #3a3f4b;
+    background: #111317;
+    color: #f3f4f6;
+}
+
+.auth-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.auth-actions .btn {
+    flex: 1;
+}
+
+.auth-message {
+    color: #f87171;
+    font-size: 0.9rem;
+    min-height: 1.2em;
+}

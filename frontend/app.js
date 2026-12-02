@@ -15,8 +15,8 @@ class ChessGameClient {
         this.fenInput = document.getElementById('fen-display');
         this.turnIndicator = document.getElementById('turn-indicator');
         this.resetButton = document.getElementById('reset-btn');
-        this.authLoggedOut = document.getElementById('auth-logged-out');
-        this.authLoggedIn = document.getElementById('auth-logged-in');
+        this.authScreen = document.getElementById('auth-screen');
+        this.gameScreen = document.getElementById('game-screen');
         this.authUsername = document.getElementById('auth-username');
         this.authPassword = document.getElementById('auth-password');
         this.authUserLabel = document.getElementById('auth-user-label');
@@ -40,22 +40,24 @@ class ChessGameClient {
         this.loginButton.addEventListener('click', () => this.handleAuth('login'));
         this.registerButton.addEventListener('click', () => this.handleAuth('register'));
         this.logoutButton.addEventListener('click', () => this.logout());
-        this.renderAuthState();
-        await this.loadOrCreateGame();
+        if (this.renderAuthState()) {
+            await this.loadOrCreateGame();
+        }
     }
 
     renderAuthState() {
         const raw = localStorage.getItem(AUTH_STORAGE_KEY);
         const session = raw ? JSON.parse(raw) : null;
         if (session && session.username) {
-            this.authLoggedOut.hidden = true;
-            this.authLoggedIn.hidden = false;
+            this.authScreen.hidden = true;
+            this.gameScreen.hidden = false;
             this.authUserLabel.textContent = `Jugador: ${session.username}`;
-        } else {
-            this.authLoggedOut.hidden = false;
-            this.authLoggedIn.hidden = true;
-            this.authUserLabel.textContent = '';
+            return true;
         }
+        this.authScreen.hidden = false;
+        this.gameScreen.hidden = true;
+        this.authUserLabel.textContent = '';
+        return false;
     }
 
     async handleAuth(action) {
@@ -73,6 +75,7 @@ class ChessGameClient {
             localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(result.data));
             this.authPassword.value = '';
             this.renderAuthState();
+            await this.loadOrCreateGame();
         } catch (error) {
             console.error('Auth error:', error);
             this.authMessage.textContent = 'Error conectando con auth-service (7071)';
