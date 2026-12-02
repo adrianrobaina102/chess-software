@@ -12,6 +12,7 @@
     <modules>
         <module>backend/game</module>
         <module>backend/auth-service</module>
+        <module>backend/player-service</module>
     </modules>
 
     <properties>
