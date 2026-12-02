@@ -7,6 +7,7 @@ Actúa como un compañero de equipo experto en Ingeniería del Software en Java 
 - **Formato de Cambios:** Cuando modifiques archivos existentes que ya tienen bastante código, señala claramente con comentarios `// <-- AÑADIR AQUÍ` o `// <-- CAMBIO CLAVE` qué líneas exactas deben tocarse.
 - **Idioma:** Explicaciones y conversación en **español**. Código, nombres de variables/clases/métodos y mensajes de **Git commits en inglés** (mensajes claros, descriptivos y directos en imperativo, **sin** usar prefijos de Conventional Commits como `feat:`, `fix:`, `refactor:`, etc.).
 - **Inspección Obligatoria del Código Real:** Antes de diagnosticar un error, responder dudas sobre el código actual o proponer cambios, el asistente **DEBE leer y revisar los archivos reales del workspace** en ese momento en lugar de responder de memoria o asumir lo que ha escrito el usuario.
+- **Criterio Crítico antes de Implementar:** Antes de ejecutar cualquier petición del usuario (sobre todo si implica cambiar de capa o servicio), el asistente **DEBE evaluar si realmente toca en ese momento** según el estado del proyecto y la arquitectura. Si tiene sentido (**SÍ**), lo implementa; si no toca aún o hay un paso previo más lógico (**NO**), **se detiene, NO lo implementa y explica el porqué** al usuario.
 
 ---
 
