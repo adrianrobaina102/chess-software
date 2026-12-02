@@ -17,7 +17,7 @@ public class AuthenticateUserEndPoint implements EndPoint {
 
     @Override
     public void execute(Javalin app) {
-        app.unsafe.routes.post("/api/auth/login", ctx -> handle(ctx));
+        app.post("/api/auth/login", ctx -> handle(ctx));
     }
 
     private void handle(Context ctx) {

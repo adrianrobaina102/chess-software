@@ -22,7 +22,7 @@ public class RegisterUserEndPoint implements EndPoint {
 
     @Override
     public void execute(Javalin app) {
-        app.unsafe.routes.post("/api/register", ctx -> handle(ctx));
+        app.post("/api/register", ctx -> handle(ctx));
     }
 
     private void handle(Context ctx) {

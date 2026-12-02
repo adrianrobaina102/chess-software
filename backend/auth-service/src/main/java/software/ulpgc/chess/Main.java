@@ -43,7 +43,9 @@ public class Main {
                 userStore, passwordHasher, tokenProvider
         );
 
-        Javalin app = Javalin.create().start(7071);
+        Javalin app = Javalin.create(config ->
+                config.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost()))
+        ).start(7071);
         new RegisterUserEndPoint(registerUseCase, gson).execute(app);
         new AuthenticateUserEndPoint(authenticateUseCase, gson).execute(app);
 
