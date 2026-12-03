@@ -1,11 +1,10 @@
 class ChessApiClient {
-    constructor(
-        authBaseUrl = 'http://localhost:7071',
-        playerBaseUrl = 'http://localhost:7072',
-        matchBaseUrl = 'http://localhost:7073') {
-        this.authBaseUrl = authBaseUrl;
-        this.playerBaseUrl = playerBaseUrl;
-        this.matchBaseUrl = matchBaseUrl;
+    constructor() {
+        const viaGateway = window.location.port === '' || window.location.port === '80';
+        this.gameBaseUrl = viaGateway ? '/api/v1/game' : '';
+        this.authBaseUrl = viaGateway ? '/api/v1/auth_service' : 'http://localhost:7071';
+        this.playerBaseUrl = viaGateway ? '/api/v1/player_service' : 'http://localhost:7072';
+        this.matchBaseUrl = viaGateway ? '/api/v1/match_service' : 'http://localhost:7073';
     }
 
     async createMatch(whitePlayerId) {
@@ -86,7 +85,7 @@ class ChessApiClient {
     }
 
     async getGame(id) {
-        const response = await fetch(`/api/games?id=${encodeURIComponent(id)}`);
+        const response = await fetch(`${this.gameBaseUrl}/api/games?id=${encodeURIComponent(id)}`);
         if (response.status === 404) {
             return null;
         }
@@ -97,7 +96,7 @@ class ChessApiClient {
     }
 
     async createGame() {
-        const response = await fetch('/api/games', { method: 'POST' });
+        const response = await fetch(`${this.gameBaseUrl}/api/games`, { method: 'POST' });
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
         }
@@ -105,7 +104,7 @@ class ChessApiClient {
     }
 
     async getAvailableMoves(fen, squareName) {
-        const url = `/api/board/moves?board=${encodeURIComponent(fen)}&square=${encodeURIComponent(squareName)}`;
+        const url = `${this.gameBaseUrl}/api/board/moves?board=${encodeURIComponent(fen)}&square=${encodeURIComponent(squareName)}`;
         const response = await fetch(url);
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
@@ -115,7 +114,7 @@ class ChessApiClient {
     }
 
     async playMove(id, uciMove) {
-        const url = `/api/games?id=${encodeURIComponent(id)}&move=${encodeURIComponent(uciMove)}`;
+        const url = `${this.gameBaseUrl}/api/games?id=${encodeURIComponent(id)}&move=${encodeURIComponent(uciMove)}`;
         const response = await fetch(url, { method: 'PUT' });
         if (response.status === 400) {
             return { ok: false, invalid: true };
