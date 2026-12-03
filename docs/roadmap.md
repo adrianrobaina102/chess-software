@@ -14,7 +14,10 @@ Resumen del estado actual y de las tareas pendientes, ordenadas por área con su
 - Casos de uso organizados en `usecases/board/` y `usecases/game/`, y adaptadores de entrada en `adapters/in/rest/` y `adapters/in/deserializers/`.
 - API REST completa de partidas (`POST /api/games`, `GET /api/games`, `PUT /api/games`) con manejo de errores `400`/`404`, junto a los endpoints `/api/board/*`.
 - Frontend SPA desacoplado (`ChessApiClient` en `api.js` + `ChessGameClient` en `app.js`) con `localStorage` (recupera partida tras F5), indicador de turno, resaltado de jugadas válidas/capturas y aviso visual de jaque, mate y ahogado.
-- Suite de **80 tests unitarios** (JUnit 5 + AssertJ) en verde y diagrama `.drawio` actualizado.
+- Suite de **80 tests unitarios** en `backend/game` + tests en `auth-service` (**9**), `player-service` (**6**) y `match-service` (**7**).
+- Microservicios implementados con SQLite (`db/sqlite/`): `auth-service` (`7071`), `player-service` (`7072`) y `match-service` (`7073`, salas con código y conexión a `game-service`).
+- Balanceador de cargas y descubrimiento de servicios con **Nginx + Consul** (`backend/load-balancer/`) y `WebService` en los 4 servicios.
+- Diagramas `.drawio` actualizados para `game`, `auth-service`, `player-service` y `match-service`.
 
 ---
 
@@ -87,21 +90,16 @@ Regla de oro: **no abrir un frente nuevo sin dejar el anterior compilando y con 
    - Extraer las llamadas HTTP de `ChessGameClient` a un adaptador/servicio propio para cumplir la arquitectura hexagonal ligera en cliente.
 3. *(Opcional si da tiempo)* **Promoción de peón, enroque y *en passant*** usando `GamePosition` y `CastlingRight`.
 
-### Fase 2 — Salas, Usuarios y 2 jugadores (`MatchService`, `PlayerService`, `Auth`/`Register`)
-4. **Servicios de usuario y jugador (`RegisterService`, `AuthService`, `PlayerService`)**:
-   - Separar cuenta persistente en BD (`Register`/`Auth`) de jugador activo en partida (`PlayerService` notificado al registrarse).
-5. **`MatchService` + tiempo real**:
-   - Crear sala, unirse por código, asociar dos jugadores (blancas/negras) a un `id_game` y sincronizar jugadas (WebSocket o polling).
-   - Cubrir tests de error (sala inexistente, sala llena, turno incorrecto).
+### Fase 2 — Salas, Usuarios y 2 jugadores (`MatchService`, `PlayerService`, `Auth`) ✅
+4. **`auth-service`, `player-service` y `match-service`:** implementados con SQLite, tests unitarios y conectados en el frontend.
 
 ### Fase 3 — Infraestructura y Aportación propia
-6. **Balanceador / Gateway con `Nginx`**:
-   - Colocar Nginx delante de los servicios (`/game`, `/match`, `/auth`, frontend estático) para enrutar y balancear carga.
-7. **Aportación propia visible (15% rúbrica)**:
-   - Añadir una mejora clara sobre lo ya montado (ej. historial de jugadas en pantalla, reloj de partida o modo espectador).
+5. **Balanceador / Gateway con `Nginx` + `Consul`:** configurado en `backend/load-balancer/` (falta verificar extremo a extremo con `start.sh` + `check`).
+6. **Aportación propia visible (15% rúbrica):**
+   - Añadir una mejora clara sobre lo ya montado (ej. historial de jugadas en pantalla, reloj de partida o WebSockets en tiempo real).
 
 ### Fase 4 — Cierre y entrega
-8. **Diagrama UML y documentación**:
-   - Exportar el `.jpg` final a `docs/diagrams/chess-backend-class-diagram.jpg`, añadir las 3 capturas obligatorias en `README.md` (tablero, salas, histórico) y documentar arquitectura y límites conocidos.
-9. **GitFlow final**:
+7. **Diagrama UML y documentación:**
+   - Exportar los `.jpg` finales a `docs/diagrams/`, añadir las 3 capturas obligatorias en `README.md` (tablero, salas, histórico) y documentar arquitectura y límites conocidos.
+8. **GitFlow final:**
    - Merge `develop` → `master` y crear el tag de entrega final.
