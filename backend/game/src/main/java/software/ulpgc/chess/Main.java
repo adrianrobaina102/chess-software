@@ -17,6 +17,7 @@ import software.ulpgc.chess.architecture.ports.in.MoveDeserializer;
 import software.ulpgc.chess.architecture.ports.in.PositionDeserializer;
 import software.ulpgc.chess.architecture.ports.in.StateDeserializer;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
+import software.ulpgc.chess.infrastructure.adapters.WebService;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.*;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.*;
 import software.ulpgc.chess.infrastructure.adapters.out.AlgebraicPositionSerializer;
@@ -80,40 +81,41 @@ public class Main {
                 gamePositionDeserializer, gameStatusEvaluator, checkDetector, positionSerializer
         );
 
-        // 3. Servidor Javalin configurado para servir el frontend estÃƒÂ¡tico
-        String frontendPath = resolveFrontendPath();
-        Javalin app = Javalin.create(config -> {
-            config.staticFiles.add(frontendPath, Location.EXTERNAL);
-        }).start(7070);
+        String id = args.length > 0 ? args[0] : "g1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7070;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
-        // 4. Endpoints
-        app.get("/api/board/initial", context -> {
-            new GetInitialBoardEndPoint(getInitialBoardUseCase, context).execute();
-        });
+        new WebService("game_v1", id, host, port, consul, app -> {
+            // 4. Endpoints
+            app.get("/api/board/initial", context -> {
+                new GetInitialBoardEndPoint(getInitialBoardUseCase, context).execute();
+            });
 
-        app.get("/api/board/move", context -> {
-            new MovePieceEndPoint(movePieceUseCase, context).execute();
-        });
+            app.get("/api/board/move", context -> {
+                new MovePieceEndPoint(movePieceUseCase, context).execute();
+            });
 
-        app.get("/api/board/moves", context -> {
-            new GetAvailableMovesEndPoint(getAvailableMovesUseCase, context, gson).execute();
-        });
+            app.get("/api/board/moves", context -> {
+                new GetAvailableMovesEndPoint(getAvailableMovesUseCase, context, gson).execute();
+            });
 
-        app.get("/api/board/status", context -> {
-            new GetGameStatusEndPoint(gson, getGameStatusUseCase, context).execute();
-        });
+            app.get("/api/board/status", context -> {
+                new GetGameStatusEndPoint(gson, getGameStatusUseCase, context).execute();
+            });
 
-        app.post("/api/games", context -> {
-            new CreateGameEndPoint(gson, context, createGameUseCase).execute();
-        });
+            app.post("/api/games", context -> {
+                new CreateGameEndPoint(gson, context, createGameUseCase).execute();
+            });
 
-        app.get("/api/games", context -> {
-            new GetGameEndPoint(gson, context, getGameUseCase).execute();
-        });
+            app.get("/api/games", context -> {
+                new GetGameEndPoint(gson, context, getGameUseCase).execute();
+            });
 
-        app.put("/api/games", context -> {
-            new UpdateGameEndPoint(gson, context, playMoveUseCase).execute();
-        });
+            app.put("/api/games", context -> {
+                new UpdateGameEndPoint(gson, context, playMoveUseCase).execute();
+            });
+        }).start();
 
         System.out.println("Servidor iniciado:");
         System.out.println(" - AplicaciÃƒÂ³n Web:  http://localhost:7070");

@@ -14,6 +14,7 @@ import software.ulpgc.chess.infrastructure.adapters.GetMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.HttpGameServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.JoinMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.SqlMatchStore;
+import software.ulpgc.chess.infrastructure.adapters.WebService;
 import software.ulpgc.chess.infrastructure.dialect.SqliteDialect;
 
 import java.io.File;
@@ -44,15 +45,18 @@ public class Main {
         JoinMatchUseCase joinMatchUseCase = new JoinMatchUseCase(matchStore, matchListener);
         GetMatchUseCase getMatchUseCase = new GetMatchUseCase(matchStore);
 
-        Javalin app = Javalin.create(config ->
-                config.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost()))
-        ).start(7073);
+        String id = args.length > 0 ? args[0] : "ms1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7073;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
-        new CreateMatchEndPoint(createMatchUseCase, gson).execute(app);
-        new JoinMatchEndPoint(gson, joinMatchUseCase).execute(app);
-        new GetMatchEndPoint(getMatchUseCase, gson).execute(app);
+        new WebService("match_service_v1", id, host, port, consul, app -> {
+            new CreateMatchEndPoint(createMatchUseCase, gson).execute(app);
+            new JoinMatchEndPoint(gson, joinMatchUseCase).execute(app);
+            new GetMatchEndPoint(getMatchUseCase, gson).execute(app);
+        }).start();
 
-        System.out.println("Match-service iniciado en http://localhost:7073");
+        System.out.println("Match-service iniciado en http://" + host + ":" + port);
         System.out.println(" - Crear sala:     POST http://localhost:7073/api/matches");
         System.out.println(" - Unirse a sala:  POST http://localhost:7073/api/matches/join");
         System.out.println(" - Consultar sala: GET  http://localhost:7073/api/matches?id=...");

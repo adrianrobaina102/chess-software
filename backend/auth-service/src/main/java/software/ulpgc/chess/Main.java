@@ -15,6 +15,7 @@ import software.ulpgc.chess.infrastructure.adapters.HttpPlayerNotifier;
 import software.ulpgc.chess.infrastructure.adapters.RegisterUserEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.Sha256PasswordHasher;
 import software.ulpgc.chess.infrastructure.adapters.SqlUserStore;
+import software.ulpgc.chess.infrastructure.adapters.WebService;
 
 import java.io.File;
 import java.net.http.HttpClient;
@@ -55,13 +56,17 @@ public class Main {
                 userStore, passwordHasher, tokenProvider
         );
 
-        Javalin app = Javalin.create(config ->
-                config.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost()))
-        ).start(7071);
-        new RegisterUserEndPoint(registerUseCase, gson).execute(app);
-        new AuthenticateUserEndPoint(authenticateUseCase, gson).execute(app);
+        String id = args.length > 0 ? args[0] : "as1";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int port = args.length > 2 ? Integer.parseInt(args[2]) : 7071;
+        String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
-        System.out.println("Auth-service iniciado en http://localhost:7071");
+        new WebService("auth_service_v1", id, host, port, consul, app -> {
+            new RegisterUserEndPoint(registerUseCase, gson).execute(app);
+            new AuthenticateUserEndPoint(authenticateUseCase, gson).execute(app);
+        }).start();
+
+        System.out.println("Auth-service iniciado en http://" + host + ":" + port);
         System.out.println(" - Registro: POST http://localhost:7071/api/register");
         System.out.println(" - Login:    POST http://localhost:7071/api/auth/login");
     }
