@@ -33,3 +33,16 @@ services:
     ports:
       - "7072:7072"
     command: mvn -f backend/player-service/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+
+  match-service:
+    image: maven:3.9-eclipse-temurin-25
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - ./db/sqlite:/app/db/sqlite
+    environment:
+      - MATCH_DB_PATH=/app/db/sqlite/match.db
+      - GAME_SERVICE_URL=http://game-service:7070
+    ports:
+      - "7073:7073"
+    command: mvn -f backend/match-service/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
