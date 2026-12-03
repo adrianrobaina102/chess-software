@@ -11,11 +11,13 @@ import software.ulpgc.chess.architecture.usecases.RegisterUserUseCase;
 import software.ulpgc.chess.infrastructure.Dialect.SqliteDialect;
 import software.ulpgc.chess.infrastructure.adapters.AuthenticateUserEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.HmacTokenProvider;
+import software.ulpgc.chess.infrastructure.adapters.HttpPlayerNotifier;
 import software.ulpgc.chess.infrastructure.adapters.RegisterUserEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.Sha256PasswordHasher;
 import software.ulpgc.chess.infrastructure.adapters.SqlUserStore;
 
 import java.io.File;
+import java.net.http.HttpClient;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -33,12 +35,16 @@ public class Main {
         TokenProvider tokenProvider = new HmacTokenProvider("chess-auth-secret", 3_600_000L);
         Gson gson = new Gson();
 
+        String playerServiceUrl = System.getenv().getOrDefault("PLAYER_SERVICE_URL", "http://localhost:7072");
+        UserRegisteredListener playerNotifier = new HttpPlayerNotifier(HttpClient.newHttpClient(), gson, playerServiceUrl);
+
         UserRegisteredListener onUserRegistered = user -> {
             try {
                 userStore.save(user);
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }
+            playerNotifier.onUserRegistered(user);
             System.out.println("Usuario registrado: " + user.username());
         };
 
