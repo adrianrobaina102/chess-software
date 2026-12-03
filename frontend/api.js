@@ -1,7 +1,44 @@
 class ChessApiClient {
-    constructor(authBaseUrl = 'http://localhost:7071', playerBaseUrl = 'http://localhost:7072') {
+    constructor(
+        authBaseUrl = 'http://localhost:7071',
+        playerBaseUrl = 'http://localhost:7072',
+        matchBaseUrl = 'http://localhost:7073') {
         this.authBaseUrl = authBaseUrl;
         this.playerBaseUrl = playerBaseUrl;
+        this.matchBaseUrl = matchBaseUrl;
+    }
+
+    async createMatch(whitePlayerId) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ whitePlayerId })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            return { ok: false, error: payload.error || `HTTP ${response.status}` };
+        }
+        return { ok: true, data: payload };
+    }
+
+    async joinMatch(code, blackPlayerId) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches/join`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code, blackPlayerId })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            return { ok: false, error: payload.error || `HTTP ${response.status}` };
+        }
+        return { ok: true, data: payload };
+    }
+
+    async getMatch(idOrCode) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches?id=${encodeURIComponent(idOrCode)}`);
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
     }
 
     async getPlayerByUserId(idUser) {
