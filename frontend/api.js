@@ -1,6 +1,30 @@
 class ChessApiClient {
-    constructor(authBaseUrl = 'http://localhost:7071') {
+    constructor(authBaseUrl = 'http://localhost:7071', playerBaseUrl = 'http://localhost:7072') {
         this.authBaseUrl = authBaseUrl;
+        this.playerBaseUrl = playerBaseUrl;
+    }
+
+    async getPlayerByUserId(idUser) {
+        const response = await fetch(`${this.playerBaseUrl}/api/players?userId=${encodeURIComponent(idUser)}`);
+        if (response.status === 404) {
+            return null;
+        }
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json();
+    }
+
+    async createPlayer(idUser, nickname) {
+        const response = await fetch(`${this.playerBaseUrl}/api/players`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idUser, nickname })
+        });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json();
     }
 
     async register(username, password) {

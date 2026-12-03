@@ -41,7 +41,24 @@ class ChessGameClient {
         this.registerButton.addEventListener('click', () => this.handleAuth('register'));
         this.logoutButton.addEventListener('click', () => this.logout());
         if (this.renderAuthState()) {
+            await this.loadPlayerProfile();
             await this.loadOrCreateGame();
+        }
+    }
+
+    async loadPlayerProfile() {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        const session = raw ? JSON.parse(raw) : null;
+        if (!session || !session.idUser) return;
+        try {
+            let player = await this.apiClient.getPlayerByUserId(session.idUser);
+            if (!player) {
+                player = await this.apiClient.createPlayer(session.idUser, session.username);
+            }
+            this.authUserLabel.textContent =
+                `Jugador: ${player.nickname} (${player.wins}V · ${player.losses}D · ${player.draws}E)`;
+        } catch (error) {
+            console.warn('player-service no disponible:', error);
         }
     }
 
@@ -75,6 +92,7 @@ class ChessGameClient {
             localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(result.data));
             this.authPassword.value = '';
             this.renderAuthState();
+            await this.loadPlayerProfile();
             await this.loadOrCreateGame();
         } catch (error) {
             console.error('Auth error:', error);
