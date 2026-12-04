@@ -1,7 +1,7 @@
 class ChessApiClient {
     constructor() {
         const viaGateway = window.location.port === '' || window.location.port === '80';
-        this.gameBaseUrl = viaGateway ? '/api/v1/game' : '';
+        this.gameBaseUrl = viaGateway ? '/api/v1/game' : 'http://localhost:7070';
         this.authBaseUrl = viaGateway ? '/api/v1/auth_service' : 'http://localhost:7071';
         this.playerBaseUrl = viaGateway ? '/api/v1/player_service' : 'http://localhost:7072';
         this.matchBaseUrl = viaGateway ? '/api/v1/match_service' : 'http://localhost:7073';
