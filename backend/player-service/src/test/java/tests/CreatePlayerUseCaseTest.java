@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.CreatePlayerInput;
 import software.ulpgc.chess.architecture.model.Player;
+import software.ulpgc.chess.architecture.model.Stats;
 import software.ulpgc.chess.architecture.ports.PlayerStore;
 import software.ulpgc.chess.architecture.usecases.CreatePlayerUseCase;
 import software.ulpgc.chess.architecture.usecases.Output;
@@ -53,7 +54,7 @@ public class CreatePlayerUseCaseTest {
         assertThat(output.isSuccess()).isTrue();
         assertThat(output.result().idUser()).isEqualTo("u-1");
         assertThat(output.result().nickname()).isEqualTo("adrian");
-        assertThat(output.result().wins()).isZero();
+        assertThat(output.result().stats().wins()).isZero();
         assertThat(store.findByUserId("u-1")).isPresent();
     }
 
@@ -71,7 +72,7 @@ public class CreatePlayerUseCaseTest {
     @DisplayName("Debe devolver 409 Conflict si ya existe un jugador para ese idUser")
     void shouldReturnConflictWhenPlayerAlreadyExists() {
         Map<String, Player> memory = new HashMap<>();
-        memory.put("p-1", new Player("p-1", "u-1", "adrian", 0, 0, 0));
+        memory.put("p-1", new Player("p-1", "u-1", "adrian", new Stats(0, 0, 0)));
         CreatePlayerUseCase useCase = new CreatePlayerUseCase(inMemoryStore(memory));
 
         Output<Player> output = useCase.execute(new CreatePlayerInput("u-1", "adrian"));

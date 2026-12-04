@@ -3,6 +3,7 @@ package tests;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Player;
+import software.ulpgc.chess.architecture.model.Stats;
 import software.ulpgc.chess.architecture.ports.PlayerStore;
 import software.ulpgc.chess.architecture.usecases.GetPlayerUseCase;
 import software.ulpgc.chess.architecture.usecases.Output;
@@ -30,7 +31,7 @@ public class GetPlayerUseCaseTest {
     @DisplayName("Debe encontrar jugador por idPlayer o idUser y devolver 200 OK")
     void shouldFindPlayerByIdOrUserId() {
         Map<String, Player> memory = new HashMap<>();
-        Player player = new Player("p-1", "u-1", "adrian", 2, 1, 0);
+        Player player = new Player("p-1", "u-1", "adrian", new Stats(2, 1, 0));
         memory.put("p-1", player);
         GetPlayerUseCase useCase = new GetPlayerUseCase(inMemoryStore(memory));
 

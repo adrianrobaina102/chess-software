@@ -2,6 +2,7 @@ package software.ulpgc.chess.architecture.usecases;
 
 import software.ulpgc.chess.architecture.model.CreatePlayerInput;
 import software.ulpgc.chess.architecture.model.Player;
+import software.ulpgc.chess.architecture.model.Stats;
 import software.ulpgc.chess.architecture.ports.PlayerStore;
 
 import java.util.UUID;
@@ -28,7 +29,7 @@ public class CreatePlayerUseCase implements UseCase<CreatePlayerInput, Output<Pl
                 UUID.randomUUID().toString(),
                 input.idUser(),
                 input.nickname(),
-                0, 0, 0
+                Stats.empty()
         );
         playerStore.save(player);
         return Output.created(player);

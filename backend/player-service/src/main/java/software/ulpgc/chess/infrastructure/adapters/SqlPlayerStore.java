@@ -1,6 +1,7 @@
 package software.ulpgc.chess.infrastructure.adapters;
 
 import software.ulpgc.chess.architecture.model.Player;
+import software.ulpgc.chess.architecture.model.Stats;
 import software.ulpgc.chess.architecture.ports.PlayerStore;
 
 import java.sql.*;
@@ -32,9 +33,9 @@ public class SqlPlayerStore  implements PlayerStore {
             addPlayerStatement.setString(1, player.idPlayer());
             addPlayerStatement.setString(2, player.idUser());
             addPlayerStatement.setString(3, player.nickname());
-            addPlayerStatement.setInt(4, player.wins());
-            addPlayerStatement.setInt(5, player.losses());
-            addPlayerStatement.setInt(6, player.draws());
+            addPlayerStatement.setInt(4, player.stats().wins());
+            addPlayerStatement.setInt(5, player.stats().losses());
+            addPlayerStatement.setInt(6, player.stats().draws());
             addPlayerStatement.executeUpdate();
             connection.commit();
         } catch (SQLException e) {
@@ -62,13 +63,16 @@ public class SqlPlayerStore  implements PlayerStore {
         }
     }
     private Player toPlayer(ResultSet rs) throws SQLException {
+
         return new Player(
                 rs.getString("id_player"),
                 rs.getString("id_user"),
                 rs.getString("nickname"),
-                rs.getInt("wins"),
-                rs.getInt("losses"),
-                rs.getInt("draws")
+                new Stats(
+                        rs.getInt("wins"),
+                        rs.getInt("draws"),
+                        rs.getInt("losses")
+                )
         );
     }
 

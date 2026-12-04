@@ -47,3 +47,99 @@ Diagrama de clases integral del módulo del backend encargado del modelado puro 
 ### E. Inversión de Dependencias (Pure DI)
 - Ninguna clase de negocio o adaptador crea instancias acopladas de sus colaboradores.
 - En `Main.java` (*Composition Root*), se crean los adaptadores y se inyectan por constructor a los casos de uso y endpoints.
+
+---
+
+## 2. Módulo `backend/player-service` (Perfiles de Jugador y Estadísticas)
+
+```mermaid
+classDiagram
+    class Player {
+        <<record>>
+        +String idPlayer
+        +String idUser
+        +String nickname
+        +Stats stats
+        +withOutcome(MatchOutcome outcome) Player
+    }
+
+    class Stats {
+        <<record>>
+        +int wins
+        +int draws
+        +int losses
+        +empty()$ Stats
+        +apply(MatchOutcome outcome) Stats
+    }
+
+    class MatchOutcome {
+        <<enumeration>>
+        WIN
+        DRAW
+        LOSS
+    }
+
+    class CreatePlayerInput {
+        <<record>>
+        +String idUser
+        +String nickname
+    }
+
+    class UpdateStatsInput {
+        <<record>>
+        +String idPlayer
+        +MatchOutcome outcome
+    }
+
+    class PlayerStore {
+        <<interface>>
+        +save(Player player) void
+        +findById(String idPlayer) Optional~Player~
+        +findByUserId(String idUser) Optional~Player~
+    }
+
+    class UseCase~I, O~ {
+        <<interface>>
+        +execute(I input) O
+    }
+
+    class CreatePlayerUseCase {
+        +execute(CreatePlayerInput input) Output~Player~
+    }
+
+    class GetPlayerUseCase {
+        +execute(String id) Output~Player~
+    }
+
+    class UpdatePlayerStatsUseCase {
+        +execute(UpdateStatsInput input) Output~Player~
+    }
+
+    class SqlPlayerStore {
+        +save(Player player) void
+        +findById(String idPlayer) Optional~Player~
+        +findByUserId(String idUser) Optional~Player~
+    }
+
+    class CreatePlayerEndPoint
+    class GetPlayerEndPoint
+    class UpdatePlayerStatsEndPoint
+
+    Player --> Stats : stats
+    Player ..> MatchOutcome : withOutcome
+    Stats ..> MatchOutcome : apply
+    UpdateStatsInput --> MatchOutcome : outcome
+
+    CreatePlayerUseCase ..|> UseCase
+    GetPlayerUseCase ..|> UseCase
+    UpdatePlayerStatsUseCase ..|> UseCase
+
+    CreatePlayerUseCase --> PlayerStore
+    GetPlayerUseCase --> PlayerStore
+    UpdatePlayerStatsUseCase --> PlayerStore
+    SqlPlayerStore ..|> PlayerStore
+
+    CreatePlayerEndPoint --> CreatePlayerUseCase
+    GetPlayerEndPoint --> GetPlayerUseCase
+    UpdatePlayerStatsEndPoint --> UpdatePlayerStatsUseCase
+```
