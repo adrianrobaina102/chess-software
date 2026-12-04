@@ -6,12 +6,16 @@ import software.ulpgc.chess.architecture.domain.GameCodeGenerator;
 import software.ulpgc.chess.architecture.ports.GameServiceClient;
 import software.ulpgc.chess.architecture.ports.MatchListener;
 import software.ulpgc.chess.architecture.ports.MatchStore;
+import software.ulpgc.chess.architecture.ports.PlayerServiceClient;
 import software.ulpgc.chess.architecture.usecases.CreateMatchUseCase;
+import software.ulpgc.chess.architecture.usecases.FinishMatchUseCase;
 import software.ulpgc.chess.architecture.usecases.GetMatchUseCase;
 import software.ulpgc.chess.architecture.usecases.JoinMatchUseCase;
 import software.ulpgc.chess.infrastructure.adapters.CreateMatchEndPoint;
+import software.ulpgc.chess.infrastructure.adapters.FinishMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.GetMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.HttpGameServiceClient;
+import software.ulpgc.chess.infrastructure.adapters.HttpPlayerServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.JoinMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.MatchWebSocketNotifier;
 import software.ulpgc.chess.infrastructure.adapters.SqlMatchStore;
@@ -36,7 +40,9 @@ public class Main {
         Gson gson = new Gson();
 
         String gameServiceUrl = System.getenv().getOrDefault("GAME_SERVICE_URL", "http://localhost:7070");
+        String playerServiceUrl = System.getenv().getOrDefault("PLAYER_SERVICE_URL", "http://localhost:7072");
         GameServiceClient gameServiceClient = new HttpGameServiceClient(HttpClient.newHttpClient(), gson, gameServiceUrl);
+        PlayerServiceClient playerServiceClient = new HttpPlayerServiceClient(HttpClient.newHttpClient(), gson, playerServiceUrl);
         MatchWebSocketNotifier wsNotifier = new MatchWebSocketNotifier(gson);
         MatchListener matchListener = match -> {
             matchStore.save(match);
@@ -47,6 +53,7 @@ public class Main {
         CreateMatchUseCase createMatchUseCase = new CreateMatchUseCase(matchStore, gameServiceClient, matchListener);
         JoinMatchUseCase joinMatchUseCase = new JoinMatchUseCase(matchStore, matchListener);
         GetMatchUseCase getMatchUseCase = new GetMatchUseCase(matchStore);
+        FinishMatchUseCase finishMatchUseCase = new FinishMatchUseCase(matchStore, matchListener, playerServiceClient);
 
         String id = args.length > 0 ? args[0] : "ms1";
         String host = args.length > 1 ? args[1] : "localhost";
@@ -57,6 +64,7 @@ public class Main {
             new CreateMatchEndPoint(createMatchUseCase, gson).execute(app);
             new JoinMatchEndPoint(gson, joinMatchUseCase).execute(app);
             new GetMatchEndPoint(getMatchUseCase, gson).execute(app);
+            new FinishMatchEndPoint(finishMatchUseCase, gson).execute(app);
             app.ws("/ws/matches/{id}", ws -> {
                 ws.onConnect(ctx -> {
                     ctx.enableAutomaticPings();
@@ -70,5 +78,6 @@ public class Main {
         System.out.println(" - Crear sala:     POST http://localhost:7073/api/matches");
         System.out.println(" - Unirse a sala:  POST http://localhost:7073/api/matches/join");
         System.out.println(" - Consultar sala: GET  http://localhost:7073/api/matches/{code}");
+        System.out.println(" - Finalizar sala: POST http://localhost:7073/api/matches/finish");
     }
 }

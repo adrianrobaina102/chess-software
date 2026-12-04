@@ -140,6 +140,13 @@
           <mxGeometry height="38" width="200" y="36" as="geometry" />
         </mxCell>
 
+        <mxCell id="adp-httpp" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="HttpPlayerServiceClient" vertex="1">
+          <mxGeometry height="74" width="240" x="660" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="adp-httpp-m" parent="adp-httpp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ updateStats(String, String): void" vertex="1">
+          <mxGeometry height="38" width="240" y="36" as="geometry" />
+        </mxCell>
+
         <!-- ==================== EDGES ==================== -->
         <mxCell id="e-m-st" edge="1" parent="1" source="m-match" style="endArrow=open;endFill=1;html=1;" target="m-status"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-c-ms" edge="1" parent="1" source="m-create-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
@@ -159,6 +166,7 @@
         <mxCell id="e-f-ml" edge="1" parent="1" source="m-fin-uc" style="endArrow=open;endFill=1;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-f-psc" edge="1" parent="1" source="m-fin-uc" style="endArrow=open;endFill=1;html=1;" target="port-psc"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ep-f" edge="1" parent="1" source="ep-fm" style="endArrow=open;endFill=1;html=1;" target="m-fin-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-httpp-psc" edge="1" parent="1" source="adp-httpp" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-psc"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
