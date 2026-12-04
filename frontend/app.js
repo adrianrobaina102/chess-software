@@ -504,9 +504,10 @@ class ChessGameClient {
     async finishCurrentMatch(winnerId) {
         if (!this.currentMatch || this.matchFinished) return;
         this.matchFinished = true;
+        const winnerColor = this.currentTurnSide() === 'w' ? 'b' : 'w';
         this.gameOverTitle.textContent = this.gameStatus === 'Stalemate'
             ? 'Tablas por ahogado'
-            : (winnerId === this.playerId ? '¡Has ganado!' : 'Has perdido');
+            : (winnerColor === this.myColor ? '¡Has ganado!' : 'Has perdido');
         this.gameOverDetail.textContent = 'Actualizando estadísticas...';
         this.gameOverBanner.hidden = false;
         try {
@@ -515,7 +516,8 @@ class ChessGameClient {
             this.gameOverDetail.textContent = this.authUserLabel.textContent;
         } catch (err) {
             console.error('Error finishing match:', err);
-            this.gameOverDetail.textContent = 'Partida finalizada.';
+            await this.loadPlayerProfile();
+            this.gameOverDetail.textContent = this.authUserLabel.textContent || 'Partida finalizada.';
         }
     }
 
