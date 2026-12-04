@@ -33,11 +33,24 @@ class ChessApiClient {
         return { ok: true, data: payload };
     }
 
-    async getMatch(idOrCode) {
-        const response = await fetch(`${this.matchBaseUrl}/api/matches?id=${encodeURIComponent(idOrCode)}`);
+    async getMatch(code) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches/${encodeURIComponent(code)}`);
         if (response.status === 404) return null;
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
+    }
+
+    async finishMatch(idMatch, winner) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches/finish`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idMatch, winner })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            return { ok: false, error: payload.error || `HTTP ${response.status}` };
+        }
+        return { ok: true, data: payload };
     }
 
     async getPlayerByUserId(idUser) {

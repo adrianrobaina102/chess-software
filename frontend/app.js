@@ -70,8 +70,9 @@ class ChessGameClient {
                 player = await this.apiClient.createPlayer(session.idUser, session.username);
             }
             this.playerId = player.idPlayer;
+            const stats = player.stats || { wins: 0, losses: 0, draws: 0 };
             this.authUserLabel.textContent =
-                `Jugador: ${player.nickname} (${player.wins}V · ${player.losses}D · ${player.draws}E)`;
+                `Jugador: ${player.nickname} (${stats.wins}V · ${stats.losses}D · ${stats.draws}E)`;
         } catch (error) {
             console.warn('player-service no disponible:', error);
         }
@@ -450,12 +451,17 @@ class ChessGameClient {
             return;
         }
         if (this.gameStatus === 'Checkmate') {
-            const winner = this.currentTurnSide() === 'w' ? 'Negras' : 'Blancas';
-            this.turnIndicator.textContent = `¡Jaque mate! Ganan ${winner}`;
+            const winnerSide = this.currentTurnSide() === 'w' ? 'Negras' : 'Blancas';
+            this.turnIndicator.textContent = `¡Jaque mate! Ganan ${winnerSide}`;
+            const winnerId = this.currentMatch
+                ? (this.currentTurnSide() === 'w' ? this.currentMatch.blackPlayerId : this.currentMatch.whitePlayerId)
+                : null;
+            this.finishCurrentMatch(winnerId);
             return;
         }
         if (this.gameStatus === 'Stalemate') {
             this.turnIndicator.textContent = 'Tablas por ahogado';
+            this.finishCurrentMatch(null);
             return;
         }
         if (this.gameStatus === 'Check') {
@@ -463,6 +469,24 @@ class ChessGameClient {
             return;
         }
         this.turnIndicator.textContent = `Movimiento realizado: ${uciMove} · Turno: ${this.currentTurnLabel()}`;
+    }
+
+    async finishCurrentMatch(winnerId) {
+        if (!this.currentMatch || this.matchFinished) return;
+        this.matchFinished = true;
+        try {
+            await this.apiClient.finishMatch(this.currentMatch.idMatch, winnerId);
+            if (this.session?.idUser) {
+                const updated = await this.apiClient.getPlayerByUserId(this.session.idUser);
+                if (updated) {
+                    const stats = updated.stats || { wins: 0, losses: 0, draws: 0 };
+                    this.authUserLabel.textContent =
+                        `Jugador: ${updated.nickname} (${stats.wins}V · ${stats.losses}D · ${stats.draws}E)`;
+                }
+            }
+        } catch (err) {
+            console.error('Error finishing match:', err);
+        }
     }
 
     parseFenToMatrix(fen) {
