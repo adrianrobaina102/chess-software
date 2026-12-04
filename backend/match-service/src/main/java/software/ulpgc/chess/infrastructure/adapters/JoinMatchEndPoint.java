@@ -22,7 +22,7 @@ public class JoinMatchEndPoint implements EndPoint{
     }
 
     private void handle(Context ctx) {
-        Match match = CreateMatchEndPoint.parseMatch(ctx, gson);
+        Match match = parseBody(ctx, gson, Match.class);
         if (match == null) return;
         CreateMatchEndPoint.writeResponse(ctx, gson, useCase.execute(
                 new JoinMatchInput(match.code(),

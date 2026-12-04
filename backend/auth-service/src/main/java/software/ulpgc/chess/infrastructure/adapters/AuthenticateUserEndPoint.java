@@ -21,7 +21,7 @@ public class AuthenticateUserEndPoint implements EndPoint {
     }
 
     private void handle(Context ctx) {
-        Credentials credentials = RegisterUserEndPoint.parseCredentials(ctx, gson);
+        Credentials credentials = parseBody(ctx, gson, Credentials.class);
         if (credentials == null) return;
         RegisterUserEndPoint.writeResponse(ctx, gson, useCase.execute(credentials));
     }

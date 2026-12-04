@@ -1,7 +1,6 @@
 package software.ulpgc.chess.infrastructure.adapters;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.Match;
@@ -25,22 +24,9 @@ public class CreateMatchEndPoint implements EndPoint{
     }
 
     private void handle(Context ctx) {
-        Match match = parseMatch(ctx, gson);
+        Match match = parseBody(ctx, gson, Match.class);
         if (match == null) return;
         writeResponse(ctx, gson, useCase.execute(match.whitePlayerId()));
-    }
-
-    static Match parseMatch(Context ctx, Gson gson) {
-        try {
-            Match match = gson.fromJson(ctx.body(), Match.class);
-            if (match == null) {
-                ctx.status(400).contentType("application/json").result(gson.toJson(Map.of("error", "Empty request body")));
-            }
-            return match;
-        } catch (JsonSyntaxException e) {
-            ctx.status(400).contentType("application/json").result(gson.toJson(Map.of("error", "Invalid JSON body")));
-            return null;
-        }
     }
 
     static void writeResponse(Context ctx, Gson gson, Output<Match> output) {

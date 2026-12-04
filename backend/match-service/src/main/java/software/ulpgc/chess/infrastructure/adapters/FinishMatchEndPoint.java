@@ -1,7 +1,6 @@
 package software.ulpgc.chess.infrastructure.adapters;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.FinishMatchInput;
@@ -22,17 +21,8 @@ public class FinishMatchEndPoint implements EndPoint {
     }
 
     private void handle(Context ctx) {
-        FinishMatchInput input = parseInput(ctx);
+        FinishMatchInput input = parseBody(ctx, gson, FinishMatchInput.class);
         if (input == null) return;
         CreateMatchEndPoint.writeResponse(ctx, gson, useCase.execute(input));
-    }
-
-    private FinishMatchInput parseInput(Context ctx) {
-        try {
-            return gson.fromJson(ctx.body(), FinishMatchInput.class);
-        } catch (JsonSyntaxException e) {
-            ctx.status(400).result("Invalid JSON");
-            return null;
-        }
     }
 }
