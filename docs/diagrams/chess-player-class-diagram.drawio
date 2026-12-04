@@ -7,10 +7,37 @@
 
         <!-- ==================== MODEL ==================== -->
         <mxCell id="pl-model" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;Player&lt;/div&gt;" vertex="1">
-          <mxGeometry height="156" width="200" x="80" y="60" as="geometry" />
+          <mxGeometry height="148" width="230" x="80" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="pl-model-a" parent="pl-model" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idPlayer: String&lt;div&gt;- idUser: String&lt;/div&gt;&lt;div&gt;- nickname: String&lt;/div&gt;&lt;div&gt;- wins: int&lt;/div&gt;&lt;div&gt;- losses: int&lt;/div&gt;&lt;div&gt;- draws: int&lt;/div&gt;" vertex="1">
-          <mxGeometry height="116" width="200" y="40" as="geometry" />
+        <mxCell id="pl-model-a" parent="pl-model" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idPlayer: String&lt;div&gt;- idUser: String&lt;/div&gt;&lt;div&gt;- nickname: String&lt;/div&gt;&lt;div&gt;- stats: Stats&lt;/div&gt;" vertex="1">
+          <mxGeometry height="72" width="230" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="pl-model-m" parent="pl-model" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ withOutcome(MatchOutcome): Player" vertex="1">
+          <mxGeometry height="36" width="230" y="112" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pl-stats" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;Stats&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="210" x="80" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="pl-stats-a" parent="pl-stats" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- wins: int&lt;div&gt;- draws: int&lt;/div&gt;&lt;div&gt;- losses: int&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="210" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="pl-stats-m" parent="pl-stats" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ empty(): Stats&lt;div&gt;+ apply(MatchOutcome): Stats&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="210" y="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pl-outcome" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;div&gt;MatchOutcome&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="160" x="80" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="pl-outcome-a" parent="pl-outcome" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="WIN&lt;div&gt;DRAW&lt;/div&gt;&lt;div&gt;LOSS&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="160" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pl-upd-in" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;UpdateStatsInput&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="190" x="560" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pl-upd-in-a" parent="pl-upd-in" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idPlayer: String&lt;div&gt;- outcome: MatchOutcome&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="190" y="40" as="geometry" />
         </mxCell>
 
         <mxCell id="pl-in" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;CreatePlayerInput&lt;/div&gt;" vertex="1">
@@ -80,7 +107,27 @@
           <mxGeometry height="38" width="200" y="36" as="geometry" />
         </mxCell>
 
+        <mxCell id="pl-upd-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="UpdatePlayerStatsUseCase" vertex="1">
+          <mxGeometry height="74" width="260" x="620" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="pl-upd-uc-m" parent="pl-upd-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(UpdateStatsInput): Output&amp;lt;Player&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-upd" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="UpdatePlayerStatsEndPoint" vertex="1">
+          <mxGeometry height="74" width="220" x="980" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-upd-m" parent="ep-upd" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="PUT /api/players/stats" vertex="1">
+          <mxGeometry height="38" width="220" y="36" as="geometry" />
+        </mxCell>
+
         <!-- ==================== EDGES ==================== -->
+        <mxCell id="e-p-stats" edge="1" parent="1" source="pl-model" style="endArrow=open;endFill=1;html=1;" target="pl-stats"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-s-out" edge="1" parent="1" source="pl-stats" style="dashed=1;endArrow=open;endFill=0;html=1;" target="pl-outcome"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-u-uc" edge="1" parent="1" source="pl-upd-uc" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="pl-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-u-ps" edge="1" parent="1" source="pl-upd-uc" style="endArrow=open;endFill=1;html=1;" target="port-ps"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-eu-if" edge="1" parent="1" source="ep-upd" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="ep-iface"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-eu-uc" edge="1" parent="1" source="ep-upd" style="endArrow=open;endFill=1;html=1;" target="pl-upd-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-c-uc" edge="1" parent="1" source="pl-create-uc" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="pl-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-g-uc" edge="1" parent="1" source="pl-get-uc" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="pl-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-c-ps" edge="1" parent="1" source="pl-create-uc" style="endArrow=open;endFill=1;html=1;" target="port-ps"><mxGeometry relative="1" as="geometry" /></mxCell>
