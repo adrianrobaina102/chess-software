@@ -13,6 +13,7 @@
             <p class="subtitle">Frontend Ligero — Arquitectura Hexagonal</p>
         </header>
 
+        <!-- SECCIÓN 1: REGISTRO / LOGIN -->
         <section id="auth-screen" class="auth-screen">
             <div class="auth-card">
                 <h2>Iniciar sesión o registrarse</h2>
@@ -26,6 +27,25 @@
             </div>
         </section>
 
+        <!-- SECCIÓN 2: SALA MULTIJUGADOR -->
+        <section id="lobby-screen" class="auth-screen" hidden>
+            <div class="auth-card lobby-card">
+                <h2>Sala Multijugador</h2>
+                <p id="auth-user-label" class="player-summary"></p>
+
+                <button id="create-match-btn" class="btn primary">Crear Sala</button>
+
+                <div class="auth-actions">
+                    <input type="text" id="match-code-input" placeholder="Código (ej. ABC123)">
+                    <button id="join-match-btn" class="btn">Unirse</button>
+                </div>
+
+                <div id="lobby-message" class="auth-message"></div>
+                <button id="logout-btn" class="btn">Cerrar sesión</button>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: TABLERO DE PARTIDA -->
         <section id="game-screen" class="game-panel" hidden>
             <div id="board" class="board"></div>
 
@@ -39,26 +59,20 @@
                     </div>
                 </div>
 
-                <div class="actions">
-                    <button id="reset-btn" class="btn primary">Reiniciar Tablero</button>
+                <div id="game-over-banner" class="game-over-banner" hidden>
+                    <h3 id="game-over-title">Partida finalizada</h3>
+                    <p id="game-over-detail"></p>
+                    <button id="back-to-lobby-btn" class="btn primary">Volver a la Sala Multijugador</button>
                 </div>
 
                 <div class="match-panel">
-                    <h3>Sala Multijugador</h3>
-                    <button id="create-match-btn" class="btn">Crear Sala</button>
-                    <div class="auth-actions">
-                        <input type="text" id="match-code-input" placeholder="Código (ej. ABC123)">
-                        <button id="join-match-btn" class="btn">Unirse</button>
-                    </div>
+                    <h3>Sala Activa</h3>
                     <p id="match-info" class="match-info"></p>
-                    <button id="leave-match-btn" class="btn" hidden>Finalizar / Salir de Sala</button>
+                    <button id="leave-match-btn" class="btn">Abandonar / Salir de Sala</button>
                 </div>
 
-                <div class="auth-panel">
-                    <div id="auth-logged-in">
-                        <span id="auth-user-label"></span>
-                        <button id="logout-btn" class="btn">Cerrar sesión</button>
-                    </div>
+                <div class="actions">
+                    <button id="reset-btn" class="btn" hidden>Reiniciar Tablero</button>
                 </div>
             </aside>
         </section>
