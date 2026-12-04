@@ -25,6 +25,7 @@ import software.ulpgc.chess.infrastructure.adapters.out.FenBoardSerializer;
 import software.ulpgc.chess.infrastructure.adapters.out.FenGamePositionSerializer;
 import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
 import software.ulpgc.chess.infrastructure.adapters.out.FileGameStore;
+import software.ulpgc.chess.infrastructure.adapters.out.GameWebSocketNotifier;
 import software.ulpgc.chess.architecture.domain.CheckDetector;
 import software.ulpgc.chess.architecture.domain.ChessMoveValidator;
 import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
@@ -63,6 +64,9 @@ public class Main {
                 .gameStatusEvaluator(gameStatusEvaluator)
                 .positionSerializer(positionSerializer)
                 .build();
+        GameWebSocketNotifier wsNotifier = new GameWebSocketNotifier(
+                gson, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer
+        );
         PlayMoveUseCase playMoveUseCase = PlayMoveUseCase.builder()
                 .gameStatusEvaluator(gameStatusEvaluator)
                 .gameStore(gameStore)
@@ -71,7 +75,10 @@ public class Main {
                 .gamePositionSerializer(gamePositionSerializer)
                 .checkDetector(checkDetector)
                 .positionSerializer(positionSerializer)
-                .gameListener(gameStore::save)
+                .gameListener((idGame, pos) -> {
+                    gameStore.save(idGame, pos);
+                    wsNotifier.onGameUpdated(idGame, pos);
+                })
                 .build();
         MovePieceUseCase movePieceUseCase = new MovePieceUseCase(gamePositionDeserializer, moveDeserializer, gamePositionSerializer, moveValidator);
         GetAvailableMovesUseCase getAvailableMovesUseCase = new GetAvailableMovesUseCase(
@@ -115,6 +122,15 @@ public class Main {
             app.put("/api/games", context -> {
                 new UpdateGameEndPoint(gson, context, playMoveUseCase).execute();
             });
+
+            app.ws("/ws/games/{id}", ws -> {
+                ws.onConnect(ctx -> {
+                    ctx.enableAutomaticPings();
+                    wsNotifier.register(ctx.pathParam("id"), ctx);
+                });
+                ws.onClose(ctx -> wsNotifier.unregister(ctx.pathParam("id"), ctx));
+            });
+
         }).start();
 
         System.out.println("Servidor iniciado:");

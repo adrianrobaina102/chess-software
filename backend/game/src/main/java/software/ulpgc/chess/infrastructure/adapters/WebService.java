@@ -4,11 +4,14 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import io.javalin.http.staticfiles.Location;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -45,6 +48,16 @@ public class WebService {
 
     private void init(JavalinConfig config) {
         config.bundledPlugins.enableCors(cors -> cors.addRule(it -> it.anyHost()));
+        String frontendPath = resolveFrontendPath();
+        if (Files.isDirectory(Path.of(frontendPath))) {
+            config.staticFiles.add(frontendPath, Location.EXTERNAL);
+        }
+    }
+
+    private String resolveFrontendPath() {
+        if (Files.isDirectory(Path.of("frontend"))) return "frontend";
+        if (Files.isDirectory(Path.of("../../frontend"))) return "../../frontend";
+        return "frontend";
     }
 
     private void health(Context context) {

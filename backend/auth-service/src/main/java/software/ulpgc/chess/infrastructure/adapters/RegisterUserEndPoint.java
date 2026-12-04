@@ -22,7 +22,7 @@ public class RegisterUserEndPoint implements EndPoint {
 
     @Override
     public void execute(Javalin app) {
-        app.post("/api/register", ctx -> handle(ctx));
+        app.post("/api/register", this::handle);
     }
 
     private void handle(Context ctx) {

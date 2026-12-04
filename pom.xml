@@ -13,6 +13,8 @@
         <module>backend/game</module>
         <module>backend/auth-service</module>
         <module>backend/player-service</module>
+        <module>match-service</module>
+        <module>backend/match-service</module>
     </modules>
 
     <properties>

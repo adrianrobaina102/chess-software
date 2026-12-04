@@ -13,6 +13,7 @@ import software.ulpgc.chess.infrastructure.adapters.CreateMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.GetMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.HttpGameServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.JoinMatchEndPoint;
+import software.ulpgc.chess.infrastructure.adapters.MatchWebSocketNotifier;
 import software.ulpgc.chess.infrastructure.adapters.SqlMatchStore;
 import software.ulpgc.chess.infrastructure.adapters.WebService;
 import software.ulpgc.chess.infrastructure.dialect.SqliteDialect;
@@ -36,8 +37,10 @@ public class Main {
 
         String gameServiceUrl = System.getenv().getOrDefault("GAME_SERVICE_URL", "http://localhost:7070");
         GameServiceClient gameServiceClient = new HttpGameServiceClient(HttpClient.newHttpClient(), gson, gameServiceUrl);
+        MatchWebSocketNotifier wsNotifier = new MatchWebSocketNotifier(gson);
         MatchListener matchListener = match -> {
             matchStore.save(match);
+            wsNotifier.onMatchUpdated(match);
             System.out.println("Sala actualizada: " + match.code() + " [" + match.status() + "]");
         };
 
@@ -54,6 +57,13 @@ public class Main {
             new CreateMatchEndPoint(createMatchUseCase, gson).execute(app);
             new JoinMatchEndPoint(gson, joinMatchUseCase).execute(app);
             new GetMatchEndPoint(getMatchUseCase, gson).execute(app);
+            app.ws("/ws/matches/{id}", ws -> {
+                ws.onConnect(ctx -> {
+                    ctx.enableAutomaticPings();
+                    wsNotifier.register(ctx.pathParam("id"), ctx);
+                });
+                ws.onClose(ctx -> wsNotifier.unregister(ctx.pathParam("id"), ctx));
+            });
         }).start();
 
         System.out.println("Match-service iniciado en http://" + host + ":" + port);

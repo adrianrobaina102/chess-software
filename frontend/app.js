@@ -28,11 +28,14 @@ class ChessGameClient {
         this.joinMatchButton = document.getElementById('join-match-btn');
         this.matchCodeInput = document.getElementById('match-code-input');
         this.matchInfo = document.getElementById('match-info');
+        this.leaveMatchButton = document.getElementById('leave-match-btn');
 
         this.playerId = null;
         this.matchId = null;
         this.myColor = null;
         this.matchSyncTimer = null;
+        this.gameSocket = null;
+        this.matchSocket = null;
         this.gameId = null;
         this.currentFen = '';
         this.selectedSquare = null;
@@ -50,6 +53,7 @@ class ChessGameClient {
         this.logoutButton.addEventListener('click', () => this.logout());
         this.createMatchButton.addEventListener('click', () => this.createMatchRoom());
         this.joinMatchButton.addEventListener('click', () => this.joinMatchRoom());
+        this.leaveMatchButton.addEventListener('click', () => this.leaveMatch());
         if (this.renderAuthState()) {
             await this.loadPlayerProfile();
             await this.loadOrCreateGame();
@@ -107,6 +111,8 @@ class ChessGameClient {
         this.myColor = myColor;
         this.gameId = match.idGame;
         localStorage.setItem(GAME_STORAGE_KEY, match.idGame);
+        sessionStorage.setItem('chess.matchColor', myColor);
+        this.leaveMatchButton.hidden = false;
         const colorLabel = myColor === 'w' ? 'Blancas' : 'Negras';
         this.matchInfo.textContent = `Sala: ${match.code} (${match.status}) · Tú: ${colorLabel}`;
         const game = await this.apiClient.getGame(match.idGame);
@@ -114,6 +120,9 @@ class ChessGameClient {
             this.applyGameState(game);
             this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
         }
+        this.connectGameSocket(match.idGame);
+        this.connectMatchSocket(match.idMatch, colorLabel);
+
         if (this.matchSyncTimer) clearInterval(this.matchSyncTimer);
         this.matchSyncTimer = setInterval(async () => {
             if (this.matchId) {
@@ -129,6 +138,71 @@ class ChessGameClient {
                 this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
             }
         }, 2000);
+    }
+
+    connectGameSocket(idGame) {
+        if (this.gameSocket) {
+            this.gameSocket.onclose = null;
+            this.gameSocket.close();
+        }
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsHost = (window.location.port === '' || window.location.port === '80')
+            ? `${window.location.host}/api/v1/game`
+            : window.location.host;
+        this.gameSocket = new WebSocket(`${wsProtocol}//${wsHost}/ws/games/${encodeURIComponent(idGame)}`);
+        this.gameSocket.onmessage = (event) => {
+            const latest = JSON.parse(event.data);
+            if (latest && latest.fen !== this.currentFen) {
+                this.applyGameState(latest);
+                this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
+            }
+        };
+        this.gameSocket.onclose = () => {
+            if (this.matchId && this.gameId === idGame) {
+                setTimeout(() => this.connectGameSocket(idGame), 1000);
+            }
+        };
+    }
+
+    connectMatchSocket(idMatch, colorLabel) {
+        if (this.matchSocket) {
+            this.matchSocket.onclose = null;
+            this.matchSocket.close();
+        }
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const viaGateway = window.location.port === '' || window.location.port === '80';
+        const wsBase = viaGateway
+            ? `${window.location.host}/api/v1/match_service`
+            : 'localhost:7073';
+        this.matchSocket = new WebSocket(`${wsProtocol}//${wsBase}/ws/matches/${encodeURIComponent(idMatch)}`);
+        this.matchSocket.onmessage = (event) => {
+            const latestMatch = JSON.parse(event.data);
+            if (latestMatch) {
+                this.matchInfo.textContent = `Sala: ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
+            }
+        };
+    }
+
+    async leaveMatch() {
+        if (this.matchSocket) {
+            this.matchSocket.onclose = null;
+            this.matchSocket.close();
+            this.matchSocket = null;
+        }
+        if (this.gameSocket) {
+            this.gameSocket.close();
+            this.gameSocket = null;
+        }
+        if (this.matchSyncTimer) {
+            clearInterval(this.matchSyncTimer);
+            this.matchSyncTimer = null;
+        }
+        this.matchId = null;
+        this.myColor = null;
+        sessionStorage.removeItem('chess.matchColor');
+        this.matchInfo.textContent = '';
+        this.leaveMatchButton.hidden = true;
+        await this.createNewGame();
     }
 
     renderAuthState() {
@@ -338,6 +412,12 @@ class ChessGameClient {
                 this.availableMoves.clear();
                 this.turnIndicator.textContent = `Selección cancelada · Turno: ${this.currentTurnLabel()}`;
                 this.renderBoard();
+            } else if (piece && this.isCurrentTurnPiece(piece)) {
+                // Cambiar selección a otra pieza propia
+                this.selectedSquare = squareName;
+                this.turnIndicator.textContent = `Casilla origen: ${squareName} · Turno: ${this.currentTurnLabel()}`;
+                this.renderBoard();
+                this.fetchAvailableMoves(squareName);
             } else {
                 const from = this.selectedSquare;
                 const to = squareName;

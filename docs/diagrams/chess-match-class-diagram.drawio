@@ -83,6 +83,10 @@
           <mxGeometry height="64" width="210" x="80" y="630" as="geometry" />
         </mxCell>
 
+        <mxCell id="adp-wsm" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="MatchWebSocketNotifier" vertex="1">
+          <mxGeometry height="64" width="220" x="660" y="630" as="geometry" />
+        </mxCell>
+
         <!-- ==================== ENDPOINTS ==================== -->
         <mxCell id="ep-cm" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="CreateMatchEndPoint" vertex="1">
           <mxGeometry height="74" width="200" x="980" y="210" as="geometry" />
@@ -116,6 +120,7 @@
         <mxCell id="e-sqlm-ms" edge="1" parent="1" source="adp-sqlm" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-sqlm-d" edge="1" parent="1" source="adp-sqlm" style="endArrow=open;endFill=1;html=1;" target="adp-sqlitem"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-httpg-gsc" edge="1" parent="1" source="adp-httpg" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-gsc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-wsm-ml" edge="1" parent="1" source="adp-wsm" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ep-c" edge="1" parent="1" source="ep-cm" style="endArrow=open;endFill=1;html=1;" target="m-create-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ep-j" edge="1" parent="1" source="ep-jm" style="endArrow=open;endFill=1;html=1;" target="m-join-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ep-g" edge="1" parent="1" source="ep-gm" style="endArrow=open;endFill=1;html=1;" target="m-get-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
