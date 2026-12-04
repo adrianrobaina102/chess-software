@@ -69,6 +69,6 @@ public class Main {
         System.out.println("Match-service iniciado en http://" + host + ":" + port);
         System.out.println(" - Crear sala:     POST http://localhost:7073/api/matches");
         System.out.println(" - Unirse a sala:  POST http://localhost:7073/api/matches/join");
-        System.out.println(" - Consultar sala: GET  http://localhost:7073/api/matches?id=...");
+        System.out.println(" - Consultar sala: GET  http://localhost:7073/api/matches/{code}");
     }
 }

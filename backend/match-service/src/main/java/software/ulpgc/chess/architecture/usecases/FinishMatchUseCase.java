@@ -45,14 +45,7 @@ public class FinishMatchUseCase implements UseCase<FinishMatchInput, Output<Matc
 
         updatePlayerStats(match, isDraw ? null : winner);
 
-        Match finishedMatch = new Match(
-                match.idMatch(),
-                match.code(),
-                match.idGame(),
-                match.whitePlayerId(),
-                match.blackPlayerId(),
-                MatchStatus.FINISHED
-        );
+        Match finishedMatch = match.withStatus(MatchStatus.FINISHED);
         store.save(finishedMatch);
         listener.onMatchUpdated(finishedMatch);
         return Output.ok(finishedMatch);
