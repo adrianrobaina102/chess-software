@@ -31,6 +31,8 @@ class ChessGameClient {
         this.leaveMatchButton = document.getElementById('leave-match-btn');
 
         this.playerId = null;
+        this.currentMatch = null;
+        this.matchFinished = false;
         this.matchId = null;
         this.myColor = null;
         this.matchSyncTimer = null;
@@ -108,6 +110,8 @@ class ChessGameClient {
     }
 
     async enterMatch(match, myColor) {
+        this.currentMatch = match;
+        this.matchFinished = false;
         this.matchId = match.idMatch;
         this.myColor = myColor;
         this.gameId = match.idGame;
@@ -198,6 +202,8 @@ class ChessGameClient {
             clearInterval(this.matchSyncTimer);
             this.matchSyncTimer = null;
         }
+        this.currentMatch = null;
+        this.matchFinished = false;
         this.matchId = null;
         this.myColor = null;
         sessionStorage.removeItem('chess.matchColor');
