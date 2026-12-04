@@ -511,7 +511,10 @@ class ChessGameClient {
         this.gameOverDetail.textContent = 'Actualizando estadísticas...';
         this.gameOverBanner.hidden = false;
         try {
-            await this.apiClient.finishMatch(this.currentMatch.idMatch, winnerId);
+            const res = await this.apiClient.finishMatch(this.currentMatch.idMatch, winnerId);
+            if (res && !res.ok) {
+                await new Promise(resolve => setTimeout(resolve, 400));
+            }
             await this.loadPlayerProfile();
             this.gameOverDetail.textContent = this.authUserLabel.textContent;
         } catch (err) {
