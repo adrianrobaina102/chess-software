@@ -384,7 +384,7 @@ class ChessGameClient {
     }
 
     updateUi() {
-        this.fenInput.value = this.currentFen;
+        if (this.fenInput) this.fenInput.value = this.currentFen;
         this.renderCapturedPieces();
         this.renderBoard();
     }
