@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -e
+
+echo "=== Consul Services ==="
+curl -s http://localhost:8500/v1/catalog/services
+echo ""
+
+for svc in game auth_service player_service match_service; do
+    echo -n "Checking /api/v1/${svc}/health -> "
+    curl -s -o /dev/null -w "%{http_code}\n" "http://localhost/api/v1/${svc}/health"
+done

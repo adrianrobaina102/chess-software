@@ -100,6 +100,162 @@ header h1 {
     background-color: var(--light-square);
 }
 
+.lobby-card {
+    min-width: 340px;
+}
+
+.player-summary {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.game-over-banner {
+    background: #1f2937;
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+}
+
+.game-over-banner[hidden] {
+    display: none;
+}
+
+.promotion-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.promotion-modal[hidden] {
+    display: none;
+}
+
+.promotion-card {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.promotion-options {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.promotion-btn {
+    font-size: 2rem;
+    padding: 10px 16px;
+}
+
+/* Barras de jugador estilo chess.com (arriba y abajo del tablero) */
+.board-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.player-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 4px;
+}
+
+.player-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-light);
+}
+
+/* Bandeja clara para que tanto piezas blancas como negras contrasten */
+.captured-tray {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e8dcc6;
+    border-radius: 6px;
+    padding: 1px 8px;
+}
+
+.captured-tray:empty {
+    display: none;
+}
+
+.captured-group {
+    display: inline-flex;
+}
+
+.captured-group .piece {
+    font-size: 20px;
+    line-height: 1;
+    font-family: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols2', sans-serif;
+    font-variant-emoji: text;
+}
+
+/* Piezas del mismo tipo solapadas, como en chess.com */
+.captured-group .piece + .piece {
+    margin-left: -9px;
+}
+
+.captured-group .piece.white {
+    color: #ffffff;
+    text-shadow:
+        -1px -1px 0 #18181b,
+         1px -1px 0 #18181b,
+        -1px  1px 0 #18181b,
+         1px  1px 0 #18181b;
+}
+
+.captured-group .piece.black {
+    color: #111827;
+}
+
+.material-adv {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #a1a1aa;
+}
+
+.player-clock {
+    margin-left: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #18181b;
+    color: #a1a1aa;
+}
+
+.player-clock.active {
+    background: var(--accent);
+    color: #111827;
+}
+
+.time-select {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #52525b;
+    background: #18181b;
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
 .square.dark {
     background-color: var(--dark-square);
 }
@@ -227,4 +383,49 @@ header h1 {
 
 .btn:hover {
     opacity: 0.9;
+}
+
+.auth-screen {
+    display: flex;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+.auth-card {
+    background: #181a1f;
+    border: 1px solid #2e323c;
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.auth-card input {
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid #3a3f4b;
+    background: #111317;
+    color: #f3f4f6;
+}
+
+.auth-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.auth-actions .btn {
+    flex: 1;
+}
+
+.auth-message {
+    color: #f87171;
+    font-size: 0.9rem;
+    min-height: 1.2em;
+}
+
+[hidden] {
+    display: none !important;
 }

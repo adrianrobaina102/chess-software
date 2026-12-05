@@ -1,0 +1,70 @@
+services:
+  consul:
+    image: hashicorp/consul:2.1.0
+    command: agent -dev -client=0.0.0.0 -recursor=127.0.0.11
+    ports:
+      - "8500:8500"
+      - "8600:8600"
+      - "8600:8600/udp"
+    healthcheck:
+      test: [ "CMD", "consul", "operator", "raft", "list-peers" ]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  game-service:
+    image: maven:3.9-eclipse-temurin-25
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - ./games:/app/games
+    ports:
+      - "7070:7070"
+    command: mvn -f backend/game/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+
+  auth-service:
+    image: maven:3.9-eclipse-temurin-25
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - ./db/sqlite:/app/db/sqlite
+    environment:
+      - AUTH_DB_PATH=/app/db/sqlite/auth.db
+      - PLAYER_SERVICE_URL=http://player-service:7072
+    ports:
+      - "7071:7071"
+    command: mvn -f backend/auth-service/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+
+  player-service:
+    image: maven:3.9-eclipse-temurin-25
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - ./db/sqlite:/app/db/sqlite
+    environment:
+      - PLAYER_DB_PATH=/app/db/sqlite/player.db
+    ports:
+      - "7072:7072"
+    command: mvn -f backend/player-service/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+
+  match-service:
+    image: maven:3.9-eclipse-temurin-25
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - ./db/sqlite:/app/db/sqlite
+    environment:
+      - MATCH_DB_PATH=/app/db/sqlite/match.db
+      - GAME_SERVICE_URL=http://game-service:7070
+    ports:
+      - "7073:7073"
+    command: mvn -f backend/match-service/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+  nginx:
+    image: nginx:stable
+    depends_on:
+      consul:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - "./webservice.conf:/etc/nginx/conf.d/default.conf:ro"

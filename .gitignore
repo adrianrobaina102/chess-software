@@ -42,3 +42,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Runtime game files ###
+games/
+*.db
+*.db-journal

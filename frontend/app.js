@@ -6,14 +6,57 @@ const PIECE_SYMBOLS = {
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const GAME_STORAGE_KEY = 'chess.gameId';
+const AUTH_STORAGE_KEY = 'chess.authSession';
 
 class ChessGameClient {
-    constructor() {
+    constructor(apiClient = new ChessApiClient()) {
+        this.apiClient = apiClient;
         this.boardElement = document.getElementById('board');
         this.fenInput = document.getElementById('fen-display');
         this.turnIndicator = document.getElementById('turn-indicator');
         this.resetButton = document.getElementById('reset-btn');
+        this.authScreen = document.getElementById('auth-screen');
+        this.lobbyScreen = document.getElementById('lobby-screen');
+        this.gameScreen = document.getElementById('game-screen');
+        this.lobbyMessage = document.getElementById('lobby-message');
+        this.gameOverBanner = document.getElementById('game-over-banner');
+        this.gameOverTitle = document.getElementById('game-over-title');
+        this.gameOverDetail = document.getElementById('game-over-detail');
+        this.backToLobbyButton = document.getElementById('back-to-lobby-btn');
+        this.promotionModal = document.getElementById('promotion-modal');
+        this.capturedByWhite = document.getElementById('captured-by-white');
+        this.capturedByBlack = document.getElementById('captured-by-black');
+        this.advWhite = document.getElementById('adv-white');
+        this.advBlack = document.getElementById('adv-black');
+        this.topPlayerName = document.getElementById('top-player-name');
+        this.bottomPlayerName = document.getElementById('bottom-player-name');
+        this.timeControlSelect = document.getElementById('time-control-select');
+        this.clockWhiteEl = document.getElementById('clock-white');
+        this.clockBlackEl = document.getElementById('clock-black');
+        this.whiteRemainingMs = 0;
+        this.blackRemainingMs = 0;
+        this.clockTimer = null;
+        this.authUsername = document.getElementById('auth-username');
+        this.authPassword = document.getElementById('auth-password');
+        this.authUserLabel = document.getElementById('auth-user-label');
+        this.authMessage = document.getElementById('auth-message');
+        this.loginButton = document.getElementById('login-btn');
+        this.registerButton = document.getElementById('register-btn');
+        this.logoutButton = document.getElementById('logout-btn');
+        this.createMatchButton = document.getElementById('create-match-btn');
+        this.joinMatchButton = document.getElementById('join-match-btn');
+        this.matchCodeInput = document.getElementById('match-code-input');
+        this.matchInfo = document.getElementById('match-info');
+        this.leaveMatchButton = document.getElementById('leave-match-btn');
 
+        this.playerId = null;
+        this.currentMatch = null;
+        this.matchFinished = false;
+        this.matchId = null;
+        this.myColor = null;
+        this.matchSyncTimer = null;
+        this.gameSocket = null;
+        this.matchSocket = null;
         this.gameId = null;
         this.currentFen = '';
         this.selectedSquare = null;
@@ -26,16 +69,242 @@ class ChessGameClient {
 
     async init() {
         this.resetButton.addEventListener('click', () => this.createNewGame());
-        await this.loadOrCreateGame();
+        this.loginButton.addEventListener('click', () => this.handleAuth('login'));
+        this.registerButton.addEventListener('click', () => this.handleAuth('register'));
+        this.logoutButton.addEventListener('click', () => this.logout());
+        this.createMatchButton.addEventListener('click', () => this.createMatchRoom());
+        this.joinMatchButton.addEventListener('click', () => this.joinMatchRoom());
+        this.leaveMatchButton.addEventListener('click', () => this.leaveMatch());
+        this.backToLobbyButton.addEventListener('click', () => this.leaveMatch());
+        if (this.renderAuthState()) {
+            await this.loadPlayerProfile();
+        }
+    }
+
+    async loadPlayerProfile() {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        const session = raw ? JSON.parse(raw) : null;
+        if (!session || !session.idUser) return;
+        try {
+            let player = await this.apiClient.getPlayerByUserId(session.idUser);
+            if (!player) {
+                player = await this.apiClient.createPlayer(session.idUser, session.username);
+            }
+            this.playerId = player.idPlayer;
+            const stats = player.stats || { wins: 0, losses: 0, draws: 0 };
+            this.authUserLabel.textContent =
+                `Jugador: ${player.nickname} (${stats.wins}V · ${stats.losses}D · ${stats.draws}E)`;
+        } catch (error) {
+            console.warn('player-service no disponible:', error);
+        }
+    }
+
+    async createMatchRoom() {
+        const playerId = this.playerId || this.getSessionUserId();
+        if (!playerId) return;
+        this.lobbyMessage.textContent = '';
+        const timeControl = this.timeControlSelect ? this.timeControlSelect.value : 'FIVE_MINUTES';
+        const result = await this.apiClient.createMatch(playerId, timeControl);
+        if (!result.ok) {
+            this.lobbyMessage.textContent = result.error;
+            return;
+        }
+        this.enterMatch(result.data, 'w');
+    }
+
+    async joinMatchRoom() {
+        const playerId = this.playerId || this.getSessionUserId();
+        const code = this.matchCodeInput.value.trim().toUpperCase();
+        if (!playerId || !code) return;
+        this.lobbyMessage.textContent = '';
+        const result = await this.apiClient.joinMatch(code, playerId);
+        if (!result.ok) {
+            this.lobbyMessage.textContent = result.error;
+            return;
+        }
+        this.enterMatch(result.data, 'b');
+    }
+
+    getSessionUserId() {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        const session = raw ? JSON.parse(raw) : null;
+        return session ? session.idUser : null;
+    }
+
+    async enterMatch(match, myColor) {
+        this.currentMatch = match;
+        this.matchFinished = false;
+        this.matchId = match.idMatch;
+        this.myColor = myColor;
+        this.gameId = match.idGame;
+        this.gameOverBanner.hidden = true;
+        this.renderAuthState();
+        localStorage.setItem(GAME_STORAGE_KEY, match.idGame);
+        sessionStorage.setItem('chess.matchColor', myColor);
+        this.leaveMatchButton.hidden = false;
+        const colorLabel = myColor === 'w' ? 'Blancas' : 'Negras';
+        this.matchInfo.textContent = `Sala: ${match.code} (${match.status}) · Tú: ${colorLabel}`;
+        const game = await this.apiClient.getGame(match.idGame);
+        if (game) {
+            this.applyGameState(game);
+            this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
+        }
+        this.connectGameSocket(match.idGame);
+        this.connectMatchSocket(match.idMatch, colorLabel);
+        this.initClockFromMatch(match);
+
+        if (this.matchSyncTimer) clearInterval(this.matchSyncTimer);
+        this.matchSyncTimer = setInterval(async () => {
+            if (this.currentMatch?.code) {
+                const latestMatch = await this.apiClient.getMatch(this.currentMatch.code);
+                if (latestMatch) {
+                    this.currentMatch = latestMatch;
+                    this.matchInfo.textContent = `Sala: ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
+                }
+            }
+            if (!this.gameId) return;
+            const latest = await this.apiClient.getGame(this.gameId);
+            if (latest && latest.fen !== this.currentFen) {
+                this.applyGameState(latest);
+                this.updateStatusMessage(true, '');
+            }
+        }, 2000);
+    }
+
+    connectGameSocket(idGame) {
+        if (this.gameSocket) {
+            this.gameSocket.onclose = null;
+            this.gameSocket.close();
+        }
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const viaGateway = window.location.port === '' || window.location.port === '80';
+        const wsHost = viaGateway
+            ? `${window.location.host}/api/v1/game`
+            : 'localhost:7070';
+        this.gameSocket = new WebSocket(`${wsProtocol}//${wsHost}/ws/games/${encodeURIComponent(idGame)}`);
+        this.gameSocket.onmessage = (event) => {
+            const latest = JSON.parse(event.data);
+            if (latest && latest.fen !== this.currentFen) {
+                this.applyGameState(latest);
+                this.updateStatusMessage(true, '');
+            }
+        };
+        this.gameSocket.onclose = () => {
+            if (this.matchId && this.gameId === idGame) {
+                setTimeout(() => this.connectGameSocket(idGame), 1000);
+            }
+        };
+    }
+
+    connectMatchSocket(idMatch, colorLabel) {
+        if (this.matchSocket) {
+            this.matchSocket.onclose = null;
+            this.matchSocket.close();
+        }
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const viaGateway = window.location.port === '' || window.location.port === '80';
+        const wsBase = viaGateway
+            ? `${window.location.host}/api/v1/match_service`
+            : 'localhost:7073';
+        this.matchSocket = new WebSocket(`${wsProtocol}//${wsBase}/ws/matches/${encodeURIComponent(idMatch)}`);
+        this.matchSocket.onmessage = (event) => {
+            const latestMatch = JSON.parse(event.data);
+            if (latestMatch) {
+                this.currentMatch = latestMatch;
+                this.matchInfo.textContent = `Sala: ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
+                if (latestMatch.status === 'FINISHED') {
+                    this.loadPlayerProfile();
+                }
+            }
+        };
+    }
+
+    async leaveMatch() {
+        if (this.matchSocket) {
+            this.matchSocket.onclose = null;
+            this.matchSocket.close();
+            this.matchSocket = null;
+        }
+        if (this.gameSocket) {
+            this.gameSocket.close();
+            this.gameSocket = null;
+        }
+        if (this.matchSyncTimer) {
+            clearInterval(this.matchSyncTimer);
+            this.matchSyncTimer = null;
+        }
+        if (this.clockTimer) {
+            clearInterval(this.clockTimer);
+            this.clockTimer = null;
+        }
+        this.currentMatch = null;
+        this.matchFinished = false;
+        this.matchId = null;
+        this.myColor = null;
+        this.gameId = null;
+        this.currentFen = '';
+        this.gameOverBanner.hidden = true;
+        sessionStorage.removeItem('chess.matchColor');
+        localStorage.removeItem(GAME_STORAGE_KEY);
+        this.matchInfo.textContent = '';
+        this.renderAuthState();
+        await this.loadPlayerProfile();
+    }
+
+    renderAuthState() {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        const session = raw ? JSON.parse(raw) : null;
+        if (session && session.username) {
+            this.authScreen.hidden = true;
+            const inMatch = Boolean(this.matchId);
+            this.lobbyScreen.hidden = inMatch;
+            this.gameScreen.hidden = !inMatch;
+            if (!this.playerId) {
+                this.authUserLabel.textContent = `Jugador: ${session.username}`;
+            }
+            return true;
+        }
+        this.authScreen.hidden = false;
+        this.lobbyScreen.hidden = true;
+        this.gameScreen.hidden = true;
+        this.authUserLabel.textContent = '';
+        return false;
+    }
+
+    async handleAuth(action) {
+        const username = this.authUsername.value.trim();
+        const password = this.authPassword.value;
+        this.authMessage.textContent = '';
+        try {
+            const result = action === 'register'
+                ? await this.apiClient.register(username, password)
+                : await this.apiClient.login(username, password);
+            if (!result.ok) {
+                this.authMessage.textContent = result.error;
+                return;
+            }
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(result.data));
+            this.authPassword.value = '';
+            this.renderAuthState();
+            await this.loadPlayerProfile();
+        } catch (error) {
+            console.error('Auth error:', error);
+            this.authMessage.textContent = 'Error conectando con auth-service (7071)';
+        }
+    }
+
+    logout() {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        this.authMessage.textContent = '';
+        this.renderAuthState();
     }
 
     async loadOrCreateGame() {
         const savedId = localStorage.getItem(GAME_STORAGE_KEY);
         if (savedId) {
             try {
-                const response = await fetch(`/api/games?id=${encodeURIComponent(savedId)}`);
-                if (response.ok) {
-                    const data = await response.json();
+                const data = await this.apiClient.getGame(savedId);
+                if (data) {
                     this.applyGameState(data);
                     if (this.gameStatus === 'Playing') {
                         this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
@@ -53,11 +322,7 @@ class ChessGameClient {
 
     async createNewGame() {
         try {
-            const response = await fetch('/api/games', { method: 'POST' });
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-            const data = await response.json();
+            const data = await this.apiClient.createGame();
             localStorage.setItem(GAME_STORAGE_KEY, data.idGame);
             this.applyGameState(data);
             this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
@@ -80,11 +345,9 @@ class ChessGameClient {
     }
 
     async fetchAvailableMoves(squareName) {
-        const url = `/api/board/moves?board=${encodeURIComponent(this.currentFen)}&square=${encodeURIComponent(squareName)}`;
         try {
-            const response = await fetch(url);
-            const moves = await response.json();
-            this.availableMoves = new Set(Array.isArray(moves) ? moves : []);
+            const moves = await this.apiClient.getAvailableMoves(this.currentFen, squareName);
+            this.availableMoves = new Set(moves);
             this.renderBoard();
         } catch (error) {
             console.error('Error fetching available moves:', error);
@@ -94,23 +357,20 @@ class ChessGameClient {
     }
 
     async makeMove(fromSquare, toSquare) {
-        const uciMove = `${fromSquare}${toSquare}`;
-        const url = `/api/games?id=${encodeURIComponent(this.gameId)}&move=${encodeURIComponent(uciMove)}`;
-
+        const piece = this.getPieceAt(fromSquare);
+        const isPromotion = (piece === 'P' && toSquare[1] === '8') || (piece === 'p' && toSquare[1] === '1');
+        const promotion = isPromotion ? await this.askPromotionPiece() : '';
+        const uciMove = `${fromSquare}${toSquare}${promotion}`;
         try {
-            const response = await fetch(url, { method: 'PUT' });
-            if (response.status === 400) {
+            const result = await this.apiClient.playMove(this.gameId, uciMove);
+            if (!result.ok) {
                 this.selectedSquare = null;
                 this.availableMoves.clear();
                 this.renderBoard();
                 this.updateStatusMessage(false, uciMove);
                 return;
             }
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-            const data = await response.json();
-            this.applyGameState(data);
+            this.applyGameState(result.data);
             this.updateStatusMessage(true, uciMove);
         } catch (error) {
             console.error('Error applying move:', error);
@@ -118,9 +378,122 @@ class ChessGameClient {
         }
     }
 
+    getPieceAt(square) {
+        const matrix = this.parseFenToMatrix(this.currentFen);
+        const col = FILES.indexOf(square[0]);
+        const row = 8 - parseInt(square[1], 10);
+        return (row >= 0 && row < 8 && col >= 0 && col < 8) ? matrix[row][col] : null;
+    }
+
+    askPromotionPiece() {
+        return new Promise((resolve) => {
+            this.promotionModal.hidden = false;
+            const buttons = this.promotionModal.querySelectorAll('.promotion-btn');
+            const onClick = (e) => {
+                const chosen = e.currentTarget.dataset.piece;
+                buttons.forEach(b => b.removeEventListener('click', onClick));
+                this.promotionModal.hidden = true;
+                resolve(chosen);
+            };
+            buttons.forEach(b => b.addEventListener('click', onClick));
+        });
+    }
+
     updateUi() {
-        this.fenInput.value = this.currentFen;
+        if (this.fenInput) this.fenInput.value = this.currentFen;
+        this.renderCapturedPieces();
         this.renderBoard();
+    }
+
+    initClockFromMatch(match) {
+        if (this.clockTimer) clearInterval(this.clockTimer);
+        this.whiteRemainingMs = match.clock ? match.clock.whiteRemainingMs : 300000;
+        this.blackRemainingMs = match.clock ? match.clock.blackRemainingMs : 300000;
+        this.renderClocks();
+        this.clockTimer = setInterval(() => this.tickClock(), 1000);
+    }
+
+    tickClock() {
+        if (!this.currentMatch || this.currentMatch.status !== 'PLAYING' || this.matchFinished || this.isGameOver()) return;
+        const turn = this.currentTurnSide();
+        if (turn === 'w') {
+            this.whiteRemainingMs = Math.max(0, this.whiteRemainingMs - 1000);
+        } else {
+            this.blackRemainingMs = Math.max(0, this.blackRemainingMs - 1000);
+        }
+        this.renderClocks();
+        if (this.whiteRemainingMs === 0 || this.blackRemainingMs === 0) {
+            const winnerId = this.whiteRemainingMs === 0 ? this.currentMatch.blackPlayerId : this.currentMatch.whitePlayerId;
+            this.turnIndicator.textContent = `¡Tiempo agotado! Ganan ${this.whiteRemainingMs === 0 ? 'Negras' : 'Blancas'}`;
+            this.finishCurrentMatch(winnerId);
+        }
+    }
+
+    renderClocks() {
+        if (!this.clockWhiteEl || !this.clockBlackEl) return;
+        const fmt = (ms) => {
+            const totalSec = Math.ceil(ms / 1000);
+            const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const s = String(totalSec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        };
+        this.clockWhiteEl.textContent = fmt(this.whiteRemainingMs);
+        this.clockBlackEl.textContent = fmt(this.blackRemainingMs);
+        const turn = this.currentTurnSide();
+        const playing = this.currentMatch?.status === 'PLAYING' && !this.matchFinished;
+        this.clockWhiteEl.classList.toggle('active', playing && turn === 'w');
+        this.clockBlackEl.classList.toggle('active', playing && turn === 'b');
+    }
+
+    renderCapturedPieces() {
+        if (!this.capturedByWhite || !this.capturedByBlack || !this.currentFen) return;
+
+        // Nombres de las barras (el tablero no se gira: negras arriba, blancas abajo)
+        this.topPlayerName.textContent = this.myColor === 'b' ? 'Negras (Tú)' : 'Negras';
+        this.bottomPlayerName.textContent = this.myColor === 'w' ? 'Blancas (Tú)' : 'Blancas';
+
+        // Contamos las piezas que siguen en el tablero a partir del FEN
+        const counts = {};
+        for (const ch of (this.currentFen.split(' ')[0] || '')) {
+            if (PIECE_SYMBOLS[ch]) counts[ch] = (counts[ch] || 0) + 1;
+        }
+
+        // Orden y valor de material como en chess.com
+        const order = ['p', 'n', 'b', 'r', 'q'];
+        const initial = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+        const value = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+
+        // missing(true) = piezas blancas que faltan (las ha comido el negro)
+        const missing = (white) => order.map(type => {
+            const fenChar = white ? type.toUpperCase() : type;
+            return { fenChar, type, n: Math.max(0, initial[type] - (counts[fenChar] || 0)) };
+        });
+
+        const fillTray = (tray, pieces, colorClass) => {
+            tray.innerHTML = '';
+            pieces.filter(p => p.n > 0).forEach(p => {
+                const group = document.createElement('span');
+                group.className = 'captured-group';
+                for (let i = 0; i < p.n; i++) {
+                    const span = document.createElement('span');
+                    span.className = `piece ${colorClass}`;
+                    span.textContent = PIECE_SYMBOLS[p.fenChar];
+                    group.appendChild(span);
+                }
+                tray.appendChild(group);
+            });
+        };
+
+        const whiteLost = missing(true);   // las ha comido el negro
+        const blackLost = missing(false);  // las ha comido el blanco
+        fillTray(this.capturedByBlack, whiteLost, 'white');
+        fillTray(this.capturedByWhite, blackLost, 'black');
+
+        // Ventaja de material (+N) junto al bando que va ganando
+        const score = (list) => list.reduce((sum, p) => sum + p.n * value[p.type], 0);
+        const diff = score(blackLost) - score(whiteLost);
+        this.advWhite.textContent = diff > 0 ? `+${diff}` : '';
+        this.advBlack.textContent = diff < 0 ? `+${-diff}` : '';
     }
 
     renderBoard() {
@@ -181,6 +554,10 @@ class ChessGameClient {
         if (this.isGameOver()) {
             return;
         }
+        if (this.myColor && this.currentTurnSide() !== this.myColor) {
+            this.turnIndicator.textContent = `Esperando jugada del rival · Turno: ${this.currentTurnLabel()}`;
+            return;
+        }
         if (!this.selectedSquare) {
             // Primer clic: seleccionar casilla de origen si tiene pieza del turno activo
             if (piece) {
@@ -201,6 +578,12 @@ class ChessGameClient {
                 this.availableMoves.clear();
                 this.turnIndicator.textContent = `Selección cancelada · Turno: ${this.currentTurnLabel()}`;
                 this.renderBoard();
+            } else if (piece && this.isCurrentTurnPiece(piece)) {
+                // Cambiar selección a otra pieza propia
+                this.selectedSquare = squareName;
+                this.turnIndicator.textContent = `Casilla origen: ${squareName} · Turno: ${this.currentTurnLabel()}`;
+                this.renderBoard();
+                this.fetchAvailableMoves(squareName);
             } else {
                 const from = this.selectedSquare;
                 const to = squareName;
@@ -233,12 +616,17 @@ class ChessGameClient {
             return;
         }
         if (this.gameStatus === 'Checkmate') {
-            const winner = this.currentTurnSide() === 'w' ? 'Negras' : 'Blancas';
-            this.turnIndicator.textContent = `¡Jaque mate! Ganan ${winner}`;
+            const winnerSide = this.currentTurnSide() === 'w' ? 'Negras' : 'Blancas';
+            this.turnIndicator.textContent = `¡Jaque mate! Ganan ${winnerSide}`;
+            const winnerId = this.currentMatch
+                ? (this.currentTurnSide() === 'w' ? this.currentMatch.blackPlayerId : this.currentMatch.whitePlayerId)
+                : null;
+            this.finishCurrentMatch(winnerId);
             return;
         }
         if (this.gameStatus === 'Stalemate') {
             this.turnIndicator.textContent = 'Tablas por ahogado';
+            this.finishCurrentMatch(null);
             return;
         }
         if (this.gameStatus === 'Check') {
@@ -246,6 +634,29 @@ class ChessGameClient {
             return;
         }
         this.turnIndicator.textContent = `Movimiento realizado: ${uciMove} · Turno: ${this.currentTurnLabel()}`;
+    }
+
+    async finishCurrentMatch(winnerId) {
+        if (!this.currentMatch || this.matchFinished) return;
+        this.matchFinished = true;
+        const winnerColor = this.currentTurnSide() === 'w' ? 'b' : 'w';
+        this.gameOverTitle.textContent = this.gameStatus === 'Stalemate'
+            ? 'Tablas por ahogado'
+            : (winnerColor === this.myColor ? '¡Has ganado!' : 'Has perdido');
+        this.gameOverDetail.textContent = 'Actualizando estadísticas...';
+        this.gameOverBanner.hidden = false;
+        try {
+            const res = await this.apiClient.finishMatch(this.currentMatch.idMatch, winnerId);
+            if (res && !res.ok) {
+                await new Promise(resolve => setTimeout(resolve, 400));
+            }
+            await this.loadPlayerProfile();
+            this.gameOverDetail.textContent = this.authUserLabel.textContent;
+        } catch (err) {
+            console.error('Error finishing match:', err);
+            await this.loadPlayerProfile();
+            this.gameOverDetail.textContent = this.authUserLabel.textContent || 'Partida finalizada.';
+        }
     }
 
     parseFenToMatrix(fen) {

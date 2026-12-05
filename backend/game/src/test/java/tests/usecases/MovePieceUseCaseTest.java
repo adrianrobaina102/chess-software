@@ -38,7 +38,7 @@ public class MovePieceUseCaseTest {
 
         String resultFen = useCase.execute(new Input(initialFen, uciMove));
 
-        assertThat(resultFen).isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq");
+        assertThat(resultFen).isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3");
     }
 
     @Test

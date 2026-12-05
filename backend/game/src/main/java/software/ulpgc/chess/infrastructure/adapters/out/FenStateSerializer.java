@@ -15,7 +15,11 @@ public class FenStateSerializer implements StateSerializer {
     public String serialize(State state) {
         String side = (state.side() == Color.White) ? "w" : "b";
         String castling = serializeCastlingRights(state.castlingRights());
-        return side + " " + castling;
+        if (state.enPassantSquare() == null) {
+            return side + " " + castling;
+        }
+        String enPassant = new AlgebraicPositionSerializer().serialize(state.enPassantSquare());
+        return side + " " + castling + " " + enPassant;
     }
 
     private String serializeCastlingRights(Set<CastlingRight> castlingRights) {

@@ -1,0 +1,164 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.0.0">
+  <diagram id="auth-class-diagram" name="Auth Service Class Diagram">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== MODEL ==================== -->
+        <mxCell id="auth-user" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;User&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="210" x="80" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-user-a" parent="auth-user" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idUser: String&lt;div&gt;- username: String&lt;/div&gt;&lt;div&gt;- passwordHash: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="210" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth-cred" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;Credentials&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="190" x="330" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-cred-a" parent="auth-cred" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- username: String&lt;div&gt;- password: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="190" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth-sess" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;AuthSession&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="200" x="560" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-sess-a" parent="auth-sess" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- token: String&lt;div&gt;- idUser: String&lt;/div&gt;&lt;div&gt;- username: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="200" y="40" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== USECASES ==================== -->
+        <mxCell id="auth-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;UseCase&amp;lt;I, O&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="180" x="340" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-uc-m" parent="auth-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: I): O" vertex="1">
+          <mxGeometry height="40" width="180" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth-out" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;Output&amp;lt;T&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="230" x="580" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-out-a" parent="auth-out" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- status: int&lt;div&gt;- result: T&lt;/div&gt;&lt;div&gt;- error: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="56" width="230" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-out-m" parent="auth-out" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ ok(T), created(T), badRequest(String)&lt;div&gt;+ unauthorized(String), conflict(String)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="54" width="230" y="96" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth-reg-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="RegisterUserUseCase" vertex="1">
+          <mxGeometry height="74" width="260" x="110" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-reg-uc-m" parent="auth-reg-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: Credentials): Output&amp;lt;AuthSession&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth-log-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="AuthenticateUserUseCase" vertex="1">
+          <mxGeometry height="74" width="260" x="450" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-log-uc-m" parent="auth-log-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: Credentials): Output&amp;lt;AuthSession&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== PORTS ==================== -->
+        <mxCell id="port-us" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;UserStore&lt;/div&gt;" vertex="1">
+          <mxGeometry height="96" width="240" x="80" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="port-us-m" parent="port-us" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ save(user: User): void&lt;div&gt;+ findByUsername(username: String): Optional&amp;lt;User&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="56" width="240" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="port-ph" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;PasswordHasher&lt;/div&gt;" vertex="1">
+          <mxGeometry height="96" width="230" x="350" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="port-ph-m" parent="port-ph" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ hash(raw: String): String&lt;div&gt;+ matches(raw: String, hashed: String): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="56" width="230" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="port-tp" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;TokenProvider&lt;/div&gt;" vertex="1">
+          <mxGeometry height="96" width="220" x="610" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="port-tp-m" parent="port-tp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ generate(user: User): String&lt;div&gt;+ verify(token: String): Optional&amp;lt;String&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="56" width="220" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="port-url" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;UserRegisteredListener&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="230" x="860" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="port-url-m" parent="port-url" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ onUserRegistered(user: User): void" vertex="1">
+          <mxGeometry height="40" width="230" y="40" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== INFRASTRUCTURE (OUT + DIALECT) ==================== -->
+        <mxCell id="adp-sql" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SqlUserStore" vertex="1">
+          <mxGeometry height="74" width="220" x="90" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="adp-sql-m" parent="adp-sql" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ save(user: User), + findByUsername(String)" vertex="1">
+          <mxGeometry height="38" width="220" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-dialect-if" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;SqlUserStore.SqlDialect&lt;/div&gt;" vertex="1">
+          <mxGeometry height="106" width="220" x="90" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="adp-dialect-if-m" parent="adp-dialect-if" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ createPeopleTable(): String&lt;div&gt;+ addPerson(): String&lt;/div&gt;&lt;div&gt;+ loadById(): String, + loadAll(): String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="220" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-sqlite" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SqliteDialect" vertex="1">
+          <mxGeometry height="64" width="180" x="110" y="1000" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-sha" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="Sha256PasswordHasher" vertex="1">
+          <mxGeometry height="64" width="200" x="365" y="730" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-hmac" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="HmacTokenProvider" vertex="1">
+          <mxGeometry height="64" width="190" x="625" y="730" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== INFRASTRUCTURE (IN / REST ENDPOINTS) ==================== -->
+        <mxCell id="ep-iface" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;EndPoint&lt;/div&gt;" vertex="1">
+          <mxGeometry height="76" width="180" x="1180" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-iface-m" parent="ep-iface" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(app: Javalin): void" vertex="1">
+          <mxGeometry height="36" width="180" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-reg" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="RegisterUserEndPoint" vertex="1">
+          <mxGeometry height="74" width="230" x="1030" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-reg-m" parent="ep-reg" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="POST /api/register" vertex="1">
+          <mxGeometry height="38" width="230" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-log" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="AuthenticateUserEndPoint" vertex="1">
+          <mxGeometry height="74" width="230" x="1310" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-log-m" parent="ep-log" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="POST /api/auth/login" vertex="1">
+          <mxGeometry height="38" width="230" y="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== EDGES ==================== -->
+        <mxCell id="e-reg-uc" edge="1" parent="1" source="auth-reg-uc" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="auth-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-log-uc" edge="1" parent="1" source="auth-log-uc" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="auth-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-reg-us" edge="1" parent="1" source="auth-reg-uc" style="endArrow=open;endFill=1;html=1;" target="port-us"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-reg-ph" edge="1" parent="1" source="auth-reg-uc" style="endArrow=open;endFill=1;html=1;" target="port-ph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-reg-tp" edge="1" parent="1" source="auth-reg-uc" style="endArrow=open;endFill=1;html=1;" target="port-tp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-reg-url" edge="1" parent="1" source="auth-reg-uc" style="endArrow=open;endFill=1;html=1;" target="port-url"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-log-us" edge="1" parent="1" source="auth-log-uc" style="endArrow=open;endFill=1;html=1;" target="port-us"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-log-ph" edge="1" parent="1" source="auth-log-uc" style="endArrow=open;endFill=1;html=1;" target="port-ph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-log-tp" edge="1" parent="1" source="auth-log-uc" style="endArrow=open;endFill=1;html=1;" target="port-tp"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e-sql-us" edge="1" parent="1" source="adp-sql" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-us"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-sql-dial" edge="1" parent="1" source="adp-sql" style="endArrow=open;endFill=1;html=1;" target="adp-dialect-if"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-sqlite-dial" edge="1" parent="1" source="adp-sqlite" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="adp-dialect-if"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-sha-ph" edge="1" parent="1" source="adp-sha" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-ph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-hmac-tp" edge="1" parent="1" source="adp-hmac" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-tp"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e-epreg-if" edge="1" parent="1" source="ep-reg" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="ep-iface"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-eplog-if" edge="1" parent="1" source="ep-log" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="ep-iface"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-epreg-uc" edge="1" parent="1" source="ep-reg" style="endArrow=open;endFill=1;html=1;" target="auth-reg-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-eplog-uc" edge="1" parent="1" source="ep-log" style="endArrow=open;endFill=1;html=1;" target="auth-log-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

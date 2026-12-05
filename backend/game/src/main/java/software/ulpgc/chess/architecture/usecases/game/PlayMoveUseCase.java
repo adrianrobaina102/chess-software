@@ -1,5 +1,6 @@
 package software.ulpgc.chess.architecture.usecases.game;
 
+import software.ulpgc.chess.architecture.ports.out.GameListener;
 import software.ulpgc.chess.architecture.usecases.UseCase;
 
 import software.ulpgc.chess.architecture.domain.CheckDetector;
@@ -14,6 +15,7 @@ import software.ulpgc.chess.architecture.ports.out.GameStore;
 import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
 
 import java.util.NoSuchElementException;
+import java.util.Objects;
 
 public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUseCase.Output> {
     public record Input(String idGame, String move) {}
@@ -27,7 +29,9 @@ public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUs
     private final CheckDetector checkDetector;
     private final PositionSerializer positionSerializer;
 
-    public PlayMoveUseCase(GameStatusEvaluator gameStatusEvaluator, GameStore gameStore, MoveDeserializer moveDeserializer, MoveValidator moveValidator, GamePositionSerializer gamePositionSerializer, CheckDetector checkDetector, PositionSerializer positionSerializer) {
+    private final GameListener gameListener;
+
+    public PlayMoveUseCase(GameStatusEvaluator gameStatusEvaluator, GameStore gameStore, MoveDeserializer moveDeserializer, MoveValidator moveValidator, GamePositionSerializer gamePositionSerializer, CheckDetector checkDetector, PositionSerializer positionSerializer, GameListener gameListener) {
         this.gameStatusEvaluator = gameStatusEvaluator;
         this.gameStore = gameStore;
         this.moveDeserializer = moveDeserializer;
@@ -35,22 +39,87 @@ public class PlayMoveUseCase implements UseCase<PlayMoveUseCase.Input, GetGameUs
         this.gamePositionSerializer = gamePositionSerializer;
         this.checkDetector = checkDetector;
         this.positionSerializer = positionSerializer;
+        this.gameListener = gameListener;
     }
-
+    public static PlayMoveUseCase.Builder builder() {
+        return new PlayMoveUseCase.Builder();
+    }
+    public static class Builder {
+        private GameStatusEvaluator gameStatusEvaluator;
+        private GameStore gameStore;
+        private MoveDeserializer moveDeserializer;
+        private MoveValidator moveValidator;
+        private GamePositionSerializer gamePositionSerializer;
+        private CheckDetector checkDetector;
+        private PositionSerializer positionSerializer;
+        private GameListener gameListener;
+        public Builder gameStatusEvaluator(GameStatusEvaluator gameStatusEvaluator) {
+            this.gameStatusEvaluator = gameStatusEvaluator;
+            return this;
+        }
+        public Builder gameStore(GameStore gameStore) {
+            this.gameStore = gameStore;
+            return this;
+        }
+        public Builder moveDeserializer(MoveDeserializer moveDeserializer) {
+            this.moveDeserializer = moveDeserializer;
+            return this;
+        }
+        public Builder moveValidator(MoveValidator moveValidator) {
+            this.moveValidator = moveValidator;
+            return this;
+        }
+        public Builder gamePositionSerializer(GamePositionSerializer gamePositionSerializer) {
+            this.gamePositionSerializer = gamePositionSerializer;
+            return this;
+        }
+        public Builder checkDetector(CheckDetector checkDetector) {
+            this.checkDetector = checkDetector;
+            return this;
+        }
+        public Builder positionSerializer(PositionSerializer positionSerializer) {
+            this.positionSerializer = positionSerializer;
+            return this;
+        }
+        public Builder gameListener(GameListener gameListener) {
+            this.gameListener = gameListener;
+            return this;
+        }
+        public PlayMoveUseCase build() {
+            return new PlayMoveUseCase(
+                    Objects.requireNonNull(gameStatusEvaluator, "gameStatusEvaluator is required"),
+                    Objects.requireNonNull(gameStore, "gameStore is required"),
+                    Objects.requireNonNull(moveDeserializer, "moveDeserializer is required"),
+                    Objects.requireNonNull(moveValidator, "moveValidator is required"),
+                    Objects.requireNonNull(gamePositionSerializer, "gamePositionSerializer is required"),
+                    Objects.requireNonNull(checkDetector, "checkDetector is required"),
+                    Objects.requireNonNull(positionSerializer, "positionSerializer is required"),
+                    Objects.requireNonNull(gameListener, "gameListener is required")
+            );
+        }
+    }
 
     @Override
     public GetGameUseCase.Output execute(PlayMoveUseCase.Input input) {
         GamePosition position = this.gameStore.load(input.idGame())
                 .orElseThrow(() -> new NoSuchElementException("Partida no encontrada: " + input.idGame()));
         Move move = this.moveDeserializer.deserialize(input.move());
-        Piece piece = position.board().pieceAt(move.from());
-        if (piece == null || piece.color() != position.state().side() || !this.moveValidator.isValid(position.board(), move)) {
+        if (! isLegalMove(position, move)) {
             throw new IllegalArgumentException("Movimiento inválido: " + input.move());
         }
         GamePosition next = position.move(move);
-        this.gameStore.save(input.idGame(), next);
+        this.gameListener.onGameUpdated(input.idGame(), next);
         return GetGameUseCase.toOutput(
                 input.idGame(), next, this.gamePositionSerializer, this.gameStatusEvaluator, this.checkDetector, this.positionSerializer
         );
+    }
+    private boolean isLegalMove(GamePosition position, Move move) {
+        return pieceAt(position, move) != null
+                && pieceAt(position, move).color() == position.state().side()
+                && this.moveValidator.isValid(position, move);
+    }
+
+    private Piece pieceAt(GamePosition position, Move move) {
+        return position.board().pieceAt(move.from());
     }
 }

@@ -1,0 +1,200 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.0.0">
+  <diagram id="match-class-diagram" name="Match Service Class Diagram">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== MODEL ==================== -->
+        <mxCell id="m-match" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;Match&lt;/div&gt;" vertex="1">
+          <mxGeometry height="228" width="230" x="80" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m-match-a" parent="m-match" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idMatch: String&lt;div&gt;- code: String&lt;/div&gt;&lt;div&gt;- idGame: String&lt;/div&gt;&lt;div&gt;- whitePlayerId: String&lt;/div&gt;&lt;div&gt;- blackPlayerId: String&lt;/div&gt;&lt;div&gt;- status: MatchStatus&lt;/div&gt;&lt;div&gt;- clock: MatchClock&lt;/div&gt;" vertex="1">
+          <mxGeometry height="132" width="230" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="m-match-m" parent="m-match" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ withStatus(MatchStatus): Match&lt;div&gt;+ withClock(MatchClock): Match&lt;/div&gt;" vertex="1">
+          <mxGeometry height="56" width="230" y="172" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-clock" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;MatchClock&lt;/div&gt;" vertex="1">
+          <mxGeometry height="184" width="250" x="80" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="m-clock-a" parent="m-clock" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- whiteRemainingMs: long&lt;div&gt;- blackRemainingMs: long&lt;/div&gt;&lt;div&gt;- lastTurnStartedAt: Instant&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="250" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="m-clock-m" parent="m-clock" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;u&gt;+ initial(TimeControl): MatchClock&lt;/u&gt;&lt;div&gt;+ tick(PlayerColor, Instant): MatchClock&lt;/div&gt;&lt;div&gt;+ isFlagFallen(PlayerColor): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="250" y="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-tc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;div&gt;TimeControl&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="180" x="80" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="m-tc-a" parent="m-tc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="THREE_MINUTES(180)&lt;div&gt;FIVE_MINUTES(300)&lt;/div&gt;&lt;div&gt;TEN_MINUTES(600)&lt;/div&gt;&lt;div&gt;THIRTY_MINUTES(1800)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="180" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-pcolor" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;div&gt;PlayerColor&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="150" x="300" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="m-pcolor-a" parent="m-pcolor" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="WHITE&lt;div&gt;BLACK&lt;/div&gt;" vertex="1">
+          <mxGeometry height="44" width="150" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-fin-in" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;FinishMatchInput&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="190" x="560" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m-fin-in-a" parent="m-fin-in" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idMatch: String&lt;div&gt;- winner: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="190" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-join" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;JoinMatchInput&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="190" x="340" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m-join-a" parent="m-join" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- code: String&lt;div&gt;- blackPlayerId: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="190" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-status" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Enumeration&amp;gt;&amp;gt;&lt;div&gt;MatchStatus&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="580" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m-status-v" parent="m-status" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="WAITING&lt;div&gt;PLAYING&lt;/div&gt;&lt;div&gt;FINISHED&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="170" y="40" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== USECASES ==================== -->
+        <mxCell id="m-create-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="CreateMatchUseCase" vertex="1">
+          <mxGeometry height="74" width="250" x="80" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="m-create-uc-m" parent="m-create-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(whitePlayerId: String): Output&amp;lt;Match&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="250" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-join-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="JoinMatchUseCase" vertex="1">
+          <mxGeometry height="74" width="250" x="370" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="m-join-uc-m" parent="m-join-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: JoinMatchInput): Output&amp;lt;Match&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="250" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-get-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GetMatchUseCase" vertex="1">
+          <mxGeometry height="74" width="240" x="660" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="m-get-uc-m" parent="m-get-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(idOrCode: String): Output&amp;lt;Match&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="240" y="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== PORTS & ADAPTERS ==================== -->
+        <mxCell id="port-ms" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;MatchStore&lt;/div&gt;" vertex="1">
+          <mxGeometry height="114" width="240" x="370" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="port-ms-m" parent="port-ms" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ save(match: Match): void&lt;div&gt;+ findById(idMatch: String): Optional&amp;lt;Match&amp;gt;&lt;/div&gt;&lt;div&gt;+ findByCode(code: String): Optional&amp;lt;Match&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="240" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="port-gsc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;GameServiceClient&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="210" x="80" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="port-gsc-m" parent="port-gsc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ createGame(): String" vertex="1">
+          <mxGeometry height="40" width="210" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="port-ml" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;MatchListener&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="220" x="660" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="port-ml-m" parent="port-ml" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ onMatchUpdated(match: Match): void" vertex="1">
+          <mxGeometry height="40" width="220" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-sqlm" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SqlMatchStore" vertex="1">
+          <mxGeometry height="64" width="190" x="395" y="630" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-sqlitem" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SqliteDialect" vertex="1">
+          <mxGeometry height="64" width="170" x="405" y="740" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-httpg" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="HttpGameServiceClient" vertex="1">
+          <mxGeometry height="64" width="210" x="80" y="630" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-wsm" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="MatchWebSocketNotifier" vertex="1">
+          <mxGeometry height="64" width="220" x="660" y="630" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ENDPOINTS ==================== -->
+        <mxCell id="ep-cm" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="CreateMatchEndPoint" vertex="1">
+          <mxGeometry height="74" width="200" x="980" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-cm-m" parent="ep-cm" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="POST /api/matches" vertex="1">
+          <mxGeometry height="38" width="200" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-jm" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="JoinMatchEndPoint" vertex="1">
+          <mxGeometry height="74" width="200" x="980" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-jm-m" parent="ep-jm" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="POST /api/matches/join" vertex="1">
+          <mxGeometry height="38" width="200" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-gm" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GetMatchEndPoint" vertex="1">
+          <mxGeometry height="74" width="200" x="980" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-gm-m" parent="ep-gm" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="GET /api/matches/{code}" vertex="1">
+          <mxGeometry height="38" width="200" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-fin-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="FinishMatchUseCase" vertex="1">
+          <mxGeometry height="74" width="260" x="340" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="m-fin-uc-m" parent="m-fin-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(FinishMatchInput): Output&amp;lt;Match&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="port-psc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;PlayerServiceClient&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="240" x="660" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="port-psc-m" parent="port-psc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ updateStats(String, String): void" vertex="1">
+          <mxGeometry height="40" width="240" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-fm" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="FinishMatchEndPoint" vertex="1">
+          <mxGeometry height="74" width="200" x="980" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-fm-m" parent="ep-fm" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="POST /api/matches/finish" vertex="1">
+          <mxGeometry height="38" width="200" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-httpp" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="HttpPlayerServiceClient" vertex="1">
+          <mxGeometry height="74" width="240" x="660" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="adp-httpp-m" parent="adp-httpp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ updateStats(String, String): void" vertex="1">
+          <mxGeometry height="38" width="240" y="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== EDGES ==================== -->
+        <mxCell id="e-m-st" edge="1" parent="1" source="m-match" style="endArrow=open;endFill=1;html=1;" target="m-status"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-c-ms" edge="1" parent="1" source="m-create-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-c-gsc" edge="1" parent="1" source="m-create-uc" style="endArrow=open;endFill=1;html=1;" target="port-gsc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-c-ml" edge="1" parent="1" source="m-create-uc" style="endArrow=open;endFill=1;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-j-ms" edge="1" parent="1" source="m-join-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-j-ml" edge="1" parent="1" source="m-join-uc" style="endArrow=open;endFill=1;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-g-ms" edge="1" parent="1" source="m-get-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-sqlm-ms" edge="1" parent="1" source="adp-sqlm" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-sqlm-d" edge="1" parent="1" source="adp-sqlm" style="endArrow=open;endFill=1;html=1;" target="adp-sqlitem"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-httpg-gsc" edge="1" parent="1" source="adp-httpg" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-gsc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-wsm-ml" edge="1" parent="1" source="adp-wsm" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ep-c" edge="1" parent="1" source="ep-cm" style="endArrow=open;endFill=1;html=1;" target="m-create-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ep-j" edge="1" parent="1" source="ep-jm" style="endArrow=open;endFill=1;html=1;" target="m-join-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ep-g" edge="1" parent="1" source="ep-gm" style="endArrow=open;endFill=1;html=1;" target="m-get-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-f-ms" edge="1" parent="1" source="m-fin-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-f-ml" edge="1" parent="1" source="m-fin-uc" style="endArrow=open;endFill=1;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-f-psc" edge="1" parent="1" source="m-fin-uc" style="endArrow=open;endFill=1;html=1;" target="port-psc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ep-f" edge="1" parent="1" source="ep-fm" style="endArrow=open;endFill=1;html=1;" target="m-fin-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-httpp-psc" edge="1" parent="1" source="adp-httpp" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-psc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-m-clk" edge="1" parent="1" source="m-match" style="endArrow=open;endFill=1;html=1;" target="m-clock"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-clk-tc" edge="1" parent="1" source="m-clock" style="dashed=1;endArrow=open;endFill=0;html=1;" target="m-tc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-clk-pc" edge="1" parent="1" source="m-clock" style="dashed=1;endArrow=open;endFill=0;html=1;" target="m-pcolor"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

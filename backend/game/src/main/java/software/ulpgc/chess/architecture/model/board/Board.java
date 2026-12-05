@@ -9,6 +9,9 @@ public final class Board {
     public Board(Map<Square, Piece> pieces) {
         this.pieces = Map.copyOf(pieces);
     }
+    public static Builder builder() {
+        return new Builder();
+    }
     public static Board initial(){
 
         return new Board(initialMap());
@@ -53,14 +56,48 @@ public final class Board {
                 Map.entry(at("h8"), BlackRook)
         );
     }
+    public static class Builder {
+        private final Map<Square, Piece> pieces = new HashMap<>();
+        public Builder put(Square square, Piece piece) {
+            this.pieces.put(square, piece);
+            return this;
+        }
+        public Builder put(String notation, Piece piece) {
+            return put(Square.at(notation), piece);
+        }
+        public Builder pieces(Map<Square, Piece> pieces)
+        {
+            this.pieces.putAll(pieces);
+            return this;
+        }
+        public Board build()
+        {
+            return new Board(pieces);
+        }
+    }
     public Board move(Square from, Square to){
+        return move(from, to, null);
+    }
+    public Board move(Square from, Square to, Piece promote){
         if (!pieces.containsKey(from)){return this;}
         Map<Square, Piece> newMap = new HashMap<>(this.pieces);
-        newMap.put(to, newMap.remove(from));
+        Piece moved = promoteIfNeeded(newMap.remove(from), to, promote);
+        newMap.put(to, moved);
         return new Board(newMap);
     }
+    private Piece promoteIfNeeded(Piece piece, Square to, Piece promote){
+        if (piece == WhitePawn && to.rank() == Rank.R8) {return promote != null? promote : WhiteQueen;}
+        if (piece == BlackPawn && to.rank() == Rank.R1) {return promote != null? promote : BlackQueen;}
+        return piece;
+    }
     public Board move(Move move){
-        return move(move.from(), move.to());
+        return move(move.from(), move.to(), move.promotion());
+    }
+    public Board remove(Square square) {
+        if (!pieces.containsKey(square)) { return this; }
+        Map<Square, Piece> newMap = new HashMap<>(this.pieces);
+        newMap.remove(square);
+        return new Board(newMap);
     }
     public Piece pieceAt(File file, Rank rank) {
         return pieceAt(new Square(file, rank));

@@ -218,4 +218,76 @@ public class ChessMoveValidatorTest {
         assertThat(validator.validMoves(board, at("d2")))
                 .containsExactlyInAnyOrder(at("e2"));
     }
+
+    @Test
+    @DisplayName("Debe permitir enroque corto y largo cuando hay derecho, camino libre y rey seguro")
+    void shouldAllowCastlingWhenConditionsAreMet() {
+        Board board = Board.builder()
+                .put("e1", WhiteKing)
+                .put("h1", WhiteRook)
+                .put("a1", WhiteRook)
+                .put("e8", BlackKing)
+                .build();
+        var position = new software.ulpgc.chess.architecture.model.GamePosition(
+                board,
+                software.ulpgc.chess.architecture.model.board.State.init()
+        );
+
+        assertThat(validator.validMoves(position, at("e1")))
+                .contains(at("g1"), at("c1"));
+    }
+
+    @Test
+    @DisplayName("No debe permitir enroque si falta el derecho en State o hay piezas en medio")
+    void shouldDisallowCastlingWhenRightMissingOrPathBlocked() {
+        Board blocked = Board.builder()
+                .put("e1", WhiteKing)
+                .put("f1", WhiteBishop)
+                .put("h1", WhiteRook)
+                .build();
+        var posBlocked = new software.ulpgc.chess.architecture.model.GamePosition(
+                blocked,
+                software.ulpgc.chess.architecture.model.board.State.init()
+        );
+        assertThat(validator.validMoves(posBlocked, at("e1"))).doesNotContain(at("g1"));
+
+        Board clear = Board.builder()
+                .put("e1", WhiteKing)
+                .put("h1", WhiteRook)
+                .build();
+        var posNoRight = new software.ulpgc.chess.architecture.model.GamePosition(
+                clear,
+                new software.ulpgc.chess.architecture.model.board.State(
+                        software.ulpgc.chess.architecture.model.board.Color.White,
+                        java.util.Set.of()
+                )
+        );
+        assertThat(validator.validMoves(posNoRight, at("e1"))).doesNotContain(at("g1"));
+    }
+
+    @Test
+    @DisplayName("No debe permitir enroque si el rey está en jaque o pasa por casilla atacada")
+    void shouldDisallowCastlingOutOfOrThroughCheck() {
+        Board inCheck = Board.builder()
+                .put("e1", WhiteKing)
+                .put("h1", WhiteRook)
+                .put("e8", BlackRook)
+                .build();
+        var posInCheck = new software.ulpgc.chess.architecture.model.GamePosition(
+                inCheck,
+                software.ulpgc.chess.architecture.model.board.State.init()
+        );
+        assertThat(validator.validMoves(posInCheck, at("e1"))).doesNotContain(at("g1"));
+
+        Board throughCheck = Board.builder()
+                .put("e1", WhiteKing)
+                .put("h1", WhiteRook)
+                .put("f8", BlackRook)
+                .build();
+        var posThroughCheck = new software.ulpgc.chess.architecture.model.GamePosition(
+                throughCheck,
+                software.ulpgc.chess.architecture.model.board.State.init()
+        );
+        assertThat(validator.validMoves(posThroughCheck, at("e1"))).doesNotContain(at("g1"));
+    }
 }
