@@ -76,6 +76,18 @@ class ChessApiClient {
         return response.json();
     }
 
+    async playBotMove(idGame, difficulty = 'MEDIUM') {
+        const response = await fetch(
+            `${this.gameBaseUrl}/api/games/bot-move?id=${encodeURIComponent(idGame)}&difficulty=${encodeURIComponent(difficulty)}`,
+            { method: 'POST' }
+        );
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            return { ok: false, error: payload.error || `HTTP ${response.status}` };
+        }
+        return { ok: true, data: payload };
+    }
+
     async register(username, password) {
         return this.#authRequest('/api/register', { username, password });
     }

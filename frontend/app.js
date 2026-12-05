@@ -31,6 +31,9 @@ class ChessGameClient {
         this.topPlayerName = document.getElementById('top-player-name');
         this.bottomPlayerName = document.getElementById('bottom-player-name');
         this.timeControlSelect = document.getElementById('time-control-select');
+        this.botDifficultySelect = document.getElementById('bot-difficulty-select');
+        this.playBotButton = document.getElementById('play-bot-btn');
+        this.botDifficulty = null;
         this.clockWhiteEl = document.getElementById('clock-white');
         this.clockBlackEl = document.getElementById('clock-black');
         this.whiteRemainingMs = 0;
@@ -51,6 +54,7 @@ class ChessGameClient {
 
         this.playerId = null;
         this.currentMatch = null;
+        this.botDifficulty = null;
         this.matchFinished = false;
         this.matchId = null;
         this.myColor = null;
@@ -74,6 +78,7 @@ class ChessGameClient {
         this.logoutButton.addEventListener('click', () => this.logout());
         this.createMatchButton.addEventListener('click', () => this.createMatchRoom());
         this.joinMatchButton.addEventListener('click', () => this.joinMatchRoom());
+        this.playBotButton.addEventListener('click', () => this.startBotGame());
         this.leaveMatchButton.addEventListener('click', () => this.leaveMatch());
         this.backToLobbyButton.addEventListener('click', () => this.leaveMatch());
         if (this.renderAuthState()) {
@@ -97,6 +102,22 @@ class ChessGameClient {
         } catch (error) {
             console.warn('player-service no disponible:', error);
         }
+    }
+
+    async startBotGame() {
+        this.lobbyMessage.textContent = '';
+        this.botDifficulty = this.botDifficultySelect ? this.botDifficultySelect.value : 'MEDIUM';
+        const game = await this.apiClient.createGame();
+        this.currentMatch = null;
+        this.matchFinished = false;
+        this.matchId = 'bot';
+        this.myColor = 'w';
+        this.gameId = game.idGame;
+        this.gameOverBanner.hidden = true;
+        this.renderAuthState();
+        this.matchInfo.textContent = `Modo Un Jugador (${this.botDifficulty}) · Tú: Blancas`;
+        this.applyGameState(game);
+        this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
     }
 
     async createMatchRoom() {
@@ -238,6 +259,7 @@ class ChessGameClient {
             this.clockTimer = null;
         }
         this.currentMatch = null;
+        this.botDifficulty = null;
         this.matchFinished = false;
         this.matchId = null;
         this.myColor = null;
@@ -372,6 +394,13 @@ class ChessGameClient {
             }
             this.applyGameState(result.data);
             this.updateStatusMessage(true, uciMove);
+            if (this.botDifficulty && !this.isGameOver()) {
+                const botResult = await this.apiClient.playBotMove(this.gameId, this.botDifficulty);
+                if (botResult.ok) {
+                    this.applyGameState(botResult.data);
+                    this.updateStatusMessage(true, 'Bot');
+                }
+            }
         } catch (error) {
             console.error('Error applying move:', error);
             this.turnIndicator.textContent = 'Error al enviar jugada';
