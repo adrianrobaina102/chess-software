@@ -14,16 +14,20 @@ public record GamePosition (Board board, State state) {
     public static  GamePosition initial(){
         return new GamePosition(Board.initial(), State.init());
     }
-    public GamePosition move(Move move){
+    public GamePosition move(Move move) {
+        return new GamePosition(nextBoardFor(move), nextStateFor(move));
+    }
+
+    private Board nextBoardFor(Move move) {
         Board nextBoard = board.move(move);
-        if (isCastling(move)) {
-            nextBoard = moveCastlingRook(nextBoard, move);
-        } else if (isEnPassantCapture(move)) {
-            nextBoard = nextBoard.remove(new Square(move.to().file(), move.from().rank()));
-        }
+        if (isCastling(move)) return moveCastlingRook(nextBoard, move);
+        if (isEnPassantCapture(move)) return nextBoard.remove(new Square(move.to().file(), move.from().rank()));
+        return nextBoard;
+    }
+
+    private State nextStateFor(Move move) {
         State baseNext = state.nextTurn(move);
-        State nextState = new State(baseNext.side(), baseNext.castlingRights(), computeEnPassantTarget(move));
-        return new GamePosition(nextBoard, nextState);
+        return new State(baseNext.side(), baseNext.castlingRights(), computeEnPassantTarget(move));
     }
 
     private boolean isEnPassantCapture(Move move) {
