@@ -1,6 +1,10 @@
 package software.ulpgc.chess;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
 import io.javalin.Javalin;
 import software.ulpgc.chess.architecture.domain.GameCodeGenerator;
 import software.ulpgc.chess.architecture.ports.GameServiceClient;
@@ -27,6 +31,7 @@ import java.net.http.HttpClient;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.time.Instant;
 
 public class Main {
     public static void main(String[] args) throws SQLException {
@@ -37,7 +42,10 @@ public class Main {
         }
         Connection connection = DriverManager.getConnection("jdbc:sqlite:" + dbPath);
         MatchStore matchStore = new SqlMatchStore(connection, new SqliteDialect());
-        Gson gson = new Gson();
+        Gson gson = new GsonBuilder()
+                .registerTypeAdapter(Instant.class, (JsonSerializer<Instant>) (src, type, ctx) -> new JsonPrimitive(src.toString()))
+                .registerTypeAdapter(Instant.class, (JsonDeserializer<Instant>) (json, type, ctx) -> Instant.parse(json.getAsString()))
+                .create();
 
         String gameServiceUrl = System.getenv().getOrDefault("GAME_SERVICE_URL", "http://localhost:7070");
         String playerServiceUrl = System.getenv().getOrDefault("PLAYER_SERVICE_URL", "http://localhost:7072");
