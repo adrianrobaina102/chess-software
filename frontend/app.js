@@ -24,6 +24,8 @@ class ChessGameClient {
         this.gameOverDetail = document.getElementById('game-over-detail');
         this.backToLobbyButton = document.getElementById('back-to-lobby-btn');
         this.promotionModal = document.getElementById('promotion-modal');
+        this.capturedWhite = document.getElementById('captured-white');
+        this.capturedBlack = document.getElementById('captured-black');
         this.authUsername = document.getElementById('auth-username');
         this.authPassword = document.getElementById('auth-password');
         this.authUserLabel = document.getElementById('auth-user-label');
@@ -383,7 +385,24 @@ class ChessGameClient {
 
     updateUi() {
         this.fenInput.value = this.currentFen;
+        this.renderCapturedPieces();
         this.renderBoard();
+    }
+
+    renderCapturedPieces() {
+        if (!this.capturedWhite || !this.capturedBlack || !this.currentFen) return;
+        const boardPart = this.currentFen.split(' ')[0] || '';
+        const counts = {};
+        for (const ch of boardPart) {
+            if (PIECE_SYMBOLS[ch]) counts[ch] = (counts[ch] || 0) + 1;
+        }
+        const initialWhite = { Q: 1, R: 2, B: 2, N: 2, P: 8 };
+        const initialBlack = { q: 1, r: 2, b: 2, n: 2, p: 8 };
+        const formatCaptured = (initial) => Object.entries(initial)
+            .map(([p, max]) => PIECE_SYMBOLS[p].repeat(Math.max(0, max - (counts[p] || 0))))
+            .join('');
+        this.capturedWhite.textContent = formatCaptured(initialWhite) || '—';
+        this.capturedBlack.textContent = formatCaptured(initialBlack) || '—';
     }
 
     renderBoard() {

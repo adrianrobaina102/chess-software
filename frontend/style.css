@@ -161,6 +161,27 @@ header h1 {
     padding: 10px 16px;
 }
 
+.captured-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #d4d4d8;
+}
+
+.captured-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.captured-pieces {
+    font-size: 1.15rem;
+    letter-spacing: 2px;
+}
+
 .square.dark {
     background-color: var(--dark-square);
 }
