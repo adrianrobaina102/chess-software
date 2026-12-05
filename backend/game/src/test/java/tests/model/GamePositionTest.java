@@ -67,4 +67,37 @@ public class GamePositionTest {
         assertThat(next.board().pieceAt("e2")).isEqualTo(Piece.WhiteKing);
         assertThat(next.board().pieceAt("h1")).isEqualTo(Piece.WhiteRook);
     }
+
+    @Test
+    @DisplayName("Captura al paso elimina el peón rival y limpia enPassantSquare")
+    void shouldCaptureEnPassantAndRemoveEnemyPawn() {
+        Board board = Board.builder()
+                .put("e1", Piece.WhiteKing)
+                .put("e8", Piece.BlackKing)
+                .put("d5", Piece.WhitePawn)
+                .put("e7", Piece.BlackPawn)
+                .build();
+        State blackTurn = new State(software.ulpgc.chess.architecture.model.board.Color.Black, java.util.Set.of());
+        GamePosition afterE5 = new GamePosition(board, blackTurn)
+                .move(new Move(Square.at("e7"), Square.at("e5")));
+
+        assertThat(afterE5.state().enPassantSquare()).isEqualTo(Square.at("e6"));
+
+        GamePosition afterCapture = afterE5.move(new Move(Square.at("d5"), Square.at("e6")));
+
+        assertThat(afterCapture.board().pieceAt("e6")).isEqualTo(Piece.WhitePawn);
+        assertThat(afterCapture.board().pieceAt("e5")).isNull();
+        assertThat(afterCapture.board().pieceAt("d5")).isNull();
+        assertThat(afterCapture.state().enPassantSquare()).isNull();
+    }
+
+    @Test
+    @DisplayName("Avanzar dos casillas activa enPassantSquare y una jugada normal lo limpia")
+    void shouldClearEnPassantSquareAfterNormalMove() {
+        GamePosition afterE4 = GamePosition.initial().move(new Move(Square.at("e2"), Square.at("e4")));
+        assertThat(afterE4.state().enPassantSquare()).isEqualTo(Square.at("e3"));
+
+        GamePosition afterA6 = afterE4.move(new Move(Square.at("a7"), Square.at("a6")));
+        assertThat(afterA6.state().enPassantSquare()).isNull();
+    }
 }
