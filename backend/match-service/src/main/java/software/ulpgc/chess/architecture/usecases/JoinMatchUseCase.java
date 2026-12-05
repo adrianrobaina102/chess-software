@@ -2,10 +2,12 @@ package software.ulpgc.chess.architecture.usecases;
 
 import software.ulpgc.chess.architecture.model.JoinMatchInput;
 import software.ulpgc.chess.architecture.model.Match;
+import software.ulpgc.chess.architecture.model.MatchClock;
 import software.ulpgc.chess.architecture.model.MatchStatus;
 import software.ulpgc.chess.architecture.ports.MatchListener;
 import software.ulpgc.chess.architecture.ports.MatchStore;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -36,15 +38,18 @@ public class JoinMatchUseCase implements UseCase<JoinMatchInput, Output<Match>>{
             return validationError.get();
         }
 
+        MatchClock startedClock = match.clock() != null
+                ? new MatchClock(match.clock().whiteRemainingMs(), match.clock().blackRemainingMs(), Instant.now())
+                : null;
         Match updatedMatch = new Match(
                 match.idMatch(),
                 match.code(),
                 match.idGame(),
                 match.whitePlayerId(),
                 input.blackPlayerId(),
-                MatchStatus.PLAYING
+                MatchStatus.PLAYING,
+                startedClock
         );
-
         store.save(updatedMatch);
         listener.onMatchUpdated(updatedMatch);
 

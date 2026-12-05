@@ -231,6 +231,31 @@ header h1 {
     color: #a1a1aa;
 }
 
+.player-clock {
+    margin-left: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #18181b;
+    color: #a1a1aa;
+}
+
+.player-clock.active {
+    background: var(--accent);
+    color: #111827;
+}
+
+.time-select {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #52525b;
+    background: #18181b;
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
 .square.dark {
     background-color: var(--dark-square);
 }

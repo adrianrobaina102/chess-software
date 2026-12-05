@@ -12,7 +12,10 @@ public class SqliteDialect implements SqlMatchStore.SqlDialect {
                     idGame TEXT NOT NULL,
                     whitePlayerId TEXT NOT NULL,
                     blackPlayerId TEXT,
-                    status TEXT NOT NULL
+                    status TEXT NOT NULL,
+                    whiteRemainingMs INTEGER,
+                    blackRemainingMs INTEGER,
+                    lastTurnStartedAt TEXT
                 )
                 """;
     }
@@ -20,18 +23,18 @@ public class SqliteDialect implements SqlMatchStore.SqlDialect {
     @Override
     public String addMatch() {
         return """
-                INSERT OR REPLACE INTO matches (idMatch, code, idGame, whitePlayerId, blackPlayerId, status)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT OR REPLACE INTO matches (idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
     }
 
     @Override
     public String findById() {
-        return "SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status FROM matches WHERE idMatch = ?";
+        return "SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt FROM matches WHERE idMatch = ?";
     }
 
     @Override
     public String findByCode() {
-        return "SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status FROM matches WHERE code = ?";
+        return "SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt FROM matches WHERE code = ?";
     }
 }

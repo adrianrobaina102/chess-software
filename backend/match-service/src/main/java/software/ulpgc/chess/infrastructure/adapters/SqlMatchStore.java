@@ -1,10 +1,12 @@
 package software.ulpgc.chess.infrastructure.adapters;
 
 import software.ulpgc.chess.architecture.model.Match;
+import software.ulpgc.chess.architecture.model.MatchClock;
 import software.ulpgc.chess.architecture.model.MatchStatus;
 import software.ulpgc.chess.architecture.ports.MatchStore;
 
 import java.sql.*;
+import java.time.Instant;
 import java.util.Optional;
 
 public class SqlMatchStore implements MatchStore {
@@ -35,6 +37,7 @@ public class SqlMatchStore implements MatchStore {
             addMatchStatement.setString(4, match.whitePlayerId());
             addMatchStatement.setString(5, match.blackPlayerId());
             addMatchStatement.setString(6, String.valueOf(match.status()));
+            saveClock(match.clock());
             addMatchStatement.executeUpdate();
             connection.commit();
         } catch (SQLException e) {
@@ -79,6 +82,18 @@ public class SqlMatchStore implements MatchStore {
         }
     }
 
+    private void saveClock(MatchClock clock) throws SQLException {
+        if (clock == null) {
+            addMatchStatement.setNull(7, Types.INTEGER);
+            addMatchStatement.setNull(8, Types.INTEGER);
+            addMatchStatement.setNull(9, Types.VARCHAR);
+            return;
+        }
+        addMatchStatement.setLong(7, clock.whiteRemainingMs());
+        addMatchStatement.setLong(8, clock.blackRemainingMs());
+        addMatchStatement.setString(9, clock.lastTurnStartedAt() != null ? clock.lastTurnStartedAt().toString() : null);
+    }
+
     private Match toMatch(ResultSet resultSet) throws SQLException {
         return new Match(
                 resultSet.getString("idMatch"),
@@ -86,8 +101,16 @@ public class SqlMatchStore implements MatchStore {
                 resultSet.getString("idGame"),
                 resultSet.getString("whitePlayerId"),
                 resultSet.getString("blackPlayerId"),
-                MatchStatus.valueOf(resultSet.getString("status"))
+                MatchStatus.valueOf(resultSet.getString("status")),
+                readClock(resultSet)
         );
+    }
+
+    private MatchClock readClock(ResultSet rs) throws SQLException {
+        long whiteMs = rs.getLong("whiteRemainingMs");
+        if (rs.wasNull()) return null;
+        String startedAt = rs.getString("lastTurnStartedAt");
+        return new MatchClock(whiteMs, rs.getLong("blackRemainingMs"), startedAt != null ? Instant.parse(startedAt) : null);
     }
     public interface SqlDialect {
         String createMatchesTable();

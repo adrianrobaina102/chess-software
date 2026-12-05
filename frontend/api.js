@@ -7,11 +7,11 @@ class ChessApiClient {
         this.matchBaseUrl = viaGateway ? '/api/v1/match_service' : 'http://localhost:7073';
     }
 
-    async createMatch(whitePlayerId) {
+    async createMatch(whitePlayerId, timeControl = 'FIVE_MINUTES') {
         const response = await fetch(`${this.matchBaseUrl}/api/matches`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ whitePlayerId })
+            body: JSON.stringify({ whitePlayerId, timeControl })
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {

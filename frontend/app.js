@@ -30,6 +30,12 @@ class ChessGameClient {
         this.advBlack = document.getElementById('adv-black');
         this.topPlayerName = document.getElementById('top-player-name');
         this.bottomPlayerName = document.getElementById('bottom-player-name');
+        this.timeControlSelect = document.getElementById('time-control-select');
+        this.clockWhiteEl = document.getElementById('clock-white');
+        this.clockBlackEl = document.getElementById('clock-black');
+        this.whiteRemainingMs = 0;
+        this.blackRemainingMs = 0;
+        this.clockTimer = null;
         this.authUsername = document.getElementById('auth-username');
         this.authPassword = document.getElementById('auth-password');
         this.authUserLabel = document.getElementById('auth-user-label');
@@ -97,7 +103,8 @@ class ChessGameClient {
         const playerId = this.playerId || this.getSessionUserId();
         if (!playerId) return;
         this.lobbyMessage.textContent = '';
-        const result = await this.apiClient.createMatch(playerId);
+        const timeControl = this.timeControlSelect ? this.timeControlSelect.value : 'FIVE_MINUTES';
+        const result = await this.apiClient.createMatch(playerId, timeControl);
         if (!result.ok) {
             this.lobbyMessage.textContent = result.error;
             return;
@@ -144,6 +151,7 @@ class ChessGameClient {
         }
         this.connectGameSocket(match.idGame);
         this.connectMatchSocket(match.idMatch, colorLabel);
+        this.initClockFromMatch(match);
 
         if (this.matchSyncTimer) clearInterval(this.matchSyncTimer);
         this.matchSyncTimer = setInterval(async () => {
@@ -224,6 +232,10 @@ class ChessGameClient {
         if (this.matchSyncTimer) {
             clearInterval(this.matchSyncTimer);
             this.matchSyncTimer = null;
+        }
+        if (this.clockTimer) {
+            clearInterval(this.clockTimer);
+            this.clockTimer = null;
         }
         this.currentMatch = null;
         this.matchFinished = false;
@@ -391,6 +403,46 @@ class ChessGameClient {
         if (this.fenInput) this.fenInput.value = this.currentFen;
         this.renderCapturedPieces();
         this.renderBoard();
+    }
+
+    initClockFromMatch(match) {
+        if (this.clockTimer) clearInterval(this.clockTimer);
+        this.whiteRemainingMs = match.clock ? match.clock.whiteRemainingMs : 300000;
+        this.blackRemainingMs = match.clock ? match.clock.blackRemainingMs : 300000;
+        this.renderClocks();
+        this.clockTimer = setInterval(() => this.tickClock(), 1000);
+    }
+
+    tickClock() {
+        if (!this.currentMatch || this.currentMatch.status !== 'PLAYING' || this.matchFinished || this.isGameOver()) return;
+        const turn = this.currentTurnSide();
+        if (turn === 'w') {
+            this.whiteRemainingMs = Math.max(0, this.whiteRemainingMs - 1000);
+        } else {
+            this.blackRemainingMs = Math.max(0, this.blackRemainingMs - 1000);
+        }
+        this.renderClocks();
+        if (this.whiteRemainingMs === 0 || this.blackRemainingMs === 0) {
+            const winnerId = this.whiteRemainingMs === 0 ? this.currentMatch.blackPlayerId : this.currentMatch.whitePlayerId;
+            this.turnIndicator.textContent = `¡Tiempo agotado! Ganan ${this.whiteRemainingMs === 0 ? 'Negras' : 'Blancas'}`;
+            this.finishCurrentMatch(winnerId);
+        }
+    }
+
+    renderClocks() {
+        if (!this.clockWhiteEl || !this.clockBlackEl) return;
+        const fmt = (ms) => {
+            const totalSec = Math.ceil(ms / 1000);
+            const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const s = String(totalSec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        };
+        this.clockWhiteEl.textContent = fmt(this.whiteRemainingMs);
+        this.clockBlackEl.textContent = fmt(this.blackRemainingMs);
+        const turn = this.currentTurnSide();
+        const playing = this.currentMatch?.status === 'PLAYING' && !this.matchFinished;
+        this.clockWhiteEl.classList.toggle('active', playing && turn === 'w');
+        this.clockBlackEl.classList.toggle('active', playing && turn === 'b');
     }
 
     renderCapturedPieces() {

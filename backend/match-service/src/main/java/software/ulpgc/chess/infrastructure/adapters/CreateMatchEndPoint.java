@@ -3,6 +3,7 @@ package software.ulpgc.chess.infrastructure.adapters;
 import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import software.ulpgc.chess.architecture.model.CreateMatchInput;
 import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.usecases.CreateMatchUseCase;
 import software.ulpgc.chess.architecture.usecases.Output;
@@ -24,9 +25,9 @@ public class CreateMatchEndPoint implements EndPoint{
     }
 
     private void handle(Context ctx) {
-        Match match = parseBody(ctx, gson, Match.class);
-        if (match == null) return;
-        writeResponse(ctx, gson, useCase.execute(match.whitePlayerId()));
+        CreateMatchInput input = parseBody(ctx, gson, CreateMatchInput.class);
+        if (input == null) return;
+        writeResponse(ctx, gson, useCase.execute(input));
     }
 
     static void writeResponse(Context ctx, Gson gson, Output<Match> output) {

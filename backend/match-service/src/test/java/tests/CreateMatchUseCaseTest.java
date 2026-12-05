@@ -2,8 +2,10 @@ package tests;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.architecture.model.CreateMatchInput;
 import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.model.MatchStatus;
+import software.ulpgc.chess.architecture.model.TimeControl;
 import software.ulpgc.chess.architecture.ports.MatchStore;
 import software.ulpgc.chess.architecture.usecases.CreateMatchUseCase;
 import software.ulpgc.chess.architecture.usecases.Output;
@@ -43,7 +45,7 @@ public class CreateMatchUseCaseTest {
                 }
         );
 
-        Output<Match> output = useCase.execute("player-white");
+        Output<Match> output = useCase.execute(new CreateMatchInput("player-white", TimeControl.TEN_MINUTES));
 
         assertThat(output.status()).isEqualTo(201);
         assertThat(output.result().idGame()).isEqualTo("game-123");
@@ -62,6 +64,6 @@ public class CreateMatchUseCaseTest {
         );
 
         assertThat(useCase.execute(null).status()).isEqualTo(400);
-        assertThat(useCase.execute(" ").status()).isEqualTo(400);
+        assertThat(useCase.execute(new CreateMatchInput(" ", null)).status()).isEqualTo(400);
     }
 }

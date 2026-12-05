@@ -33,7 +33,15 @@
                 <h2>Sala Multijugador</h2>
                 <p id="auth-user-label" class="player-summary"></p>
 
-                <button id="create-match-btn" class="btn primary">Crear Sala</button>
+                <div class="auth-actions">
+                    <select id="time-control-select" class="time-select">
+                        <option value="THREE_MINUTES">3 min</option>
+                        <option value="FIVE_MINUTES" selected>5 min</option>
+                        <option value="TEN_MINUTES">10 min</option>
+                        <option value="THIRTY_MINUTES">30 min</option>
+                    </select>
+                    <button id="create-match-btn" class="btn primary">Crear Sala</button>
+                </div>
 
                 <div class="auth-actions">
                     <input type="text" id="match-code-input" placeholder="Código (ej. ABC123)">
@@ -52,12 +60,14 @@
                     <span id="top-player-name" class="player-name">Negras</span>
                     <span id="captured-by-black" class="captured-tray"></span>
                     <span id="adv-black" class="material-adv"></span>
+                    <span id="clock-black" class="player-clock"></span>
                 </div>
                 <div id="board" class="board"></div>
                 <div class="player-bar">
                     <span id="bottom-player-name" class="player-name">Blancas</span>
                     <span id="captured-by-white" class="captured-tray"></span>
                     <span id="adv-white" class="material-adv"></span>
+                    <span id="clock-white" class="player-clock"></span>
                 </div>
             </div>
 
