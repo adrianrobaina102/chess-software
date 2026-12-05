@@ -9,12 +9,12 @@ Resumen del estado actual y de las tareas pendientes, ordenadas por área con su
 - Modelo de dominio inmutable (`GamePosition`, `Board`, `Square`, `Move`, `Piece`, `Color`, `File`, `Rank`, `State`, `CastlingRight`, `GameStatus`).
 - Serializadores y deserializadores FEN, UCI y notación algebraica.
 - Reglas de movimiento por pieza (`RookRule`, `BishopRule`, `QueenRule`, `KingRule`, `KnightRule`, `PawnRule`) con `SlidingPathGenerator` y `SingleStepPathGenerator`.
-- Validación de jugadas legales con detección de jaque, jaque mate, ahogado (`PseudoLegalMoveValidator`, `CheckDetector`, `ChessMoveValidator`, `GameStatusEvaluator`), coronación automática a Reina y **enroque completo** (`CastlingRule` + `State.canCastle` + `GamePosition`).
-- Persistencia de partidas en disco (`GameStore` + `FileGameStore`) y patrón Observer (`GameListener`) en creación y jugadas.
+- Validación de jugadas legales con detección de jaque, jaque mate, ahogado (`PseudoLegalMoveValidator`, `CheckDetector`, `ChessMoveValidator`, `GameStatusEvaluator`), **coronación con selector (`q/r/b/n`)** y **enroque completo** (`CastlingRule` + `State.canCastle` + `GamePosition`).
+- Persistencia de partidas en disco (`GameStore` + `FileGameStore`) y patrón Observer (`GameListener` + `GameWebSocketNotifier` / `MatchWebSocketNotifier`) en tiempo real.
 - Casos de uso organizados en `usecases/board/` y `usecases/game/`, y adaptadores de entrada en `adapters/in/rest/` y `adapters/in/deserializers/`.
 - API REST completa de partidas (`POST /api/games`, `GET /api/games`, `PUT /api/games`) con manejo de errores `400`/`404`, junto a los endpoints `/api/board/*`.
-- Frontend SPA desacoplado (`ChessApiClient` en `api.js` + `ChessGameClient` en `app.js`) con `localStorage` (recupera partida tras F5), indicador de turno, resaltado de jugadas válidas/capturas y aviso visual de jaque, mate y ahogado.
-- Suite de **80 tests unitarios** en `backend/game` + tests en `auth-service` (**9**), `player-service` (**6**) y `match-service` (**7**).
+- Frontend SPA desacoplado en 3 secciones (`ChessApiClient` en `api.js` + `ChessGameClient` en `app.js`): Login/Registro, Sala Multijugador y Tablero con selector de coronación y fin de partida.
+- Suite de **81 tests unitarios** en `backend/game` + tests en `auth-service` (**9**), `player-service` (**9**) y `match-service` (**11**).
 - Microservicios implementados con SQLite (`db/sqlite/`): `auth-service` (`7071`), `player-service` (`7072`) y `match-service` (`7073`, salas con código y conexión a `game-service`).
 - Balanceador de cargas y descubrimiento de servicios con **Nginx + Consul** (`backend/load-balancer/`) y `WebService` en los 4 servicios.
 - Diagramas `.drawio` actualizados para `game`, `auth-service`, `player-service` y `match-service`.
@@ -23,12 +23,12 @@ Resumen del estado actual y de las tareas pendientes, ordenadas por área con su
 
 ## 📋 Tareas pendientes
 
-### 1. Reglas de ajedrez avanzadas *(aparcado por ahora)* (`backend/game` + `frontend/`)
+### 1. Reglas de ajedrez avanzadas (`backend/game`)
 
 | Tarea | Dificultad | Qué aporta |
 | :--- | :---: | :--- |
-| **Selector de coronación (`q/r/b/n`)** *(aparcado)* | **Media** | Permite elegir Dama, Torre, Alfil o Caballo al coronar (ahora corona a Reina automáticamente). |
-| **Captura al paso (*en passant*)** *(aparcado)* | **Media-Alta** | Completa las reglas oficiales del ajedrez usando casilla *en passant* en `State`. |
+| **Selector de coronación (`q/r/b/n`)** ✅ | **Media** | Permite elegir Dama, Torre, Alfil o Caballo al coronar (backend + modal en frontend). |
+| **Captura al paso (*en passant*)** | **Media-Alta** | Completa las reglas oficiales del ajedrez usando casilla *en passant* en `State`. |
 
 ---
 
