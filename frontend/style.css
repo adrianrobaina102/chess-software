@@ -125,6 +125,42 @@ header h1 {
     display: none;
 }
 
+.promotion-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.promotion-modal[hidden] {
+    display: none;
+}
+
+.promotion-card {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.promotion-options {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.promotion-btn {
+    font-size: 2rem;
+    padding: 10px 16px;
+}
+
 .square.dark {
     background-color: var(--dark-square);
 }

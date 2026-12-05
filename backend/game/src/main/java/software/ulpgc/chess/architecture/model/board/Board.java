@@ -76,19 +76,22 @@ public final class Board {
         }
     }
     public Board move(Square from, Square to){
+        return move(from, to, null);
+    }
+    public Board move(Square from, Square to, Piece promote){
         if (!pieces.containsKey(from)){return this;}
         Map<Square, Piece> newMap = new HashMap<>(this.pieces);
-        Piece moved = promoteIfNeeded(newMap.remove(from), to);
+        Piece moved = promoteIfNeeded(newMap.remove(from), to, promote);
         newMap.put(to, moved);
         return new Board(newMap);
     }
-    private Piece promoteIfNeeded(Piece piece, Square to){
-        if (piece == WhitePawn && to.rank() == Rank.R8) {return WhiteQueen;}
-        if (piece == BlackPawn && to.rank() == Rank.R1) {return BlackQueen;}
+    private Piece promoteIfNeeded(Piece piece, Square to, Piece promote){
+        if (piece == WhitePawn && to.rank() == Rank.R8) {return promote != null? promote : WhiteQueen;}
+        if (piece == BlackPawn && to.rank() == Rank.R1) {return promote != null? promote : BlackQueen;}
         return piece;
     }
     public Board move(Move move){
-        return move(move.from(), move.to());
+        return move(move.from(), move.to(), move.promotion());
     }
     public Piece pieceAt(File file, Rank rank) {
         return pieceAt(new Square(file, rank));

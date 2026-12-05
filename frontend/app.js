@@ -23,6 +23,7 @@ class ChessGameClient {
         this.gameOverTitle = document.getElementById('game-over-title');
         this.gameOverDetail = document.getElementById('game-over-detail');
         this.backToLobbyButton = document.getElementById('back-to-lobby-btn');
+        this.promotionModal = document.getElementById('promotion-modal');
         this.authUsername = document.getElementById('auth-username');
         this.authPassword = document.getElementById('auth-password');
         this.authUserLabel = document.getElementById('auth-user-label');
@@ -338,7 +339,10 @@ class ChessGameClient {
     }
 
     async makeMove(fromSquare, toSquare) {
-        const uciMove = `${fromSquare}${toSquare}`;
+        const piece = this.getPieceAt(fromSquare);
+        const isPromotion = (piece === 'P' && toSquare[1] === '8') || (piece === 'p' && toSquare[1] === '1');
+        const promotion = isPromotion ? await this.askPromotionPiece() : '';
+        const uciMove = `${fromSquare}${toSquare}${promotion}`;
         try {
             const result = await this.apiClient.playMove(this.gameId, uciMove);
             if (!result.ok) {
@@ -354,6 +358,27 @@ class ChessGameClient {
             console.error('Error applying move:', error);
             this.turnIndicator.textContent = 'Error al enviar jugada';
         }
+    }
+
+    getPieceAt(square) {
+        const matrix = this.parseFenToMatrix(this.currentFen);
+        const col = FILES.indexOf(square[0]);
+        const row = 8 - parseInt(square[1], 10);
+        return (row >= 0 && row < 8 && col >= 0 && col < 8) ? matrix[row][col] : null;
+    }
+
+    askPromotionPiece() {
+        return new Promise((resolve) => {
+            this.promotionModal.hidden = false;
+            const buttons = this.promotionModal.querySelectorAll('.promotion-btn');
+            const onClick = (e) => {
+                const chosen = e.currentTarget.dataset.piece;
+                buttons.forEach(b => b.removeEventListener('click', onClick));
+                this.promotionModal.hidden = true;
+                resolve(chosen);
+            };
+            buttons.forEach(b => b.addEventListener('click', onClick));
+        });
     }
 
     updateUi() {
