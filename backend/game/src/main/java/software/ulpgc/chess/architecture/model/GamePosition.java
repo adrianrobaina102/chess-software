@@ -18,8 +18,26 @@ public record GamePosition (Board board, State state) {
         Board nextBoard = board.move(move);
         if (isCastling(move)) {
             nextBoard = moveCastlingRook(nextBoard, move);
+        } else if (isEnPassantCapture(move)) {
+            nextBoard = nextBoard.remove(new Square(move.to().file(), move.from().rank()));
         }
-        return new GamePosition(nextBoard, state.nextTurn(move));
+        State baseNext = state.nextTurn(move);
+        State nextState = new State(baseNext.side(), baseNext.castlingRights(), computeEnPassantTarget(move));
+        return new GamePosition(nextBoard, nextState);
+    }
+
+    private boolean isEnPassantCapture(Move move) {
+        Piece piece = board.pieceAt(move.from());
+        return piece != null && piece.isPawn() && move.to().equals(state.enPassantSquare());
+    }
+
+    private Square computeEnPassantTarget(Move move) {
+        Piece piece = board.pieceAt(move.from());
+        if (piece == null || !piece.isPawn()) return null;
+        int diff = move.to().rank().ordinal() - move.from().rank().ordinal();
+        if (Math.abs(diff) != 2) return null;
+        int middleRankIndex = (move.from().rank().ordinal() + move.to().rank().ordinal()) / 2;
+        return new Square(move.from().file(), Rank.values()[middleRankIndex]);
     }
 
     private Board moveCastlingRook(Board nextBoard, Move move) {

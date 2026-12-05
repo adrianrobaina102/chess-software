@@ -40,7 +40,14 @@ public class ChessMoveValidator implements MoveValidator {
 
     @Override
     public List<Square> validMoves(GamePosition position, Square from) {
-        List<Square> moves = new ArrayList<>(validMoves(position.board(), from));
+        if (from == null || position.board().pieceAt(from) == null) return List.of();
+        Piece piece = position.board().pieceAt(from);
+        List<Square> candidates = (pseudoLegalValidator instanceof PseudoLegalMoveValidator pseudo)
+                ? pseudo.validMoves(position.board(), from, position.state().enPassantSquare()).stream()
+                        .filter(to -> !checkDetector.isKingInCheck(position.board().move(from, to), piece.color()))
+                        .toList()
+                : validMoves(position.board(), from);
+        List<Square> moves = new ArrayList<>(candidates);
         moves.addAll(castlingRule.validMoves(position, from));
         return List.copyOf(moves);
     }

@@ -93,6 +93,12 @@ public final class Board {
     public Board move(Move move){
         return move(move.from(), move.to(), move.promotion());
     }
+    public Board remove(Square square) {
+        if (!pieces.containsKey(square)) { return this; }
+        Map<Square, Piece> newMap = new HashMap<>(this.pieces);
+        newMap.remove(square);
+        return new Board(newMap);
+    }
     public Piece pieceAt(File file, Rank rank) {
         return pieceAt(new Square(file, rank));
     }

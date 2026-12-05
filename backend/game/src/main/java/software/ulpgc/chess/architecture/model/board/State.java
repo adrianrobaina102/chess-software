@@ -7,7 +7,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public record State (Color side, Set<CastlingRight> castlingRights) {
+public record State (Color side, Set<CastlingRight> castlingRights, Square enPassantSquare) {
+    public State (Color side, Set<CastlingRight> castlingRights)
+    {
+        this(side, castlingRights, null);
+    }
     private static final Map<Square, Set<CastlingRight>> RIGHTS_LOST = Map.of(
             Square.at("e1"), Set.of(CastlingRight.WhiteKingSide, CastlingRight.WhiteQueenSide),
             Square.at("e8"), Set.of(CastlingRight.BlackKingSide, CastlingRight.BlackQueenSide),
@@ -18,7 +22,7 @@ public record State (Color side, Set<CastlingRight> castlingRights) {
     );
 
     public static State init(){
-        return new State(Color.White, EnumSet.allOf(CastlingRight.class));
+        return new State(Color.White, EnumSet.allOf(CastlingRight.class), null);
     }
     public boolean canCastle(CastlingRight right) {
         return castlingRights.contains(right);
@@ -26,7 +30,7 @@ public record State (Color side, Set<CastlingRight> castlingRights) {
 
     public State nextTurn(Move move) {
         Color next = (side == Color.White) ? Color.Black : Color.White;
-        return new State(next, updateCastlingRights(move));
+        return new State(next, updateCastlingRights(move), null);
     }
     private Set<CastlingRight> updateCastlingRights(Move move) {
         return castlingRights.stream()

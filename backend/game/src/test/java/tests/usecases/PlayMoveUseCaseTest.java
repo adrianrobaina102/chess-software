@@ -65,7 +65,7 @@ public class PlayMoveUseCaseTest {
         GetGameUseCase.Output output = useCase.execute(new PlayMoveUseCase.Input("game-1", "e2e4"));
 
         assertThat(output.idGame()).isEqualTo("game-1");
-        assertThat(output.fen()).isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq");
+        assertThat(output.fen()).isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3");
         assertThat(output.status()).isEqualTo("Playing");
         assertThat(output.kingSquare()).isEqualTo("e8");
         assertThat(memory.get("game-1")).isNotEqualTo(GamePosition.initial());

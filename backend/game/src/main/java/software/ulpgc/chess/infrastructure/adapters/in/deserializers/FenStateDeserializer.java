@@ -2,6 +2,7 @@ package software.ulpgc.chess.infrastructure.adapters.in.deserializers;
 
 import software.ulpgc.chess.architecture.model.CastlingRight;
 import software.ulpgc.chess.architecture.model.board.Color;
+import software.ulpgc.chess.architecture.model.board.Square;
 import software.ulpgc.chess.architecture.model.board.State;
 import software.ulpgc.chess.architecture.ports.in.StateDeserializer;
 
@@ -21,7 +22,7 @@ public class FenStateDeserializer implements StateDeserializer {
     private State deserialize(String[] values) {
         Color side = values[1].equals("w") ? Color.White : Color.Black;
         Set<CastlingRight> castlingRights = parseCastlingRights(values[2]);
-        return new State(side, castlingRights);
+        return new State(side, castlingRights, values.length > 3 ? parseEnPassant(values[3]) : null);
     }
 
     private Set<CastlingRight> parseCastlingRights(String value) {
@@ -33,5 +34,8 @@ public class FenStateDeserializer implements StateDeserializer {
 
     private String[] getFenPart(String fen) {
         return fen.split(" ");
+    }
+    private Square parseEnPassant(String token) {
+        return "-".equals(token) ? null : new AlgebraicPositionDeserializer().deserialize(token);
     }
 }
