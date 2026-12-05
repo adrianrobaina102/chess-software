@@ -1,0 +1,84 @@
+package software.ulpgc.chess.architecture.usecases.game;
+
+import software.ulpgc.chess.architecture.domain.CheckDetector;
+import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
+import software.ulpgc.chess.architecture.model.GamePosition;
+import software.ulpgc.chess.architecture.model.GameStatus;
+import software.ulpgc.chess.architecture.model.board.Color;
+import software.ulpgc.chess.architecture.model.board.Piece;
+import software.ulpgc.chess.architecture.model.board.Square;
+import software.ulpgc.chess.architecture.model.bot.BotDifficulty;
+import software.ulpgc.chess.architecture.ports.in.ChessBot;
+import software.ulpgc.chess.architecture.ports.out.GameListener;
+import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.GameStore;
+import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
+import software.ulpgc.chess.architecture.usecases.UseCase;
+
+import java.util.Map;
+import java.util.NoSuchElementException;
+
+public class PlayBotMoveUseCase implements UseCase<PlayBotMoveUseCase.Input, GetGameUseCase.Output> {
+    public record Input(String idGame, BotDifficulty difficulty) {}
+
+    private final GameStore store;
+    private final Map<BotDifficulty, ChessBot> bots;
+    private final GamePositionSerializer serializer;
+    private final GameStatusEvaluator statusEvaluator;
+    private final CheckDetector checkDetector;
+    private final PositionSerializer positionSerializer;
+    private final GameListener listener;
+
+    public PlayBotMoveUseCase(
+            GameStore store,
+            Map<BotDifficulty, ChessBot> bots,
+            GamePositionSerializer serializer,
+            GameStatusEvaluator statusEvaluator,
+            CheckDetector checkDetector,
+            PositionSerializer positionSerializer,
+            GameListener listener
+    ) {
+        this.store = store;
+        this.bots = bots;
+        this.serializer = serializer;
+        this.statusEvaluator = statusEvaluator;
+        this.checkDetector = checkDetector;
+        this.positionSerializer = positionSerializer;
+        this.listener = listener;
+    }
+
+    @Override
+    public GetGameUseCase.Output execute(Input input) {
+        if (input == null || input.idGame() == null || input.idGame().isBlank()) {
+            throw new IllegalArgumentException("Game ID is required");
+        }
+        GamePosition position = store.load(input.idGame())
+                .orElseThrow(() -> new NoSuchElementException("Game not found: " + input.idGame()));
+
+        BotDifficulty difficulty = input.difficulty() != null ? input.difficulty() : BotDifficulty.MEDIUM;
+        ChessBot bot = bots.getOrDefault(difficulty, bots.get(BotDifficulty.MEDIUM));
+        GamePosition next = bot.chooseMove(position).map(position::move).orElse(position);
+
+        store.save(input.idGame(), next);
+        listener.onGameUpdated(input.idGame(), next);
+        return buildOutput(input.idGame(), next);
+    }
+
+    private GetGameUseCase.Output buildOutput(String idGame, GamePosition position) {
+        GameStatus status = statusEvaluator.evaluate(position);
+        String kingSquare = resolveKingSquare(position, status);
+        return new GetGameUseCase.Output(idGame, serializer.serialize(position), status.name(), kingSquare);
+    }
+
+    private String resolveKingSquare(GamePosition position, GameStatus status) {
+        if (status != GameStatus.Check && status != GameStatus.Checkmate) return null;
+        Color side = position.state().side();
+        Piece king = side == Color.White ? Piece.WhiteKing : Piece.BlackKing;
+        return position.board().pieces().entrySet().stream()
+                .filter(e -> e.getValue() == king)
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .map(positionSerializer::serialize)
+                .orElse(null);
+    }
+}

@@ -30,10 +30,16 @@ import software.ulpgc.chess.architecture.domain.CheckDetector;
 import software.ulpgc.chess.architecture.domain.ChessMoveValidator;
 import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
 import software.ulpgc.chess.architecture.domain.PseudoLegalMoveValidator;
+import software.ulpgc.chess.architecture.domain.bot.*;
+import software.ulpgc.chess.architecture.model.bot.BotDifficulty;
+import software.ulpgc.chess.architecture.ports.in.ChessBot;
+import software.ulpgc.chess.architecture.usecases.game.PlayBotMoveUseCase;
+import software.ulpgc.chess.infrastructure.adapters.in.rest.PlayBotMoveEndPoint;
 
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args) {
@@ -66,6 +72,16 @@ public class Main {
                 .build();
         GameWebSocketNotifier wsNotifier = new GameWebSocketNotifier(
                 gson, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer
+        );
+        LegalMoveGenerator legalMoveGenerator = new LegalMoveGenerator(moveValidator);
+        PositionEvaluator positionEvaluator = new PositionEvaluator(checkDetector);
+        Map<BotDifficulty, ChessBot> bots = Map.of(
+                BotDifficulty.EASY, new RandomChessBot(legalMoveGenerator),
+                BotDifficulty.MEDIUM, new GreedyChessBot(legalMoveGenerator, positionEvaluator),
+                BotDifficulty.HARD, new MinimaxChessBot(legalMoveGenerator, positionEvaluator)
+        );
+        PlayBotMoveUseCase playBotMoveUseCase = new PlayBotMoveUseCase(
+                gameStore, bots, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer, wsNotifier
         );
         PlayMoveUseCase playMoveUseCase = PlayMoveUseCase.builder()
                 .gameStatusEvaluator(gameStatusEvaluator)
@@ -117,6 +133,10 @@ public class Main {
 
             app.get("/api/games", context -> {
                 new GetGameEndPoint(gson, context, getGameUseCase).execute();
+            });
+
+            app.post("/api/games/bot-move", context -> {
+                new PlayBotMoveEndPoint(gson, context, playBotMoveUseCase).execute();
             });
 
             app.put("/api/games", context -> {
