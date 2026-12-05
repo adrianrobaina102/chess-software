@@ -47,16 +47,24 @@
 
         <!-- SECCIÓN 3: TABLERO DE PARTIDA -->
         <section id="game-screen" class="game-panel" hidden>
-            <div id="board" class="board"></div>
+            <div class="board-wrapper">
+                <div class="player-bar">
+                    <span id="top-player-name" class="player-name">Negras</span>
+                    <span id="captured-by-black" class="captured-tray"></span>
+                    <span id="adv-black" class="material-adv"></span>
+                </div>
+                <div id="board" class="board"></div>
+                <div class="player-bar">
+                    <span id="bottom-player-name" class="player-name">Blancas</span>
+                    <span id="captured-by-white" class="captured-tray"></span>
+                    <span id="adv-white" class="material-adv"></span>
+                </div>
+            </div>
 
             <aside class="controls">
                 <div class="status-card">
                     <h2>Estado del Juego</h2>
                     <p id="turn-indicator">Selecciona una pieza para mover</p>
-                    <div class="captured-box">
-                        <div class="captured-row"><span>Blancas comidas:</span> <span id="captured-white" class="captured-pieces white-captured"></span></div>
-                        <div class="captured-row"><span>Negras comidas:</span> <span id="captured-black" class="captured-pieces black-captured"></span></div>
-                    </div>
                 </div>
 
                 <div id="game-over-banner" class="game-over-banner" hidden>

@@ -24,8 +24,12 @@ class ChessGameClient {
         this.gameOverDetail = document.getElementById('game-over-detail');
         this.backToLobbyButton = document.getElementById('back-to-lobby-btn');
         this.promotionModal = document.getElementById('promotion-modal');
-        this.capturedWhite = document.getElementById('captured-white');
-        this.capturedBlack = document.getElementById('captured-black');
+        this.capturedByWhite = document.getElementById('captured-by-white');
+        this.capturedByBlack = document.getElementById('captured-by-black');
+        this.advWhite = document.getElementById('adv-white');
+        this.advBlack = document.getElementById('adv-black');
+        this.topPlayerName = document.getElementById('top-player-name');
+        this.bottomPlayerName = document.getElementById('bottom-player-name');
         this.authUsername = document.getElementById('auth-username');
         this.authPassword = document.getElementById('auth-password');
         this.authUserLabel = document.getElementById('auth-user-label');
@@ -390,19 +394,54 @@ class ChessGameClient {
     }
 
     renderCapturedPieces() {
-        if (!this.capturedWhite || !this.capturedBlack || !this.currentFen) return;
-        const boardPart = this.currentFen.split(' ')[0] || '';
+        if (!this.capturedByWhite || !this.capturedByBlack || !this.currentFen) return;
+
+        // Nombres de las barras (el tablero no se gira: negras arriba, blancas abajo)
+        this.topPlayerName.textContent = this.myColor === 'b' ? 'Negras (Tú)' : 'Negras';
+        this.bottomPlayerName.textContent = this.myColor === 'w' ? 'Blancas (Tú)' : 'Blancas';
+
+        // Contamos las piezas que siguen en el tablero a partir del FEN
         const counts = {};
-        for (const ch of boardPart) {
+        for (const ch of (this.currentFen.split(' ')[0] || '')) {
             if (PIECE_SYMBOLS[ch]) counts[ch] = (counts[ch] || 0) + 1;
         }
-        const initialWhite = { Q: 1, R: 2, B: 2, N: 2, P: 8 };
-        const initialBlack = { q: 1, r: 2, b: 2, n: 2, p: 8 };
-        const formatCaptured = (initial) => Object.entries(initial)
-            .map(([p, max]) => PIECE_SYMBOLS[p].repeat(Math.max(0, max - (counts[p] || 0))))
-            .join('');
-        this.capturedWhite.textContent = formatCaptured(initialWhite) || '—';
-        this.capturedBlack.textContent = formatCaptured(initialBlack) || '—';
+
+        // Orden y valor de material como en chess.com
+        const order = ['p', 'n', 'b', 'r', 'q'];
+        const initial = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+        const value = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+
+        // missing(true) = piezas blancas que faltan (las ha comido el negro)
+        const missing = (white) => order.map(type => {
+            const fenChar = white ? type.toUpperCase() : type;
+            return { fenChar, type, n: Math.max(0, initial[type] - (counts[fenChar] || 0)) };
+        });
+
+        const fillTray = (tray, pieces, colorClass) => {
+            tray.innerHTML = '';
+            pieces.filter(p => p.n > 0).forEach(p => {
+                const group = document.createElement('span');
+                group.className = 'captured-group';
+                for (let i = 0; i < p.n; i++) {
+                    const span = document.createElement('span');
+                    span.className = `piece ${colorClass}`;
+                    span.textContent = PIECE_SYMBOLS[p.fenChar];
+                    group.appendChild(span);
+                }
+                tray.appendChild(group);
+            });
+        };
+
+        const whiteLost = missing(true);   // las ha comido el negro
+        const blackLost = missing(false);  // las ha comido el blanco
+        fillTray(this.capturedByBlack, whiteLost, 'white');
+        fillTray(this.capturedByWhite, blackLost, 'black');
+
+        // Ventaja de material (+N) junto al bando que va ganando
+        const score = (list) => list.reduce((sum, p) => sum + p.n * value[p.type], 0);
+        const diff = score(blackLost) - score(whiteLost);
+        this.advWhite.textContent = diff > 0 ? `+${diff}` : '';
+        this.advBlack.textContent = diff < 0 ? `+${-diff}` : '';
     }
 
     renderBoard() {
