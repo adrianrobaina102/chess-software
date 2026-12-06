@@ -76,9 +76,11 @@ public class Main {
         LegalMoveGenerator legalMoveGenerator = new LegalMoveGenerator(moveValidator);
         PositionEvaluator positionEvaluator = new PositionEvaluator(checkDetector);
         Map<BotDifficulty, ChessBot> bots = Map.of(
-                BotDifficulty.EASY, new RandomChessBot(legalMoveGenerator),
+                BotDifficulty.VERY_EASY, new RandomChessBot(legalMoveGenerator),
+                BotDifficulty.EASY, new CaptureFirstChessBot(legalMoveGenerator),
                 BotDifficulty.MEDIUM, new GreedyChessBot(legalMoveGenerator, positionEvaluator),
-                BotDifficulty.HARD, new MinimaxChessBot(legalMoveGenerator, positionEvaluator)
+                BotDifficulty.HARD, new MinimaxChessBot(legalMoveGenerator, positionEvaluator, 2),
+                BotDifficulty.VERY_HARD, new MinimaxChessBot(legalMoveGenerator, positionEvaluator, 3)
         );
         PlayBotMoveUseCase playBotMoveUseCase = new PlayBotMoveUseCase(
                 gameStore, bots, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer, wsNotifier

@@ -9,13 +9,18 @@ import java.util.List;
 import java.util.Optional;
 
 public class MinimaxChessBot implements ChessBot {
-    private static final int MAX_DEPTH = 3;
+    private final int maxDepth;
     private final LegalMoveGenerator moveGenerator;
     private final PositionEvaluator evaluator;
 
     public MinimaxChessBot(LegalMoveGenerator moveGenerator, PositionEvaluator evaluator) {
+        this(moveGenerator, evaluator, 3);
+    }
+
+    public MinimaxChessBot(LegalMoveGenerator moveGenerator, PositionEvaluator evaluator, int maxDepth) {
         this.moveGenerator = moveGenerator;
         this.evaluator = evaluator;
+        this.maxDepth = maxDepth;
     }
 
     @Override
@@ -28,7 +33,7 @@ public class MinimaxChessBot implements ChessBot {
         int bestScore = maximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (Move move : moves) {
-            int score = minimax(position.move(move), MAX_DEPTH - 1, Integer.MIN_VALUE, Integer.MAX_VALUE, !maximizing);
+            int score = minimax(position.move(move), maxDepth - 1, Integer.MIN_VALUE, Integer.MAX_VALUE, !maximizing);
             if ((maximizing && score > bestScore) || (!maximizing && score < bestScore)) {
                 bestScore = score;
                 bestMove = move;
