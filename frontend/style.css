@@ -1,12 +1,12 @@
 :root {
-    --light-square: #f0d9b5;
-    --dark-square: #b58863;
-    --selected-square: #7b61ff;
-    --highlight-border: #ffd700;
-    --bg-dark: #1e1e24;
-    --card-bg: #2b2b36;
+    --light-square: #ebecd0;
+    --dark-square: #779556;
+    --selected-square: #baca44;
+    --highlight-border: #f6f669;
+    --bg-dark: #1f1e1b;
+    --card-bg: #272522;
     --text-light: #f5f5f7;
-    --accent: #4ade80;
+    --accent: #81b64c;
 }
 
 * {

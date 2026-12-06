@@ -81,6 +81,7 @@ class ChessGameClient {
         this.leaveMatchButton = document.getElementById('leave-match-btn');
 
         this.playerId = null;
+        this.playerNickname = null;
         this.currentMatch = null;
         this.botDifficulty = null;
         this.matchFinished = false;
@@ -127,6 +128,7 @@ class ChessGameClient {
                 player = await this.apiClient.createPlayer(session.idUser, session.username);
             }
             this.playerId = player.idPlayer;
+            this.playerNickname = player.nickname;
             const stats = player.stats || { wins: 0, losses: 0, draws: 0 };
             this.authUserLabel.textContent =
                 `Jugador: ${player.nickname} (${stats.wins}V · ${stats.losses}D · ${stats.draws}E)`;
@@ -577,9 +579,17 @@ class ChessGameClient {
     renderCapturedPieces() {
         if (!this.capturedByWhite || !this.capturedByBlack || !this.currentFen) return;
 
-        // Nombres de las barras (el tablero no se gira: negras arriba, blancas abajo)
-        this.topPlayerName.textContent = this.myColor === 'b' ? 'Negras (Tú)' : 'Negras';
-        this.bottomPlayerName.textContent = this.myColor === 'w' ? 'Blancas (Tú)' : 'Blancas';
+        const myName = this.playerNickname || 'Tú';
+        if (this.botDifficulty) {
+            this.topPlayerName.textContent = `Bot (${this.botDifficulty})`;
+            this.bottomPlayerName.textContent = `${myName} (Blancas)`;
+        } else if (this.matchId === 'replay') {
+            this.topPlayerName.textContent = 'Negras';
+            this.bottomPlayerName.textContent = 'Blancas';
+        } else {
+            this.topPlayerName.textContent = this.myColor === 'b' ? `${myName} (Tú)` : 'Rival (Negras)';
+            this.bottomPlayerName.textContent = this.myColor === 'w' ? `${myName} (Tú)` : 'Rival (Blancas)';
+        }
 
         // Contamos las piezas que siguen en el tablero a partir del FEN
         const counts = {};
