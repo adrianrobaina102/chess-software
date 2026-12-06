@@ -164,6 +164,20 @@
           <mxGeometry height="38" width="200" y="36" as="geometry" />
         </mxCell>
 
+        <mxCell id="m-hist-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GetMatchHistoryUseCase" vertex="1">
+          <mxGeometry height="74" width="260" x="340" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="m-hist-uc-m" parent="m-hist-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(String): Output&amp;lt;List&amp;lt;Match&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-hist" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GetMatchHistoryEndPoint" vertex="1">
+          <mxGeometry height="74" width="240" x="980" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-hist-m" parent="ep-hist" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="GET /api/matches/history/{playerId}" vertex="1">
+          <mxGeometry height="38" width="240" y="36" as="geometry" />
+        </mxCell>
+
         <mxCell id="adp-httpp" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="HttpPlayerServiceClient" vertex="1">
           <mxGeometry height="74" width="240" x="660" y="640" as="geometry" />
         </mxCell>
@@ -194,6 +208,8 @@
         <mxCell id="e-m-clk" edge="1" parent="1" source="m-match" style="endArrow=open;endFill=1;html=1;" target="m-clock"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-clk-tc" edge="1" parent="1" source="m-clock" style="dashed=1;endArrow=open;endFill=0;html=1;" target="m-tc"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-clk-pc" edge="1" parent="1" source="m-clock" style="dashed=1;endArrow=open;endFill=0;html=1;" target="m-pcolor"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-h-ms" edge="1" parent="1" source="m-hist-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ep-h" edge="1" parent="1" source="ep-hist" style="endArrow=open;endFill=1;html=1;" target="m-hist-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
