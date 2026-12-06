@@ -30,7 +30,7 @@ public class CreateMatchEndPoint implements EndPoint{
         writeResponse(ctx, gson, useCase.execute(input));
     }
 
-    static void writeResponse(Context ctx, Gson gson, Output<Match> output) {
+    static <T> void writeResponse(Context ctx, Gson gson, Output<T> output) {
         Object payload = output.isSuccess() ? output.result() : Map.of("error", output.error());
         ctx.status(output.status()).contentType("application/json").result(gson.toJson(payload));
     }

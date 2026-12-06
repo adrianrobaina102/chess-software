@@ -40,6 +40,12 @@ class ChessApiClient {
         return response.json();
     }
 
+    async getMatchHistory(playerId) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches/history/${encodeURIComponent(playerId)}`);
+        if (!response.ok) return [];
+        return response.json();
+    }
+
     async finishMatch(idMatch, winner) {
         const response = await fetch(`${this.matchBaseUrl}/api/matches/finish`, {
             method: 'POST',

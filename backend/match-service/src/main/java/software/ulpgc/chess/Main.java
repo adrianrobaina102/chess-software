@@ -13,11 +13,13 @@ import software.ulpgc.chess.architecture.ports.MatchStore;
 import software.ulpgc.chess.architecture.ports.PlayerServiceClient;
 import software.ulpgc.chess.architecture.usecases.CreateMatchUseCase;
 import software.ulpgc.chess.architecture.usecases.FinishMatchUseCase;
+import software.ulpgc.chess.architecture.usecases.GetMatchHistoryUseCase;
 import software.ulpgc.chess.architecture.usecases.GetMatchUseCase;
 import software.ulpgc.chess.architecture.usecases.JoinMatchUseCase;
 import software.ulpgc.chess.infrastructure.adapters.CreateMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.FinishMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.GetMatchEndPoint;
+import software.ulpgc.chess.infrastructure.adapters.GetMatchHistoryEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.HttpGameServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.HttpPlayerServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.JoinMatchEndPoint;
@@ -61,6 +63,7 @@ public class Main {
         CreateMatchUseCase createMatchUseCase = new CreateMatchUseCase(matchStore, gameServiceClient, matchListener);
         JoinMatchUseCase joinMatchUseCase = new JoinMatchUseCase(matchStore, matchListener);
         GetMatchUseCase getMatchUseCase = new GetMatchUseCase(matchStore);
+        GetMatchHistoryUseCase getMatchHistoryUseCase = new GetMatchHistoryUseCase(matchStore);
         FinishMatchUseCase finishMatchUseCase = new FinishMatchUseCase(matchStore, matchListener, playerServiceClient);
 
         String id = args.length > 0 ? args[0] : "ms1";
@@ -72,6 +75,7 @@ public class Main {
             new CreateMatchEndPoint(createMatchUseCase, gson).execute(app);
             new JoinMatchEndPoint(gson, joinMatchUseCase).execute(app);
             new GetMatchEndPoint(getMatchUseCase, gson).execute(app);
+            new GetMatchHistoryEndPoint(getMatchHistoryUseCase, gson).execute(app);
             new FinishMatchEndPoint(finishMatchUseCase, gson).execute(app);
             app.ws("/ws/matches/{id}", ws -> {
                 ws.onConnect(ctx -> {

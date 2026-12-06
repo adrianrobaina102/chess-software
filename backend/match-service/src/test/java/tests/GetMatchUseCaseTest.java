@@ -23,6 +23,7 @@ public class GetMatchUseCaseTest {
             @Override public Optional<Match> findByCode(String code) {
                 return byId.values().stream().filter(m -> m.code().equals(code)).findFirst();
             }
+            @Override public java.util.List<Match> findByPlayerId(String playerId) { return java.util.List.of(); }
             @Override public void close() {}
         };
     }

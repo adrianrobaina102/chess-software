@@ -7,6 +7,8 @@ import software.ulpgc.chess.architecture.ports.MatchStore;
 
 import java.sql.*;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class SqlMatchStore implements MatchStore {
@@ -15,6 +17,7 @@ public class SqlMatchStore implements MatchStore {
     private final Statement statement;
     private final PreparedStatement loadByIdStatement;
     private final PreparedStatement loadByCodeStatement;
+    private final PreparedStatement loadByPlayerIdStatement;
     private final PreparedStatement addMatchStatement;
 
     public SqlMatchStore(Connection connection, SqlDialect dialect) throws SQLException {
@@ -26,6 +29,7 @@ public class SqlMatchStore implements MatchStore {
         this.loadByIdStatement = connection.prepareStatement(dialect.findById());
         this.loadByCodeStatement = connection.prepareStatement(dialect.findByCode());
         this.addMatchStatement = connection.prepareStatement(dialect.addMatch());
+        this.loadByPlayerIdStatement = connection.prepareStatement(dialect.findByPlayerId());
     }
 
     @Override
@@ -64,6 +68,23 @@ public class SqlMatchStore implements MatchStore {
             try (ResultSet resultSet = loadByCodeStatement.executeQuery()) {
                 return resultSet.next() ? Optional.of(toMatch(resultSet)) : Optional.empty();
             }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public List<Match> findByPlayerId(String playerId) {
+        try {
+            loadByPlayerIdStatement.setString(1, playerId);
+            loadByPlayerIdStatement.setString(2, playerId);
+            List<Match> matches = new ArrayList<>();
+            try (ResultSet resultSet = loadByPlayerIdStatement.executeQuery()) {
+                while (resultSet.next()) {
+                    matches.add(toMatch(resultSet));
+                }
+            }
+            return matches;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -117,5 +138,6 @@ public class SqlMatchStore implements MatchStore {
         String addMatch();
         String findById();
         String findByCode();
+        String findByPlayerId();
     }
 }

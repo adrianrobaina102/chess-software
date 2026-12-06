@@ -33,6 +33,7 @@ class ChessGameClient {
         this.timeControlSelect = document.getElementById('time-control-select');
         this.botDifficultySelect = document.getElementById('bot-difficulty-select');
         this.playBotButton = document.getElementById('play-bot-btn');
+        this.matchHistoryList = document.getElementById('match-history-list');
         this.botDifficulty = null;
         this.clockWhiteEl = document.getElementById('clock-white');
         this.clockBlackEl = document.getElementById('clock-black');
@@ -99,8 +100,31 @@ class ChessGameClient {
             const stats = player.stats || { wins: 0, losses: 0, draws: 0 };
             this.authUserLabel.textContent =
                 `Jugador: ${player.nickname} (${stats.wins}V · ${stats.losses}D · ${stats.draws}E)`;
+            await this.loadMatchHistory(player.idPlayer);
         } catch (error) {
             console.warn('player-service no disponible:', error);
+        }
+    }
+
+    async loadMatchHistory(playerId) {
+        if (!this.matchHistoryList || !playerId) return;
+        try {
+            const matches = await this.apiClient.getMatchHistory(playerId);
+            this.matchHistoryList.innerHTML = '';
+            if (!matches || matches.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = 'Aún no hay partidas finalizadas.';
+                this.matchHistoryList.appendChild(li);
+                return;
+            }
+            matches.slice().reverse().forEach(m => {
+                const li = document.createElement('li');
+                const side = m.whitePlayerId === playerId ? 'Blancas' : 'Negras';
+                li.textContent = `Sala ${m.code} · ${side} · ${m.status}`;
+                this.matchHistoryList.appendChild(li);
+            });
+        } catch (err) {
+            console.warn('Error cargando historial:', err);
         }
     }
 
