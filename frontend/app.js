@@ -11,18 +11,26 @@ const AUTH_STORAGE_KEY = 'chess.authSession';
 const FAMOUS_GAMES = {
     opera: {
         title: 'Ópera de París (Morphy, 1858)',
+        white: 'Paul Morphy',
+        black: 'Duque de Brunswick y Conde Isouard',
         moves: ['e2e4','e7e5','g1f3','d7d6','d2d4','c8g4','d4e5','g4f3','d1f3','d6e5','f1c4','g8f6','f3b3','d8e7','b1c3','c7c6','c1g5','b7b5','c3b5','c6b5','c4b5','b8d7','e1c1','a8d8','d1d7','d8d7','h1d1','e7e6','b5d7','f6d7','b3b8','d7b8','d1d8']
     },
     legal: {
         title: 'Mate de Legal (1750)',
+        white: 'Sire de Légal',
+        black: 'Saint Brie',
         moves: ['e2e4','e7e5','f1c4','d7d6','g1f3','c8g4','b1c3','g7g6','f3e5','g4d1','c4f7','e8e7','c3d5']
     },
     scholar: {
         title: 'Mate del Pastor (Clásico)',
+        white: 'Blancas',
+        black: 'Negras',
         moves: ['e2e4','e7e5','f1c4','b8c6','d1h5','g8f6','h5f7']
     },
     fools: {
         title: 'Mate del Loco (4 jugadas)',
+        white: 'Blancas',
+        black: 'Negras',
         moves: ['f2f3','e7e5','g2g4','d8h4']
     }
 };
@@ -172,6 +180,7 @@ class ChessGameClient {
         this.gameId = game.idGame;
         this.replayFens = [game.fen];
         this.replayIndex = 0;
+        this.replayPlayers = { white: famous.white, black: famous.black };
         for (const uci of famous.moves) {
             const res = await this.apiClient.playMove(game.idGame, uci);
             if (!res.ok) break;
@@ -584,8 +593,8 @@ class ChessGameClient {
             this.topPlayerName.textContent = `Bot (${this.botDifficulty})`;
             this.bottomPlayerName.textContent = `${myName} (Blancas)`;
         } else if (this.matchId === 'replay') {
-            this.topPlayerName.textContent = 'Negras';
-            this.bottomPlayerName.textContent = 'Blancas';
+            this.topPlayerName.textContent = this.replayPlayers?.black || 'Negras';
+            this.bottomPlayerName.textContent = this.replayPlayers?.white || 'Blancas';
         } else {
             this.topPlayerName.textContent = this.myColor === 'b' ? `${myName} (Tú)` : 'Rival (Negras)';
             this.bottomPlayerName.textContent = this.myColor === 'w' ? `${myName} (Tú)` : 'Rival (Blancas)';
