@@ -30,33 +30,49 @@
         <!-- SECCIÓN 2: SALA MULTIJUGADOR -->
         <section id="lobby-screen" class="auth-screen" hidden>
             <div class="auth-card lobby-card">
-                <h2>Sala Multijugador</h2>
+                <h2>Menú Principal</h2>
                 <p id="auth-user-label" class="player-summary"></p>
 
-                <div class="auth-actions">
-                    <select id="time-control-select" class="time-select">
-                        <option value="THREE_MINUTES">3 min</option>
-                        <option value="FIVE_MINUTES" selected>5 min</option>
-                        <option value="TEN_MINUTES">10 min</option>
-                        <option value="THIRTY_MINUTES">30 min</option>
-                    </select>
-                    <button id="create-match-btn" class="btn primary">Crear Sala</button>
+                <div class="lobby-section">
+                    <h3>Multijugador</h3>
+                    <div class="auth-actions">
+                        <select id="time-control-select" class="time-select">
+                            <option value="THREE_MINUTES">3 min</option>
+                            <option value="FIVE_MINUTES" selected>5 min</option>
+                            <option value="TEN_MINUTES">10 min</option>
+                            <option value="THIRTY_MINUTES">30 min</option>
+                        </select>
+                        <button id="create-match-btn" class="btn primary">Crear Sala</button>
+                    </div>
+                    <div class="auth-actions">
+                        <input type="text" id="match-code-input" placeholder="Código (ej. ABC123)">
+                        <button id="join-match-btn" class="btn">Unirse</button>
+                    </div>
                 </div>
 
-                <div class="auth-actions">
-                    <input type="text" id="match-code-input" placeholder="Código (ej. ABC123)">
-                    <button id="join-match-btn" class="btn">Unirse</button>
+                <div class="lobby-section">
+                    <h3>Un Jugador (vs Bot)</h3>
+                    <div class="auth-actions">
+                        <select id="bot-difficulty-select" class="time-select">
+                            <option value="VERY_EASY">Muy fácil</option>
+                            <option value="EASY">Fácil</option>
+                            <option value="MEDIUM" selected>Medio</option>
+                            <option value="HARD">Difícil</option>
+                            <option value="VERY_HARD">Muy difícil</option>
+                        </select>
+                        <button id="play-bot-btn" class="btn primary">Jugar vs Bot</button>
+                    </div>
                 </div>
 
-                <div class="auth-actions">
-                    <select id="bot-difficulty-select" class="time-select">
-                        <option value="VERY_EASY">Muy fácil</option>
-                        <option value="EASY">Fácil</option>
-                        <option value="MEDIUM" selected>Medio</option>
-                        <option value="HARD">Difícil</option>
-                        <option value="VERY_HARD">Muy difícil</option>
-                    </select>
-                    <button id="play-bot-btn" class="btn">Jugar vs Bot</button>
+                <div class="lobby-section">
+                    <h3>Partidas Famosas</h3>
+                    <div class="auth-actions">
+                        <select id="famous-game-select" class="time-select">
+                            <option value="opera">Ópera de París (Morphy, 1858)</option>
+                            <option value="scholar">Mate del Pastor (Clásico)</option>
+                        </select>
+                        <button id="watch-famous-btn" class="btn">Ver Partida</button>
+                    </div>
                 </div>
 
                 <div id="lobby-message" class="auth-message"></div>
@@ -96,6 +112,12 @@
                     <h3 id="game-over-title">Partida finalizada</h3>
                     <p id="game-over-detail"></p>
                     <button id="back-to-lobby-btn" class="btn primary">Volver a la Sala Multijugador</button>
+                </div>
+
+                <div id="replay-controls" class="replay-controls" hidden>
+                    <button id="replay-prev-btn" class="btn">◀ Anterior</button>
+                    <span id="replay-step-label" class="replay-step">0 / 0</span>
+                    <button id="replay-next-btn" class="btn primary">Siguiente ▶</button>
                 </div>
 
                 <div class="match-panel">

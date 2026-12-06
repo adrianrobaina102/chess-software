@@ -8,6 +8,17 @@ const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const GAME_STORAGE_KEY = 'chess.gameId';
 const AUTH_STORAGE_KEY = 'chess.authSession';
 
+const FAMOUS_GAMES = {
+    opera: {
+        title: 'Ópera de París (Morphy, 1858)',
+        moves: ['e2e4','e7e5','g1f3','d7d6','d2d4','c8g4','d4e5','g4f3','d1f3','d6e5','f1c4','g8f6','f3b3','d8e7','b1c3','c7c6','c1g5','b7b5','c3b5','c6b5','c4b5','b8d7','e1c1','a8d8','d1d7','d8d7','h1d1','e7e6','b5d7','f6d7','b3b8','d7b8','d1d8']
+    },
+    scholar: {
+        title: 'Mate del Pastor (Clásico)',
+        moves: ['e2e4','e7e5','f1c4','b8c6','d1h5','g8f6','h5f7']
+    }
+};
+
 class ChessGameClient {
     constructor(apiClient = new ChessApiClient()) {
         this.apiClient = apiClient;
@@ -34,7 +45,15 @@ class ChessGameClient {
         this.botDifficultySelect = document.getElementById('bot-difficulty-select');
         this.playBotButton = document.getElementById('play-bot-btn');
         this.matchHistoryList = document.getElementById('match-history-list');
+        this.famousGameSelect = document.getElementById('famous-game-select');
+        this.watchFamousButton = document.getElementById('watch-famous-btn');
+        this.replayControls = document.getElementById('replay-controls');
+        this.replayPrevButton = document.getElementById('replay-prev-btn');
+        this.replayNextButton = document.getElementById('replay-next-btn');
+        this.replayStepLabel = document.getElementById('replay-step-label');
         this.botDifficulty = null;
+        this.replayFens = [];
+        this.replayIndex = 0;
         this.clockWhiteEl = document.getElementById('clock-white');
         this.clockBlackEl = document.getElementById('clock-black');
         this.whiteRemainingMs = 0;
@@ -80,6 +99,9 @@ class ChessGameClient {
         this.createMatchButton.addEventListener('click', () => this.createMatchRoom());
         this.joinMatchButton.addEventListener('click', () => this.joinMatchRoom());
         this.playBotButton.addEventListener('click', () => this.startBotGame());
+        this.watchFamousButton.addEventListener('click', () => this.startFamousReplay());
+        this.replayPrevButton.addEventListener('click', () => this.stepReplay(-1));
+        this.replayNextButton.addEventListener('click', () => this.stepReplay(1));
         this.leaveMatchButton.addEventListener('click', () => this.leaveMatch());
         this.backToLobbyButton.addEventListener('click', () => this.leaveMatch());
         if (this.renderAuthState()) {
@@ -128,6 +150,43 @@ class ChessGameClient {
         }
     }
 
+    async startFamousReplay() {
+        const key = this.famousGameSelect ? this.famousGameSelect.value : 'opera';
+        const famous = FAMOUS_GAMES[key] || FAMOUS_GAMES.opera;
+        const game = await this.apiClient.createGame();
+        this.currentMatch = null;
+        this.botDifficulty = null;
+        this.matchFinished = false;
+        this.matchId = 'replay';
+        this.myColor = null;
+        this.gameId = game.idGame;
+        this.replayFens = [game.fen];
+        this.replayIndex = 0;
+        for (const uci of famous.moves) {
+            const res = await this.apiClient.playMove(game.idGame, uci);
+            if (!res.ok) break;
+            this.replayFens.push(res.data.fen);
+        }
+        this.gameOverBanner.hidden = true;
+        this.replayControls.hidden = false;
+        this.renderAuthState();
+        this.matchInfo.textContent = `Reproductor · ${famous.title}`;
+        this.applyReplayFrame();
+    }
+
+    stepReplay(delta) {
+        const next = this.replayIndex + delta;
+        if (next < 0 || next >= this.replayFens.length) return;
+        this.replayIndex = next;
+        this.applyReplayFrame();
+    }
+
+    applyReplayFrame() {
+        this.applyGameState({ fen: this.replayFens[this.replayIndex], status: 'Playing' });
+        this.replayStepLabel.textContent = `${this.replayIndex} / ${this.replayFens.length - 1}`;
+        this.turnIndicator.textContent = `Jugada ${this.replayIndex} de ${this.replayFens.length - 1}`;
+    }
+
     async startBotGame() {
         this.lobbyMessage.textContent = '';
         this.botDifficulty = this.botDifficultySelect ? this.botDifficultySelect.value : 'MEDIUM';
@@ -138,6 +197,9 @@ class ChessGameClient {
         this.myColor = 'w';
         this.gameId = game.idGame;
         this.gameOverBanner.hidden = true;
+        if (this.replayControls) this.replayControls.hidden = true;
+        this.replayFens = [];
+        this.replayIndex = 0;
         this.renderAuthState();
         this.matchInfo.textContent = `Modo Un Jugador (${this.botDifficulty}) · Tú: Blancas`;
         this.applyGameState(game);
@@ -183,6 +245,9 @@ class ChessGameClient {
         this.myColor = myColor;
         this.gameId = match.idGame;
         this.gameOverBanner.hidden = true;
+        if (this.replayControls) this.replayControls.hidden = true;
+        this.replayFens = [];
+        this.replayIndex = 0;
         this.renderAuthState();
         localStorage.setItem(GAME_STORAGE_KEY, match.idGame);
         sessionStorage.setItem('chess.matchColor', myColor);
@@ -290,6 +355,9 @@ class ChessGameClient {
         this.gameId = null;
         this.currentFen = '';
         this.gameOverBanner.hidden = true;
+        if (this.replayControls) this.replayControls.hidden = true;
+        this.replayFens = [];
+        this.replayIndex = 0;
         sessionStorage.removeItem('chess.matchColor');
         localStorage.removeItem(GAME_STORAGE_KEY);
         this.matchInfo.textContent = '';

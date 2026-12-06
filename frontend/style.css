@@ -101,7 +101,46 @@ header h1 {
 }
 
 .lobby-card {
-    min-width: 340px;
+    min-width: 380px;
+    max-width: 440px;
+}
+
+.lobby-section {
+    background: #111317;
+    border: 1px solid #2e323c;
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lobby-section h3 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #a1a1aa;
+}
+
+.replay-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #181a1f;
+    border: 1px solid #2e323c;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.replay-controls[hidden] {
+    display: none;
+}
+
+.replay-step {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #d4d4d8;
 }
 
 .player-summary {
