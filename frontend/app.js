@@ -168,7 +168,11 @@ class ChessGameClient {
                     names.set(oppId, opp ? opp.nickname : 'Rival');
                 }
                 const li = document.createElement('li');
-                li.textContent = `Sala ${m.code} · ${isWhite ? 'Blancas' : 'Negras'} vs ${names.get(oppId) || 'Rival'} · ${m.status}`;
+                const myLabel = this.playerNickname || 'Tú';
+                const oppLabel = names.get(oppId) || 'Rival';
+                li.textContent = isWhite
+                    ? `Sala ${m.code} · ${myLabel} vs ${oppLabel} · ${m.status}`
+                    : `Sala ${m.code} · ${oppLabel} vs ${myLabel} · ${m.status}`;
                 this.matchHistoryList.appendChild(li);
             }
         } catch (err) {
@@ -299,6 +303,7 @@ class ChessGameClient {
                 if (latestMatch) {
                     this.currentMatch = latestMatch;
                     this.matchInfo.textContent = `Sala: ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
+                    if (!this.opponentNickname) this.loadOpponentName(latestMatch);
                 }
             }
             if (!this.gameId) return;
