@@ -90,7 +90,9 @@ class ChessGameClient {
 
         this.playerId = null;
         this.playerNickname = null;
+        this.opponentNickname = null;
         this.currentMatch = null;
+        this.opponentNickname = null;
         this.botDifficulty = null;
         this.matchFinished = false;
         this.matchId = null;
@@ -157,12 +159,18 @@ class ChessGameClient {
                 this.matchHistoryList.appendChild(li);
                 return;
             }
-            matches.slice().reverse().forEach(m => {
+            const names = new Map();
+            for (const m of matches.slice().reverse()) {
+                const isWhite = m.whitePlayerId === playerId;
+                const oppId = isWhite ? m.blackPlayerId : m.whitePlayerId;
+                if (oppId && !names.has(oppId)) {
+                    const opp = await this.apiClient.getPlayerById(oppId);
+                    names.set(oppId, opp ? opp.nickname : 'Rival');
+                }
                 const li = document.createElement('li');
-                const side = m.whitePlayerId === playerId ? 'Blancas' : 'Negras';
-                li.textContent = `Sala ${m.code} · ${side} · ${m.status}`;
+                li.textContent = `Sala ${m.code} · ${isWhite ? 'Blancas' : 'Negras'} vs ${names.get(oppId) || 'Rival'} · ${m.status}`;
                 this.matchHistoryList.appendChild(li);
-            });
+            }
         } catch (err) {
             console.warn('Error cargando historial:', err);
         }
@@ -173,6 +181,7 @@ class ChessGameClient {
         const famous = FAMOUS_GAMES[key] || FAMOUS_GAMES.opera;
         const game = await this.apiClient.createGame();
         this.currentMatch = null;
+        this.opponentNickname = null;
         this.botDifficulty = null;
         this.matchFinished = false;
         this.matchId = 'replay';
@@ -281,6 +290,7 @@ class ChessGameClient {
         this.connectGameSocket(match.idGame);
         this.connectMatchSocket(match.idMatch, colorLabel);
         this.initClockFromMatch(match);
+        this.loadOpponentName(match);
 
         if (this.matchSyncTimer) clearInterval(this.matchSyncTimer);
         this.matchSyncTimer = setInterval(async () => {
@@ -341,6 +351,7 @@ class ChessGameClient {
             if (latestMatch) {
                 this.currentMatch = latestMatch;
                 this.matchInfo.textContent = `Sala: ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
+                if (!this.opponentNickname) this.loadOpponentName(latestMatch);
                 if (latestMatch.status === 'FINISHED') {
                     this.loadPlayerProfile();
                 }
@@ -367,6 +378,7 @@ class ChessGameClient {
             this.clockTimer = null;
         }
         this.currentMatch = null;
+        this.opponentNickname = null;
         this.botDifficulty = null;
         this.matchFinished = false;
         this.matchId = null;
@@ -545,6 +557,16 @@ class ChessGameClient {
         this.renderBoard();
     }
 
+    async loadOpponentName(match) {
+        const oppId = this.myColor === 'w' ? match.blackPlayerId : match.whitePlayerId;
+        if (!oppId) return;
+        const opp = await this.apiClient.getPlayerById(oppId);
+        if (opp && opp.nickname) {
+            this.opponentNickname = opp.nickname;
+            this.renderCapturedPieces();
+        }
+    }
+
     initClockFromMatch(match) {
         if (this.clockTimer) clearInterval(this.clockTimer);
         this.whiteRemainingMs = match.clock ? match.clock.whiteRemainingMs : 300000;
@@ -596,8 +618,9 @@ class ChessGameClient {
             this.topPlayerName.textContent = this.replayPlayers?.black || 'Negras';
             this.bottomPlayerName.textContent = this.replayPlayers?.white || 'Blancas';
         } else {
-            this.topPlayerName.textContent = this.myColor === 'b' ? `${myName} (Tú)` : 'Rival (Negras)';
-            this.bottomPlayerName.textContent = this.myColor === 'w' ? `${myName} (Tú)` : 'Rival (Blancas)';
+            const oppName = this.opponentNickname || 'Rival';
+            this.topPlayerName.textContent = this.myColor === 'b' ? `${myName} (Tú)` : `${oppName} (Negras)`;
+            this.bottomPlayerName.textContent = this.myColor === 'w' ? `${myName} (Tú)` : `${oppName} (Blancas)`;
         }
 
         // Contamos las piezas que siguen en el tablero a partir del FEN

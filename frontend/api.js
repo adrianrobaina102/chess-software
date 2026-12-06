@@ -59,6 +59,12 @@ class ChessApiClient {
         return { ok: true, data: payload };
     }
 
+    async getPlayerById(idPlayer) {
+        const response = await fetch(`${this.playerBaseUrl}/api/players?id=${encodeURIComponent(idPlayer)}`);
+        if (response.status === 404 || !response.ok) return null;
+        return response.json();
+    }
+
     async getPlayerByUserId(idUser) {
         const response = await fetch(`${this.playerBaseUrl}/api/players?userId=${encodeURIComponent(idUser)}`);
         if (response.status === 404) {
