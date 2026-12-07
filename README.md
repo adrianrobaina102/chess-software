@@ -50,7 +50,7 @@ Para arrancar el servidor web de ajedrez con Javalin:
      * `GET http://localhost:7070/api/board/status?board={fen}`
 
 ## 4. Estructura del proyecto
-<!-- NOTA: Actualiza este árbol si creas nuevos paquetes (ej. application / usecases, persistence, ui, network...) -->
+<!-- NOTA: Actualiza este árbol si creas nuevos paquetes (ej. application / operations, persistence, ui, network...) -->
 El proyecto se organiza en dos grandes áreas: `backend/` (con módulos autónomos) y `frontend/` (para artefactos de cliente):
 
 ```text
@@ -73,7 +73,7 @@ chess-software/
             │       │   ├── domain/             # Reglas puras y validadores (MoveValidator, CheckDetector, GameStatusEvaluator, rules/)
             │       │   ├── model/              # Entidades y objetos de valor inmutables (GamePosition, CastlingRight, GameStatus, board/)
             │       │   ├── ports/              # Interfaces de entrada (in/) y salida/persistencia (out/ incl. GameStore)
-            │       │   └── usecases/           # Casos de uso (board/ y game/)
+            │       │   └── operations/           # Casos de uso (board/ y game/)
             │       ├── infrastructure/         # El Exterior (Traducción, HTTP y persistencia)
             │       │   └── adapters/
             │       │       ├── in/
@@ -86,7 +86,7 @@ chess-software/
                 ├── model/                      # Tests de Board, State y GamePosition
                 ├── out/                        # Tests de serializadores y FileGameStore
                 ├── process/                    # Tests de ChessMoveValidator y GameStatusEvaluator
-                └── usecases/                   # Tests unitarios de casos de uso (incl. mocks de GameStore)
+                └── operations/                   # Tests unitarios de casos de uso (incl. mocks de GameStore)
 ```
 
 ## 5. Arquitectura de sistemas
@@ -120,8 +120,8 @@ Contiene las estructuras de datos inmutables y la representación lógica del aj
 
 ### Casos de Uso (`software.ulpgc.chess.architecture.domain`)
 Orquestan la lógica pura apoyándose en los puertos y el dominio, totalmente aislados de la web:
-* `GetInitialBoardUseCase`: Consulta el tablero inicial en el dominio y lo serializa a texto.
-* `MovePieceUseCase`: Recibe un `Input(board, move)`, deserializa ambos elementos mediante los puertos correspondientes, ejecuta `Board.move(move)` y serializa el tablero resultante mediante una tubería de métodos privados `process(...)`.
+* `GetInitialBoardOperation`: Consulta el tablero inicial en el dominio y lo serializa a texto.
+* `MovePieceOperation`: Recibe un `Input(board, move)`, deserializa ambos elementos mediante los puertos correspondientes, ejecuta `Board.move(move)` y serializa el tablero resultante mediante una tubería de métodos privados `process(...)`.
 
 ### Puertos (`software.ulpgc.chess.architecture.ports`)
 <!-- NOTA: Cuando crees puertos para guardar partidas en base de datos (ej. GameRepository) o gestionar salas, añádelos a esta lista -->
@@ -184,7 +184,7 @@ El repositorio incluye **77 pruebas unitarias automatizadas** con JUnit 5 y Asse
 * **`tests.model`:** `BoardTest`, `StateTest` y `GamePositionTest`.
 * **`tests.out`:** `AlgebraicPositionSerializerTest`, `FenBoardSerializerTest`, `FenGamePositionSerializerTest`, `FenStateSerializerTest`, `FileGameStoreTest` y `UciMoveSerializerTest`.
 * **`tests.process`:** `ChessMoveValidatorTest` y `GameStatusEvaluatorTest`.
-* **`tests.usecases`:** `CreateGameUseCaseTest`, `GetGameUseCaseTest`, `PlayMoveUseCaseTest`, `GetInitialBoardUseCaseTest`, `MovePieceUseCaseTest`, `GetAvailableMovesUseCaseTest` y `GetGameStatusUseCaseTest`.
+* **`tests.operations`:** `CreateGameOperationTest`, `GetGameOperationTest`, `PlayMoveOperationTest`, `GetInitialBoardOperationTest`, `MovePieceOperationTest`, `GetAvailableMovesOperationTest` y `GetGameStatusOperationTest`.
 
 ## 12. Límites conocidos
 * Validación completa de reglas estándar implementada (turnos, trayectorias, jaques, jaque mate, ahogado y coronación automática a Reina).

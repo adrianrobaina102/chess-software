@@ -31,13 +31,13 @@ backend/game/src/main/java/software/ulpgc/chess/
 │   │       ├── PieceRule, PathGenerator, SlidingPathGenerator, SingleStepPathGenerator
 │   │       └── RookRule, BishopRule, QueenRule, KingRule, KnightRule, PawnRule
 │   │
-│   ├── usecases/                        <-- Acciones del sistema / orquestación de aplicación
-│   │   ├── UseCase
+│   ├── operations/                        <-- Acciones del sistema / orquestación de aplicación
+│   │   ├── Operation
 │   │   ├── board/                       <-- Casos de uso stateless sobre el tablero
-│   │   │   ├── GetInitialBoardUseCase, MovePieceUseCase
-│   │   │   └── GetAvailableMovesUseCase, GetGameStatusUseCase
+│   │   │   ├── GetInitialBoardOperation, MovePieceOperation
+│   │   │   └── GetAvailableMovesOperation, GetGameStatusOperation
 │   │   └── game/                        <-- Casos de uso sobre partidas persistidas
-│   │       └── CreateGameUseCase, GetGameUseCase, PlayMoveUseCase
+│   │       └── CreateGameOperation, GetGameOperation, PlayMoveOperation
 │   │
 │   └── ports/                           <-- Contratos con el exterior (ISP extremo)
 │       ├── in/                          <-- Puertos de entrada (lectura / deserializadores)
@@ -72,7 +72,7 @@ backend/game/src/main/java/software/ulpgc/chess/
 ### Criterio Estricto de Ubicación (Core vs Exterior)
 - **`architecture/model/`:** Solo entidades y objetos de valor inmutables (*sustantivos / estado*: `Board`, `Square`, `Move`, `State`...).
 - **`architecture/domain/`:** Toda la lógica y reglas puras del negocio (*el cómo*: validadores, detectores de jaque, reglas de movimiento, generadores de caminos). **Prohibido** meter aquí llamadas HTTP, BD o formatos externos, y **prohibido** meter lógica pura del negocio en `infrastructure/`.
-- **`architecture/usecases/`:** Acciones del sistema que orquestan `ports`, `domain` y `model`. Nunca deben ir dentro de `domain/`.
+- **`architecture/operations/`:** Acciones del sistema que orquestan `ports`, `domain` y `model`. Nunca deben ir dentro de `domain/`.
 - **`architecture/ports/`:** Únicamente interfaces que conectan con el exterior (`in/` lectura/entrada, `out/` escritura/salida/persistencia).
 - **`infrastructure/adapters/`:** Únicamente tecnología y traducción externa (Javalin, Gson, FEN, UCI, SQLite/MySQL/File).
 
@@ -81,7 +81,7 @@ Y en el bloque de pruebas:
 backend/game/src/test/java/tests/
 ├── in/                                  <-- Tests de adaptadores de entrada
 ├── out/                                 <-- Tests de adaptadores de salida
-└── usecases/                            <-- Tests de casos de uso
+└── operations/                            <-- Tests de casos de uso
 ```
 
 ---
@@ -95,7 +95,7 @@ El proyecto sigue una convención de nombres estricta:
 3. **Adaptadores (`infrastructure.adapters`):** Clases concretas ubicadas en:
    - `adapters.in`: Adaptadores de entrada web (`<Recurso>EndPoint`) y deserializadores de formato (`<Formato><Entidad>Deserializer`).
    - `adapters.out`: Adaptadores de serialización y persistencia (`<Formato><Entidad>Serializer`).
-4. **Tests (`tests.in`, `tests.out`, `tests.usecases`):** Nombradas exactamente como `<NombreDeLaClase>Test` utilizando JUnit 5 y AssertJ.
+4. **Tests (`tests.in`, `tests.out`, `tests.operations`):** Nombradas exactamente como `<NombreDeLaClase>Test` utilizando JUnit 5 y AssertJ.
 
 ---
 
@@ -182,9 +182,9 @@ Se considerará alcanzado un "Gran Paso" cuando se cumpla al menos uno de los si
 
 ### D. Historial de Tags y Grandes Hitos del Proyecto
 - **`v1.0.0` (Core de Dominio del Ajedrez):** Implementación completa del modelo de dominio inmutable (`Board`, `Square`, `Move`, `Piece`, `Color`, `File`, `Rank`), representación geométrica del tablero, disposición inicial y primeros deserializadores algebraicos y FEN.
-- **`v2.0.0` (Arquitectura Hexagonal, Serializadores FEN/UCI y Casos de Uso):** Modularización en `game`, segregación de puertos (`serializer` y `deserializer`), adaptadores organizados por formato (`algebraic`, `fen`, `uci`), creación de los primeros casos de uso (`GetInitialBoardUseCase`, `MovePieceUseCase`) y primeras rutas HTTP en Javalin.
+- **`v2.0.0` (Arquitectura Hexagonal, Serializadores FEN/UCI y Casos de Uso):** Modularización en `game`, segregación de puertos (`serializer` y `deserializer`), adaptadores organizados por formato (`algebraic`, `fen`, `uci`), creación de los primeros casos de uso (`GetInitialBoardOperation`, `MovePieceOperation`) y primeras rutas HTTP en Javalin.
 - **`v3.0.0` (Frontend Web Ligero, Javalin Endpoints y Suite de Tests):** Integración del cliente web interactivo (HTML/CSS/JS con piezas Unicode) servido estáticamente por Javalin, adaptadores `EndPoint` para comunicación web, suite completa de 28 pruebas unitarias automatizadas (`BUILD SUCCESS`) y documentación técnica en `docs/`.
-- **`v4.0.0` (Motor Completo de Reglas, Turnos, Jaque/Mate y Core Reorganizado):** Reestructuración del Core (`model/`, `model/board/`, `domain/`, `domain/rules/`, `usecases/`, `ports/`), `PathGenerator`, detección de jaque, jaque mate y ahogado (`CheckDetector`, `GameStatusEvaluator`, `/api/board/status`), control de turno (`GamePosition`, `State`, `CastlingRight`), frontend con coordenadas, piezas rellenas y aviso visual de jaque, y 58 tests unitarios en verde.
+- **`v4.0.0` (Motor Completo de Reglas, Turnos, Jaque/Mate y Core Reorganizado):** Reestructuración del Core (`model/`, `model/board/`, `domain/`, `domain/rules/`, `operations/`, `ports/`), `PathGenerator`, detección de jaque, jaque mate y ahogado (`CheckDetector`, `GameStatusEvaluator`, `/api/board/status`), control de turno (`GamePosition`, `State`, `CastlingRight`), frontend con coordenadas, piezas rellenas y aviso visual de jaque, y 58 tests unitarios en verde.
 
 ---
 
@@ -220,5 +220,5 @@ Para descargar al desarrollador de la fatiga mental y asegurar el cumplimiento d
 - **Diagrama editable en el repositorio:** El diagrama de clases del backend se mantiene directamente en [`docs/diagrams/chess-backend-class-diagram.drawio`](docs/diagrams/chess-backend-class-diagram.drawio) para que el asistente pueda actualizarlo automáticamente sin copiar XML por el chat. *(Para las capturas finales de entrega o `README.md`, se exportará a `.jpg` cuando corresponda.)*
 - **Sincronización Obligatoria al Crear o Modificar Clases:** Cada vez que se cree una nueva clase/interfaz/enum/record o se ajuste una clase existente (métodos, atributos o relaciones), el asistente **DEBE actualizar directamente el `.drawio`** en el repositorio.
 - **Criterio de Limpieza del Diagrama (Estilo UML del Core):**
-  - No incluir los `adapters` de `infrastructure/` en el diagrama principal de arquitectura (`model`, `domain`, `usecases` y `ports`), para mantenerlo legible y reducido.
+  - No incluir los `adapters` de `infrastructure/` en el diagrama principal de arquitectura (`model`, `domain`, `operations` y `ports`), para mantenerlo legible y reducido.
   - No duplicar como atributos internos dentro de una caja las referencias/colaboradores que ya están representados mediante flechas de asociación entre clases.

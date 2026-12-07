@@ -21,7 +21,7 @@ Muestra cómo el navegador solicita el estado inicial del ajedrez y el backend l
 [ GetInitialBoardEndPoint.execute() ]
        │
        ▼ (Llamada limpia sin parámetros)
-[ GetInitialBoardUseCase.execute() ]
+[ GetInitialBoardOperation.execute() ]
        │
        ├──> [ Board.initial() ] ──────────> Construye piezas en posición inicial (Dominio)
        │
@@ -60,10 +60,10 @@ Muestra el ciclo completo desde que el usuario hace clic en dos casillas hasta q
        ├──> Extrae queryParam("move")   (String UCI)
        │
        ▼ (Encapsula en Command inmutable)
-[ MovePieceUseCase.Input(board, move) ]
+[ MovePieceOperation.Input(board, move) ]
        │
        ▼
-[ MovePieceUseCase.execute(input) ] ── (Tubería de transformación limpia: process)
+[ MovePieceOperation.execute(input) ] ── (Tubería de transformación limpia: process)
        │
        ├──> [ FenBoardDeserializer ] ──> Convierte FEN a Board (Dominio)
        ├──> [ UciMoveDeserializer ]  ──> Convierte "e2e4" a Move (from: e2, to: e4)
@@ -92,9 +92,9 @@ backend/game/src/main/java/software/ulpgc/chess/
 │
 ├── architecture/                        <-- EL CORE (Negocio puro, no sabe qué es Javalin ni HTML)
 │   ├── domain/                          <-- Casos de Uso
-│   │   ├── UseCase                      <-- Interfaz base de casos de uso
-│   │   ├── GetInitialBoardUseCase       <-- Acción: tablero inicial
-│   │   └── MovePieceUseCase             <-- Acción: mover pieza
+│   │   ├── Operation                      <-- Interfaz base de casos de uso
+│   │   ├── GetInitialBoardOperation       <-- Acción: tablero inicial
+│   │   └── MovePieceOperation             <-- Acción: mover pieza
 │   │
 │   ├── model/                           <-- Entidades inmutables: Board, Move, Square, State, Piece, Color...
 │   │

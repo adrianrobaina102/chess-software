@@ -21,10 +21,10 @@ Diagrama de clases integral del módulo del backend encargado del modelado puro 
   - `Color`, `File`, `Rank` (Enums): Tipado fuerte para bandos y geometría del tablero de 8x8.
   - `State`: Encapsula el estado global de la partida (turnos, derechos de enroque, peón al paso, contadores).
 
-### B. Casos de Uso y Orquestación (`architecture.usecases`)
-- **Contrato genérico:** `UseCase<I, O>` desacopla la firma de ejecución (`execute(input): O`).
-- **`GetInitialBoardUseCase`:** Obtiene el tablero inicial del dominio (`Board.initial()`) y delega su transformación en el puerto `BoardSerializer`.
-- **`MovePieceUseCase`:** Recibe el record inmutable `Input(board: String, move: String)`, ejecuta la cadena de transformación limpia (`process`), deserializa FEN y movimiento UCI, aplica el movimiento en el dominio (`board.move(move)`) y serializa el resultado final.
+### B. Casos de Uso y Orquestación (`architecture.operations`)
+- **Contrato genérico:** `Operation<I, O>` desacopla la firma de ejecución (`execute(input): O`).
+- **`GetInitialBoardOperation`:** Obtiene el tablero inicial del dominio (`Board.initial()`) y delega su transformación en el puerto `BoardSerializer`.
+- **`MovePieceOperation`:** Recibe el record inmutable `Input(board: String, move: String)`, ejecuta la cadena de transformación limpia (`process`), deserializa FEN y movimiento UCI, aplica el movimiento en el dominio (`board.move(move)`) y serializa el resultado final.
 
 ### C. Puertos Segregados (ISP Extremo — `architecture.ports`)
 - **Puertos de Entrada (`ports.in`):**
@@ -98,20 +98,20 @@ classDiagram
         +findByUserId(String idUser) Optional~Player~
     }
 
-    class UseCase~I, O~ {
+    class Operation~I, O~ {
         <<interface>>
         +execute(I input) O
     }
 
-    class CreatePlayerUseCase {
+    class CreatePlayerOperation {
         +execute(CreatePlayerInput input) Output~Player~
     }
 
-    class GetPlayerUseCase {
+    class GetPlayerOperation {
         +execute(String id) Output~Player~
     }
 
-    class UpdatePlayerStatsUseCase {
+    class UpdatePlayerStatsOperation {
         +execute(UpdateStatsInput input) Output~Player~
     }
 
@@ -130,16 +130,16 @@ classDiagram
     Stats ..> MatchOutcome : apply
     UpdateStatsInput --> MatchOutcome : outcome
 
-    CreatePlayerUseCase ..|> UseCase
-    GetPlayerUseCase ..|> UseCase
-    UpdatePlayerStatsUseCase ..|> UseCase
+    CreatePlayerOperation ..|> Operation
+    GetPlayerOperation ..|> Operation
+    UpdatePlayerStatsOperation ..|> Operation
 
-    CreatePlayerUseCase --> PlayerStore
-    GetPlayerUseCase --> PlayerStore
-    UpdatePlayerStatsUseCase --> PlayerStore
+    CreatePlayerOperation --> PlayerStore
+    GetPlayerOperation --> PlayerStore
+    UpdatePlayerStatsOperation --> PlayerStore
     SqlPlayerStore ..|> PlayerStore
 
-    CreatePlayerEndPoint --> CreatePlayerUseCase
-    GetPlayerEndPoint --> GetPlayerUseCase
-    UpdatePlayerStatsEndPoint --> UpdatePlayerStatsUseCase
+    CreatePlayerEndPoint --> CreatePlayerOperation
+    GetPlayerEndPoint --> GetPlayerOperation
+    UpdatePlayerStatsEndPoint --> UpdatePlayerStatsOperation
 ```

@@ -11,7 +11,7 @@ Resumen del estado actual y de las tareas pendientes, ordenadas por área con su
 - Reglas de movimiento por pieza (`RookRule`, `BishopRule`, `QueenRule`, `KingRule`, `KnightRule`, `PawnRule`) con `SlidingPathGenerator` y `SingleStepPathGenerator`.
 - Validación de jugadas legales con detección de jaque, jaque mate, ahogado (`PseudoLegalMoveValidator`, `CheckDetector`, `ChessMoveValidator`, `GameStatusEvaluator`), **coronación con selector (`q/r/b/n`)** y **enroque completo** (`CastlingRule` + `State.canCastle` + `GamePosition`).
 - Persistencia de partidas en disco (`GameStore` + `FileGameStore`) y patrón Observer (`GameListener` + `GameWebSocketNotifier` / `MatchWebSocketNotifier`) en tiempo real.
-- Casos de uso organizados en `usecases/board/` y `usecases/game/`, y adaptadores de entrada en `adapters/in/rest/` y `adapters/in/deserializers/`.
+- Casos de uso organizados en `operations/board/` y `operations/game/`, y adaptadores de entrada en `adapters/in/rest/` y `adapters/in/deserializers/`.
 - API REST completa de partidas (`POST /api/games`, `GET /api/games`, `PUT /api/games`) con manejo de errores `400`/`404`, junto a los endpoints `/api/board/*`.
 - Frontend SPA desacoplado en 3 secciones (`ChessApiClient` en `api.js` + `ChessGameClient` en `app.js`): Login/Registro, Sala Multijugador y Tablero con selector de coronación y fin de partida.
 - Suite de **81 tests unitarios** en `backend/game` + tests en `auth-service` (**9**), `player-service` (**9**) y `match-service` (**11**).
