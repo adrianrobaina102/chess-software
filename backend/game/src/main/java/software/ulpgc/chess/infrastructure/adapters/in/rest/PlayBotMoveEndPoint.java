@@ -3,7 +3,7 @@ package software.ulpgc.chess.infrastructure.adapters.in.rest;
 import com.google.gson.Gson;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.bot.BotDifficulty;
-import software.ulpgc.chess.architecture.usecases.game.PlayBotMoveUseCase;
+import software.ulpgc.chess.architecture.operations.game.PlayBotMoveOperation;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -11,12 +11,12 @@ import java.util.NoSuchElementException;
 public class PlayBotMoveEndPoint implements EndPoint {
     private final Gson gson;
     private final Context context;
-    private final PlayBotMoveUseCase useCase;
+    private final PlayBotMoveOperation operation;
 
-    public PlayBotMoveEndPoint(Gson gson, Context context, PlayBotMoveUseCase useCase) {
+    public PlayBotMoveEndPoint(Gson gson, Context context, PlayBotMoveOperation operation) {
         this.gson = gson;
         this.context = context;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -29,7 +29,7 @@ public class PlayBotMoveEndPoint implements EndPoint {
         BotDifficulty difficulty = parseDifficulty(context.queryParam("difficulty"));
         try {
             context.status(200).contentType("application/json")
-                    .result(gson.toJson(useCase.execute(new PlayBotMoveUseCase.Input(id, difficulty))));
+                    .result(gson.toJson(operation.execute(new PlayBotMoveOperation.Input(id, difficulty))));
         } catch (NoSuchElementException e) {
             sendError(404, e.getMessage());
         } catch (IllegalArgumentException e) {

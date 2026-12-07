@@ -4,13 +4,13 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
 import software.ulpgc.chess.architecture.ports.out.*;
-import software.ulpgc.chess.architecture.usecases.game.CreateGameUseCase;
-import software.ulpgc.chess.architecture.usecases.board.GetAvailableMovesUseCase;
-import software.ulpgc.chess.architecture.usecases.board.GetGameStatusUseCase;
-import software.ulpgc.chess.architecture.usecases.game.GetGameUseCase;
-import software.ulpgc.chess.architecture.usecases.board.GetInitialBoardUseCase;
-import software.ulpgc.chess.architecture.usecases.board.MovePieceUseCase;
-import software.ulpgc.chess.architecture.usecases.game.PlayMoveUseCase;
+import software.ulpgc.chess.architecture.operations.game.CreateGameOperation;
+import software.ulpgc.chess.architecture.operations.board.GetAvailableMovesOperation;
+import software.ulpgc.chess.architecture.operations.board.GetGameStatusOperation;
+import software.ulpgc.chess.architecture.operations.game.GetGameOperation;
+import software.ulpgc.chess.architecture.operations.board.GetInitialBoardOperation;
+import software.ulpgc.chess.architecture.operations.board.MovePieceOperation;
+import software.ulpgc.chess.architecture.operations.game.PlayMoveOperation;
 import software.ulpgc.chess.architecture.ports.in.BoardDeserializer;
 import software.ulpgc.chess.architecture.ports.in.GamePositionDeserializer;
 import software.ulpgc.chess.architecture.ports.in.MoveDeserializer;
@@ -33,7 +33,7 @@ import software.ulpgc.chess.architecture.domain.PseudoLegalMoveValidator;
 import software.ulpgc.chess.architecture.domain.bot.*;
 import software.ulpgc.chess.architecture.model.bot.BotDifficulty;
 import software.ulpgc.chess.architecture.ports.in.ChessBot;
-import software.ulpgc.chess.architecture.usecases.game.PlayBotMoveUseCase;
+import software.ulpgc.chess.architecture.operations.game.PlayBotMoveOperation;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.PlayBotMoveEndPoint;
 
 import java.io.File;
@@ -61,9 +61,9 @@ public class Main {
         Gson gson = new Gson();
 
         // 2. Casos de uso (Pure DI)
-        GetInitialBoardUseCase getInitialBoardUseCase = new GetInitialBoardUseCase(gamePositionSerializer);
-        CreateGameUseCase createGameUseCase = new CreateGameUseCase(gamePositionSerializer, gameStore::save);
-        GetGameUseCase getGameUseCase = GetGameUseCase.builder()
+        GetInitialBoardOperation getInitialBoardOperation = new GetInitialBoardOperation(gamePositionSerializer);
+        CreateGameOperation createGameOperation = new CreateGameOperation(gamePositionSerializer, gameStore::save);
+        GetGameOperation getGameOperation = GetGameOperation.builder()
                 .gameStore(gameStore)
                 .serializer(gamePositionSerializer)
                 .checkDetector(checkDetector)
@@ -82,10 +82,10 @@ public class Main {
                 BotDifficulty.HARD, new MinimaxChessBot(legalMoveGenerator, positionEvaluator, 2),
                 BotDifficulty.VERY_HARD, new MinimaxChessBot(legalMoveGenerator, positionEvaluator, 3)
         );
-        PlayBotMoveUseCase playBotMoveUseCase = new PlayBotMoveUseCase(
+        PlayBotMoveOperation playBotMoveOperation = new PlayBotMoveOperation(
                 gameStore, bots, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer, wsNotifier
         );
-        PlayMoveUseCase playMoveUseCase = PlayMoveUseCase.builder()
+        PlayMoveOperation playMoveOperation = PlayMoveOperation.builder()
                 .gameStatusEvaluator(gameStatusEvaluator)
                 .gameStore(gameStore)
                 .moveDeserializer(moveDeserializer)
@@ -98,11 +98,11 @@ public class Main {
                     wsNotifier.onGameUpdated(idGame, pos);
                 })
                 .build();
-        MovePieceUseCase movePieceUseCase = new MovePieceUseCase(gamePositionDeserializer, moveDeserializer, gamePositionSerializer, moveValidator);
-        GetAvailableMovesUseCase getAvailableMovesUseCase = new GetAvailableMovesUseCase(
+        MovePieceOperation movePieceOperation = new MovePieceOperation(gamePositionDeserializer, moveDeserializer, gamePositionSerializer, moveValidator);
+        GetAvailableMovesOperation getAvailableMovesOperation = new GetAvailableMovesOperation(
                 positionSerializer, positionDeserializer, moveValidator, gamePositionDeserializer
         );
-        GetGameStatusUseCase getGameStatusUseCase = new GetGameStatusUseCase(
+        GetGameStatusOperation getGameStatusOperation = new GetGameStatusOperation(
                 gamePositionDeserializer, gameStatusEvaluator, checkDetector, positionSerializer
         );
 
@@ -114,35 +114,35 @@ public class Main {
         new WebService("game_v1", id, host, port, consul, app -> {
             // 4. Endpoints
             app.get("/api/board/initial", context -> {
-                new GetInitialBoardEndPoint(getInitialBoardUseCase, context).execute();
+                new GetInitialBoardEndPoint(getInitialBoardOperation, context).execute();
             });
 
             app.get("/api/board/move", context -> {
-                new MovePieceEndPoint(movePieceUseCase, context).execute();
+                new MovePieceEndPoint(movePieceOperation, context).execute();
             });
 
             app.get("/api/board/moves", context -> {
-                new GetAvailableMovesEndPoint(getAvailableMovesUseCase, context, gson).execute();
+                new GetAvailableMovesEndPoint(getAvailableMovesOperation, context, gson).execute();
             });
 
             app.get("/api/board/status", context -> {
-                new GetGameStatusEndPoint(gson, getGameStatusUseCase, context).execute();
+                new GetGameStatusEndPoint(gson, getGameStatusOperation, context).execute();
             });
 
             app.post("/api/games", context -> {
-                new CreateGameEndPoint(gson, context, createGameUseCase).execute();
+                new CreateGameEndPoint(gson, context, createGameOperation).execute();
             });
 
             app.get("/api/games", context -> {
-                new GetGameEndPoint(gson, context, getGameUseCase).execute();
+                new GetGameEndPoint(gson, context, getGameOperation).execute();
             });
 
             app.post("/api/games/bot-move", context -> {
-                new PlayBotMoveEndPoint(gson, context, playBotMoveUseCase).execute();
+                new PlayBotMoveEndPoint(gson, context, playBotMoveOperation).execute();
             });
 
             app.put("/api/games", context -> {
-                new UpdateGameEndPoint(gson, context, playMoveUseCase).execute();
+                new UpdateGameEndPoint(gson, context, playMoveOperation).execute();
             });
 
             app.ws("/ws/games/{id}", ws -> {

@@ -2,7 +2,7 @@ package software.ulpgc.chess.infrastructure.adapters.in.rest;
 
 import com.google.gson.Gson;
 import io.javalin.http.Context;
-import software.ulpgc.chess.architecture.usecases.game.PlayMoveUseCase;
+import software.ulpgc.chess.architecture.operations.game.PlayMoveOperation;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -10,12 +10,12 @@ import java.util.NoSuchElementException;
 public class UpdateGameEndPoint implements EndPoint{
     private final Gson gson;
     private final Context context;
-    private final PlayMoveUseCase useCase;
+    private final PlayMoveOperation operation;
 
-    public UpdateGameEndPoint(Gson gson, Context context, PlayMoveUseCase useCase) {
+    public UpdateGameEndPoint(Gson gson, Context context, PlayMoveOperation operation) {
         this.gson = gson;
         this.context = context;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -26,7 +26,7 @@ public class UpdateGameEndPoint implements EndPoint{
             return;
         }
         try {
-            context.status(200).contentType("application/json").result(gson.toJson(useCase.execute(new PlayMoveUseCase.Input(id, move))));
+            context.status(200).contentType("application/json").result(gson.toJson(operation.execute(new PlayMoveOperation.Input(id, move))));
         } catch (NoSuchElementException e) {
             sendError(404, e.getMessage());
         } catch (IllegalArgumentException e) {

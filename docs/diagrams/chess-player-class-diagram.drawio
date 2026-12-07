@@ -48,21 +48,21 @@
         </mxCell>
 
         <!-- ==================== USECASES ==================== -->
-        <mxCell id="pl-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;UseCase&amp;lt;I, O&amp;gt;&lt;/div&gt;" vertex="1">
+        <mxCell id="pl-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;Operation&amp;lt;I, O&amp;gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="80" width="180" x="330" y="210" as="geometry" />
         </mxCell>
         <mxCell id="pl-uc-m" parent="pl-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: I): O" vertex="1">
           <mxGeometry height="40" width="180" y="40" as="geometry" />
         </mxCell>
 
-        <mxCell id="pl-create-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="CreatePlayerUseCase" vertex="1">
+        <mxCell id="pl-create-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="CreatePlayerOperation" vertex="1">
           <mxGeometry height="74" width="260" x="100" y="340" as="geometry" />
         </mxCell>
         <mxCell id="pl-create-uc-m" parent="pl-create-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: CreatePlayerInput): Output&amp;lt;Player&amp;gt;" vertex="1">
           <mxGeometry height="38" width="260" y="36" as="geometry" />
         </mxCell>
 
-        <mxCell id="pl-get-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GetPlayerUseCase" vertex="1">
+        <mxCell id="pl-get-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GetPlayerOperation" vertex="1">
           <mxGeometry height="74" width="250" x="430" y="340" as="geometry" />
         </mxCell>
         <mxCell id="pl-get-uc-m" parent="pl-get-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(idOrUserId: String): Output&amp;lt;Player&amp;gt;" vertex="1">
@@ -107,7 +107,7 @@
           <mxGeometry height="38" width="200" y="36" as="geometry" />
         </mxCell>
 
-        <mxCell id="pl-upd-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="UpdatePlayerStatsUseCase" vertex="1">
+        <mxCell id="pl-upd-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="UpdatePlayerStatsOperation" vertex="1">
           <mxGeometry height="74" width="260" x="620" y="460" as="geometry" />
         </mxCell>
         <mxCell id="pl-upd-uc-m" parent="pl-upd-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(UpdateStatsInput): Output&amp;lt;Player&amp;gt;" vertex="1">

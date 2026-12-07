@@ -28,7 +28,7 @@
         </mxCell>
 
         <!-- ==================== USECASES ==================== -->
-        <mxCell id="auth-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;UseCase&amp;lt;I, O&amp;gt;&lt;/div&gt;" vertex="1">
+        <mxCell id="auth-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;Operation&amp;lt;I, O&amp;gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="80" width="180" x="340" y="250" as="geometry" />
         </mxCell>
         <mxCell id="auth-uc-m" parent="auth-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: I): O" vertex="1">
@@ -45,14 +45,14 @@
           <mxGeometry height="54" width="230" y="96" as="geometry" />
         </mxCell>
 
-        <mxCell id="auth-reg-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="RegisterUserUseCase" vertex="1">
+        <mxCell id="auth-reg-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="RegisterUserOperation" vertex="1">
           <mxGeometry height="74" width="260" x="110" y="410" as="geometry" />
         </mxCell>
         <mxCell id="auth-reg-uc-m" parent="auth-reg-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: Credentials): Output&amp;lt;AuthSession&amp;gt;" vertex="1">
           <mxGeometry height="38" width="260" y="36" as="geometry" />
         </mxCell>
 
-        <mxCell id="auth-log-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="AuthenticateUserUseCase" vertex="1">
+        <mxCell id="auth-log-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="AuthenticateUserOperation" vertex="1">
           <mxGeometry height="74" width="260" x="450" y="410" as="geometry" />
         </mxCell>
         <mxCell id="auth-log-uc-m" parent="auth-log-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: Credentials): Output&amp;lt;AuthSession&amp;gt;" vertex="1">

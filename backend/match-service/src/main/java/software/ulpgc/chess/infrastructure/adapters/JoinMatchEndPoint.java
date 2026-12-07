@@ -5,15 +5,15 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.JoinMatchInput;
 import software.ulpgc.chess.architecture.model.Match;
-import software.ulpgc.chess.architecture.usecases.JoinMatchUseCase;
+import software.ulpgc.chess.architecture.operations.JoinMatchOperation;
 
 public class JoinMatchEndPoint implements EndPoint{
     private final Gson gson;
-    private final JoinMatchUseCase useCase;
+    private final JoinMatchOperation operation;
 
-    public JoinMatchEndPoint(Gson gson, JoinMatchUseCase useCase) {
+    public JoinMatchEndPoint(Gson gson, JoinMatchOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -24,7 +24,7 @@ public class JoinMatchEndPoint implements EndPoint{
     private void handle(Context ctx) {
         Match match = parseBody(ctx, gson, Match.class);
         if (match == null) return;
-        CreateMatchEndPoint.writeResponse(ctx, gson, useCase.execute(
+        CreateMatchEndPoint.writeResponse(ctx, gson, operation.execute(
                 new JoinMatchInput(match.code(),
                         match.blackPlayerId())));
     }

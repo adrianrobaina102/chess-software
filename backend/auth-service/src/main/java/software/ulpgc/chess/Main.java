@@ -6,8 +6,8 @@ import software.ulpgc.chess.architecture.ports.PasswordHasher;
 import software.ulpgc.chess.architecture.ports.TokenProvider;
 import software.ulpgc.chess.architecture.ports.UserRegisteredListener;
 import software.ulpgc.chess.architecture.ports.UserStore;
-import software.ulpgc.chess.architecture.usecases.AuthenticateUserUseCase;
-import software.ulpgc.chess.architecture.usecases.RegisterUserUseCase;
+import software.ulpgc.chess.architecture.operations.AuthenticateUserOperation;
+import software.ulpgc.chess.architecture.operations.RegisterUserOperation;
 import software.ulpgc.chess.infrastructure.Dialect.SqliteDialect;
 import software.ulpgc.chess.infrastructure.adapters.AuthenticateUserEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.HmacTokenProvider;
@@ -49,10 +49,10 @@ public class Main {
             System.out.println("Usuario registrado: " + user.username());
         };
 
-        RegisterUserUseCase registerUseCase = new RegisterUserUseCase(
+        RegisterUserOperation registerOperation = new RegisterUserOperation(
                 userStore, passwordHasher, tokenProvider, onUserRegistered
         );
-        AuthenticateUserUseCase authenticateUseCase = new AuthenticateUserUseCase(
+        AuthenticateUserOperation authenticateOperation = new AuthenticateUserOperation(
                 userStore, passwordHasher, tokenProvider
         );
 
@@ -62,8 +62,8 @@ public class Main {
         String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
         new WebService("auth_service_v1", id, host, port, consul, app -> {
-            new RegisterUserEndPoint(registerUseCase, gson).execute(app);
-            new AuthenticateUserEndPoint(authenticateUseCase, gson).execute(app);
+            new RegisterUserEndPoint(registerOperation, gson).execute(app);
+            new AuthenticateUserEndPoint(authenticateOperation, gson).execute(app);
         }).start();
 
         System.out.println("Auth-service iniciado en http://" + host + ":" + port);

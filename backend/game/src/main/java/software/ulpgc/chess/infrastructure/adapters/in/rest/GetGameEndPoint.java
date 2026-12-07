@@ -2,7 +2,7 @@ package software.ulpgc.chess.infrastructure.adapters.in.rest;
 
 import com.google.gson.Gson;
 import io.javalin.http.Context;
-import software.ulpgc.chess.architecture.usecases.game.GetGameUseCase;
+import software.ulpgc.chess.architecture.operations.game.GetGameOperation;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -10,12 +10,12 @@ import java.util.NoSuchElementException;
 public class GetGameEndPoint implements EndPoint {
     private final Gson gson;
     private final Context context;
-    private final GetGameUseCase useCase;
+    private final GetGameOperation operation;
 
-    public GetGameEndPoint(Gson gson, Context context, GetGameUseCase useCase) {
+    public GetGameEndPoint(Gson gson, Context context, GetGameOperation operation) {
         this.gson = gson;
         this.context = context;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -26,7 +26,7 @@ public class GetGameEndPoint implements EndPoint {
             return;
         }
         try {
-            context.status(200).contentType("application/json").result(gson.toJson(useCase.execute(id)));
+            context.status(200).contentType("application/json").result(gson.toJson(operation.execute(id)));
         } catch (NoSuchElementException e) {
             sendError(404, e.getMessage());
         }

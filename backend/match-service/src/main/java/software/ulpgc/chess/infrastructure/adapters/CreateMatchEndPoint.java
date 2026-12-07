@@ -5,17 +5,17 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.CreateMatchInput;
 import software.ulpgc.chess.architecture.model.Match;
-import software.ulpgc.chess.architecture.usecases.CreateMatchUseCase;
-import software.ulpgc.chess.architecture.usecases.Output;
+import software.ulpgc.chess.architecture.operations.CreateMatchOperation;
+import software.ulpgc.chess.architecture.operations.Output;
 
 import java.util.Map;
 
 public class CreateMatchEndPoint implements EndPoint{
-    private final CreateMatchUseCase useCase;
+    private final CreateMatchOperation operation;
     private final Gson gson;
 
-    public CreateMatchEndPoint(CreateMatchUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public CreateMatchEndPoint(CreateMatchOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -27,7 +27,7 @@ public class CreateMatchEndPoint implements EndPoint{
     private void handle(Context ctx) {
         CreateMatchInput input = parseBody(ctx, gson, CreateMatchInput.class);
         if (input == null) return;
-        writeResponse(ctx, gson, useCase.execute(input));
+        writeResponse(ctx, gson, operation.execute(input));
     }
 
     static <T> void writeResponse(Context ctx, Gson gson, Output<T> output) {

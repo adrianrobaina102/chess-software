@@ -5,17 +5,17 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.CreatePlayerInput;
 import software.ulpgc.chess.architecture.model.Player;
-import software.ulpgc.chess.architecture.usecases.CreatePlayerUseCase;
-import software.ulpgc.chess.architecture.usecases.Output;
+import software.ulpgc.chess.architecture.operations.CreatePlayerOperation;
+import software.ulpgc.chess.architecture.operations.Output;
 
 import java.util.Map;
 
 public class CreatePlayerEndPoint implements EndPoint {
-    private final CreatePlayerUseCase useCase;
+    private final CreatePlayerOperation operation;
     private final Gson gson;
 
-    public CreatePlayerEndPoint(CreatePlayerUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public CreatePlayerEndPoint(CreatePlayerOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -27,7 +27,7 @@ public class CreatePlayerEndPoint implements EndPoint {
     private void handle(Context ctx) {
         CreatePlayerInput input = parseBody(ctx, gson, CreatePlayerInput.class);
         if (input == null) return;
-        writeResponse(ctx, gson, useCase.execute(input));
+        writeResponse(ctx, gson, operation.execute(input));
     }
 
     static void writeResponse(Context ctx, Gson gson, Output<Player> output) {

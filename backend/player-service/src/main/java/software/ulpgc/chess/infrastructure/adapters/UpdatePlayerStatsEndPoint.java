@@ -5,18 +5,18 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.MatchOutcome;
 import software.ulpgc.chess.architecture.model.UpdateStatsInput;
-import software.ulpgc.chess.architecture.usecases.UpdatePlayerStatsUseCase;
+import software.ulpgc.chess.architecture.operations.UpdatePlayerStatsOperation;
 
 import java.util.Map;
 import java.util.Optional;
 
 public class UpdatePlayerStatsEndPoint implements EndPoint {
     private final Gson gson;
-    private final UpdatePlayerStatsUseCase useCase;
+    private final UpdatePlayerStatsOperation operation;
 
-    public UpdatePlayerStatsEndPoint(Gson gson, UpdatePlayerStatsUseCase useCase) {
+    public UpdatePlayerStatsEndPoint(Gson gson, UpdatePlayerStatsOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
+        this.operation = operation;
     }
 
     @Override
@@ -36,6 +36,6 @@ public class UpdatePlayerStatsEndPoint implements EndPoint {
                 return;
             }
         }
-        CreatePlayerEndPoint.writeResponse(ctx, gson, useCase.execute(new UpdateStatsInput(id, outcome)));
+        CreatePlayerEndPoint.writeResponse(ctx, gson, operation.execute(new UpdateStatsInput(id, outcome)));
     }
 }

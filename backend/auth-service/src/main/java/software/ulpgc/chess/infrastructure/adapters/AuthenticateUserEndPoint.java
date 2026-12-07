@@ -4,14 +4,14 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.Credentials;
-import software.ulpgc.chess.architecture.usecases.AuthenticateUserUseCase;
+import software.ulpgc.chess.architecture.operations.AuthenticateUserOperation;
 
 public class AuthenticateUserEndPoint implements EndPoint {
-    private final AuthenticateUserUseCase useCase;
+    private final AuthenticateUserOperation operation;
     private final Gson gson;
 
-    public AuthenticateUserEndPoint(AuthenticateUserUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public AuthenticateUserEndPoint(AuthenticateUserOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -23,6 +23,6 @@ public class AuthenticateUserEndPoint implements EndPoint {
     private void handle(Context ctx) {
         Credentials credentials = parseBody(ctx, gson, Credentials.class);
         if (credentials == null) return;
-        RegisterUserEndPoint.writeResponse(ctx, gson, useCase.execute(credentials));
+        RegisterUserEndPoint.writeResponse(ctx, gson, operation.execute(credentials));
     }
 }

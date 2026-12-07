@@ -3,9 +3,9 @@ package software.ulpgc.chess;
 import com.google.gson.Gson;
 import io.javalin.Javalin;
 import software.ulpgc.chess.architecture.ports.PlayerStore;
-import software.ulpgc.chess.architecture.usecases.CreatePlayerUseCase;
-import software.ulpgc.chess.architecture.usecases.GetPlayerUseCase;
-import software.ulpgc.chess.architecture.usecases.UpdatePlayerStatsUseCase;
+import software.ulpgc.chess.architecture.operations.CreatePlayerOperation;
+import software.ulpgc.chess.architecture.operations.GetPlayerOperation;
+import software.ulpgc.chess.architecture.operations.UpdatePlayerStatsOperation;
 import software.ulpgc.chess.infrastructure.adapters.CreatePlayerEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.GetPlayerEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.SqlPlayerStore;
@@ -29,9 +29,9 @@ public class Main {
         PlayerStore playerStore = new SqlPlayerStore(connection, new SqliteDialect());
         Gson gson = new Gson();
 
-        CreatePlayerUseCase createPlayerUseCase = new CreatePlayerUseCase(playerStore);
-        GetPlayerUseCase getPlayerUseCase = new GetPlayerUseCase(playerStore);
-        UpdatePlayerStatsUseCase updatePlayerStatsUseCase = new UpdatePlayerStatsUseCase(playerStore);
+        CreatePlayerOperation createPlayerOperation = new CreatePlayerOperation(playerStore);
+        GetPlayerOperation getPlayerOperation = new GetPlayerOperation(playerStore);
+        UpdatePlayerStatsOperation updatePlayerStatsOperation = new UpdatePlayerStatsOperation(playerStore);
 
         String id = args.length > 0 ? args[0] : "ps1";
         String host = args.length > 1 ? args[1] : "localhost";
@@ -39,9 +39,9 @@ public class Main {
         String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
         new WebService("player_service_v1", id, host, port, consul, app -> {
-            new CreatePlayerEndPoint(createPlayerUseCase, gson).execute(app);
-            new GetPlayerEndPoint(getPlayerUseCase, gson).execute(app);
-            new UpdatePlayerStatsEndPoint(gson, updatePlayerStatsUseCase).execute(app);
+            new CreatePlayerEndPoint(createPlayerOperation, gson).execute(app);
+            new GetPlayerEndPoint(getPlayerOperation, gson).execute(app);
+            new UpdatePlayerStatsEndPoint(gson, updatePlayerStatsOperation).execute(app);
         }).start();
 
         System.out.println("Player-service iniciado en http://" + host + ":" + port);

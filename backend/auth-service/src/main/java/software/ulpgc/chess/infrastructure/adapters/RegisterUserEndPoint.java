@@ -5,17 +5,17 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.AuthSession;
 import software.ulpgc.chess.architecture.model.Credentials;
-import software.ulpgc.chess.architecture.usecases.Output;
-import software.ulpgc.chess.architecture.usecases.RegisterUserUseCase;
+import software.ulpgc.chess.architecture.operations.Output;
+import software.ulpgc.chess.architecture.operations.RegisterUserOperation;
 
 import java.util.Map;
 
 public class RegisterUserEndPoint implements EndPoint {
-    private final RegisterUserUseCase useCase;
+    private final RegisterUserOperation operation;
     private final Gson gson;
 
-    public RegisterUserEndPoint(RegisterUserUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public RegisterUserEndPoint(RegisterUserOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -27,7 +27,7 @@ public class RegisterUserEndPoint implements EndPoint {
     private void handle(Context ctx) {
         Credentials credentials = parseBody(ctx, gson, Credentials.class);
         if (credentials == null) return;
-        writeResponse(ctx, gson, useCase.execute(credentials));
+        writeResponse(ctx, gson, operation.execute(credentials));
     }
 
     static void writeResponse(Context ctx, Gson gson, Output<AuthSession> output) {

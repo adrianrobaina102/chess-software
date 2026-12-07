@@ -3,14 +3,14 @@ package software.ulpgc.chess.infrastructure.adapters;
 import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import software.ulpgc.chess.architecture.usecases.GetMatchHistoryUseCase;
+import software.ulpgc.chess.architecture.operations.GetMatchHistoryOperation;
 
 public class GetMatchHistoryEndPoint implements EndPoint {
-    private final GetMatchHistoryUseCase useCase;
+    private final GetMatchHistoryOperation operation;
     private final Gson gson;
 
-    public GetMatchHistoryEndPoint(GetMatchHistoryUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public GetMatchHistoryEndPoint(GetMatchHistoryOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -21,6 +21,6 @@ public class GetMatchHistoryEndPoint implements EndPoint {
 
     private void handle(Context ctx) {
         String playerId = ctx.pathParam("playerId");
-        CreateMatchEndPoint.writeResponse(ctx, gson, useCase.execute(playerId));
+        CreateMatchEndPoint.writeResponse(ctx, gson, operation.execute(playerId));
     }
 }

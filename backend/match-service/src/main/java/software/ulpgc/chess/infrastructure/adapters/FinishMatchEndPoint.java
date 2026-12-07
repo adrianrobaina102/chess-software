@@ -4,14 +4,14 @@ import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.model.FinishMatchInput;
-import software.ulpgc.chess.architecture.usecases.FinishMatchUseCase;
+import software.ulpgc.chess.architecture.operations.FinishMatchOperation;
 
 public class FinishMatchEndPoint implements EndPoint {
-    private final FinishMatchUseCase useCase;
+    private final FinishMatchOperation operation;
     private final Gson gson;
 
-    public FinishMatchEndPoint(FinishMatchUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public FinishMatchEndPoint(FinishMatchOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -23,6 +23,6 @@ public class FinishMatchEndPoint implements EndPoint {
     private void handle(Context ctx) {
         FinishMatchInput input = parseBody(ctx, gson, FinishMatchInput.class);
         if (input == null) return;
-        CreateMatchEndPoint.writeResponse(ctx, gson, useCase.execute(input));
+        CreateMatchEndPoint.writeResponse(ctx, gson, operation.execute(input));
     }
 }

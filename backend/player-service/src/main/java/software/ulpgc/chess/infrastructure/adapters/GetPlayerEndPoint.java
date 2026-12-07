@@ -3,16 +3,16 @@ package software.ulpgc.chess.infrastructure.adapters;
 import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import software.ulpgc.chess.architecture.usecases.GetPlayerUseCase;
+import software.ulpgc.chess.architecture.operations.GetPlayerOperation;
 
 import java.util.Optional;
 
 public class GetPlayerEndPoint implements EndPoint {
-    private final GetPlayerUseCase useCase;
+    private final GetPlayerOperation operation;
     private final Gson gson;
 
-    public GetPlayerEndPoint(GetPlayerUseCase useCase, Gson gson) {
-        this.useCase = useCase;
+    public GetPlayerEndPoint(GetPlayerOperation operation, Gson gson) {
+        this.operation = operation;
         this.gson = gson;
     }
 
@@ -23,6 +23,6 @@ public class GetPlayerEndPoint implements EndPoint {
 
     private void handle(Context ctx) {
         String id = Optional.ofNullable(ctx.queryParam("id")).orElse(ctx.queryParam("userId"));
-        CreatePlayerEndPoint.writeResponse(ctx, gson, useCase.execute(id));
+        CreatePlayerEndPoint.writeResponse(ctx, gson, operation.execute(id));
     }
 }

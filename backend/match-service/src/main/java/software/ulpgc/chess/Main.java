@@ -11,11 +11,11 @@ import software.ulpgc.chess.architecture.ports.GameServiceClient;
 import software.ulpgc.chess.architecture.ports.MatchListener;
 import software.ulpgc.chess.architecture.ports.MatchStore;
 import software.ulpgc.chess.architecture.ports.PlayerServiceClient;
-import software.ulpgc.chess.architecture.usecases.CreateMatchUseCase;
-import software.ulpgc.chess.architecture.usecases.FinishMatchUseCase;
-import software.ulpgc.chess.architecture.usecases.GetMatchHistoryUseCase;
-import software.ulpgc.chess.architecture.usecases.GetMatchUseCase;
-import software.ulpgc.chess.architecture.usecases.JoinMatchUseCase;
+import software.ulpgc.chess.architecture.operations.CreateMatchOperation;
+import software.ulpgc.chess.architecture.operations.FinishMatchOperation;
+import software.ulpgc.chess.architecture.operations.GetMatchHistoryOperation;
+import software.ulpgc.chess.architecture.operations.GetMatchOperation;
+import software.ulpgc.chess.architecture.operations.JoinMatchOperation;
 import software.ulpgc.chess.infrastructure.adapters.CreateMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.FinishMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.GetMatchEndPoint;
@@ -60,11 +60,11 @@ public class Main {
             System.out.println("Sala actualizada: " + match.code() + " [" + match.status() + "]");
         };
 
-        CreateMatchUseCase createMatchUseCase = new CreateMatchUseCase(matchStore, gameServiceClient, matchListener);
-        JoinMatchUseCase joinMatchUseCase = new JoinMatchUseCase(matchStore, matchListener);
-        GetMatchUseCase getMatchUseCase = new GetMatchUseCase(matchStore);
-        GetMatchHistoryUseCase getMatchHistoryUseCase = new GetMatchHistoryUseCase(matchStore);
-        FinishMatchUseCase finishMatchUseCase = new FinishMatchUseCase(matchStore, matchListener, playerServiceClient);
+        CreateMatchOperation createMatchOperation = new CreateMatchOperation(matchStore, gameServiceClient, matchListener);
+        JoinMatchOperation joinMatchOperation = new JoinMatchOperation(matchStore, matchListener);
+        GetMatchOperation getMatchOperation = new GetMatchOperation(matchStore);
+        GetMatchHistoryOperation getMatchHistoryOperation = new GetMatchHistoryOperation(matchStore);
+        FinishMatchOperation finishMatchOperation = new FinishMatchOperation(matchStore, matchListener, playerServiceClient);
 
         String id = args.length > 0 ? args[0] : "ms1";
         String host = args.length > 1 ? args[1] : "localhost";
@@ -72,11 +72,11 @@ public class Main {
         String consul = args.length > 3 ? args[3] : "http://localhost:8500";
 
         new WebService("match_service_v1", id, host, port, consul, app -> {
-            new CreateMatchEndPoint(createMatchUseCase, gson).execute(app);
-            new JoinMatchEndPoint(gson, joinMatchUseCase).execute(app);
-            new GetMatchEndPoint(getMatchUseCase, gson).execute(app);
-            new GetMatchHistoryEndPoint(getMatchHistoryUseCase, gson).execute(app);
-            new FinishMatchEndPoint(finishMatchUseCase, gson).execute(app);
+            new CreateMatchEndPoint(createMatchOperation, gson).execute(app);
+            new JoinMatchEndPoint(gson, joinMatchOperation).execute(app);
+            new GetMatchEndPoint(getMatchOperation, gson).execute(app);
+            new GetMatchHistoryEndPoint(getMatchHistoryOperation, gson).execute(app);
+            new FinishMatchEndPoint(finishMatchOperation, gson).execute(app);
             app.ws("/ws/matches/{id}", ws -> {
                 ws.onConnect(ctx -> {
                     ctx.enableAutomaticPings();
