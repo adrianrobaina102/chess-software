@@ -6,10 +6,9 @@ import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.Piece;
-import software.ulpgc.chess.architecture.model.board.Square;
 import software.ulpgc.chess.architecture.model.bot.BotDifficulty;
 import software.ulpgc.chess.architecture.ports.in.ChessBot;
-import software.ulpgc.chess.architecture.ports.out.GameListener;
+import software.ulpgc.chess.architecture.ports.out.GameObservable;
 import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
 import software.ulpgc.chess.architecture.ports.out.GameStore;
 import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
@@ -27,7 +26,7 @@ public class PlayBotMoveOperation implements Operation<PlayBotMoveOperation.Inpu
     private final GameStatusEvaluator statusEvaluator;
     private final CheckDetector checkDetector;
     private final PositionSerializer positionSerializer;
-    private final GameListener listener;
+    private final GameObservable observable;
 
     public PlayBotMoveOperation(
             GameStore store,
@@ -36,7 +35,7 @@ public class PlayBotMoveOperation implements Operation<PlayBotMoveOperation.Inpu
             GameStatusEvaluator statusEvaluator,
             CheckDetector checkDetector,
             PositionSerializer positionSerializer,
-            GameListener listener
+            GameObservable observable
     ) {
         this.store = store;
         this.bots = bots;
@@ -44,7 +43,7 @@ public class PlayBotMoveOperation implements Operation<PlayBotMoveOperation.Inpu
         this.statusEvaluator = statusEvaluator;
         this.checkDetector = checkDetector;
         this.positionSerializer = positionSerializer;
-        this.listener = listener;
+        this.observable = observable;
     }
 
     @Override
@@ -60,7 +59,7 @@ public class PlayBotMoveOperation implements Operation<PlayBotMoveOperation.Inpu
         GamePosition next = bot.chooseMove(position).map(position::move).orElse(position);
 
         store.save(input.idGame(), next);
-        listener.onGameUpdated(input.idGame(), next);
+        observable.notifyObservers(input.idGame(), next);
         return buildOutput(input.idGame(), next);
     }
 

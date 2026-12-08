@@ -62,7 +62,6 @@ public class Main {
 
         // 2. Casos de uso (Pure DI)
         GetInitialBoardOperation getInitialBoardOperation = new GetInitialBoardOperation(gamePositionSerializer);
-        CreateGameOperation createGameOperation = new CreateGameOperation(gamePositionSerializer, gameStore::save);
         GetGameOperation getGameOperation = GetGameOperation.builder()
                 .gameStore(gameStore)
                 .serializer(gamePositionSerializer)
@@ -73,6 +72,24 @@ public class Main {
         GameWebSocketNotifier wsNotifier = new GameWebSocketNotifier(
                 gson, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer
         );
+        GameObservable gameObservable = new GameObservable() {
+            @Override
+            public void notifyObservers(String idGame, software.ulpgc.chess.architecture.model.GamePosition position) {
+                gameStore.save(idGame, position);
+                wsNotifier.notifyObservers(idGame, position);
+            }
+
+            @Override
+            public void addObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {
+                wsNotifier.addObserver(idGame, observer);
+            }
+
+            @Override
+            public void removeObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {
+                wsNotifier.removeObserver(idGame, observer);
+            }
+        };
+        CreateGameOperation createGameOperation = new CreateGameOperation(gamePositionSerializer, gameObservable);
         LegalMoveGenerator legalMoveGenerator = new LegalMoveGenerator(moveValidator);
         PositionEvaluator positionEvaluator = new PositionEvaluator(checkDetector);
         Map<BotDifficulty, ChessBot> bots = Map.of(
@@ -93,10 +110,7 @@ public class Main {
                 .gamePositionSerializer(gamePositionSerializer)
                 .checkDetector(checkDetector)
                 .positionSerializer(positionSerializer)
-                .gameListener((idGame, pos) -> {
-                    gameStore.save(idGame, pos);
-                    wsNotifier.onGameUpdated(idGame, pos);
-                })
+                .gameListener(gameObservable)
                 .build();
         MovePieceOperation movePieceOperation = new MovePieceOperation(gamePositionDeserializer, moveDeserializer, gamePositionSerializer, moveValidator);
         GetAvailableMovesOperation getAvailableMovesOperation = new GetAvailableMovesOperation(

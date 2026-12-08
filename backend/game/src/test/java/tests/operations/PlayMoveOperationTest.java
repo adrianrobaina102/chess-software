@@ -51,7 +51,11 @@ public class PlayMoveOperationTest {
                 .gamePositionSerializer(new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer()))
                 .checkDetector(checkDetector)
                 .positionSerializer(new AlgebraicPositionSerializer())
-                .gameListener(fakeStore::save)
+                .gameListener(new software.ulpgc.chess.architecture.ports.out.GameObservable() {
+                    @Override public void notifyObservers(String idGame, GamePosition position) { fakeStore.save(idGame, position); }
+                    @Override public void addObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {}
+                    @Override public void removeObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {}
+                })
                 .build();
     }
 

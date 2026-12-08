@@ -1,6 +1,6 @@
 package software.ulpgc.chess.architecture.operations.game;
 
-import software.ulpgc.chess.architecture.ports.out.GameListener;
+import software.ulpgc.chess.architecture.ports.out.GameObservable;
 import software.ulpgc.chess.architecture.operations.Operation;
 
 import software.ulpgc.chess.architecture.domain.CheckDetector;
@@ -29,9 +29,9 @@ public class PlayMoveOperation implements Operation<PlayMoveOperation.Input, Get
     private final CheckDetector checkDetector;
     private final PositionSerializer positionSerializer;
 
-    private final GameListener gameListener;
+    private final GameObservable observable;
 
-    public PlayMoveOperation(GameStatusEvaluator gameStatusEvaluator, GameStore gameStore, MoveDeserializer moveDeserializer, MoveValidator moveValidator, GamePositionSerializer gamePositionSerializer, CheckDetector checkDetector, PositionSerializer positionSerializer, GameListener gameListener) {
+    public PlayMoveOperation(GameStatusEvaluator gameStatusEvaluator, GameStore gameStore, MoveDeserializer moveDeserializer, MoveValidator moveValidator, GamePositionSerializer gamePositionSerializer, CheckDetector checkDetector, PositionSerializer positionSerializer, GameObservable observable) {
         this.gameStatusEvaluator = gameStatusEvaluator;
         this.gameStore = gameStore;
         this.moveDeserializer = moveDeserializer;
@@ -39,7 +39,7 @@ public class PlayMoveOperation implements Operation<PlayMoveOperation.Input, Get
         this.gamePositionSerializer = gamePositionSerializer;
         this.checkDetector = checkDetector;
         this.positionSerializer = positionSerializer;
-        this.gameListener = gameListener;
+        this.observable = observable;
     }
     public static PlayMoveOperation.Builder builder() {
         return new PlayMoveOperation.Builder();
@@ -52,7 +52,7 @@ public class PlayMoveOperation implements Operation<PlayMoveOperation.Input, Get
         private GamePositionSerializer gamePositionSerializer;
         private CheckDetector checkDetector;
         private PositionSerializer positionSerializer;
-        private GameListener gameListener;
+        private GameObservable gameListener;
         public Builder gameStatusEvaluator(GameStatusEvaluator gameStatusEvaluator) {
             this.gameStatusEvaluator = gameStatusEvaluator;
             return this;
@@ -81,7 +81,7 @@ public class PlayMoveOperation implements Operation<PlayMoveOperation.Input, Get
             this.positionSerializer = positionSerializer;
             return this;
         }
-        public Builder gameListener(GameListener gameListener) {
+        public Builder gameListener(GameObservable gameListener) {
             this.gameListener = gameListener;
             return this;
         }
@@ -108,7 +108,7 @@ public class PlayMoveOperation implements Operation<PlayMoveOperation.Input, Get
             throw new IllegalArgumentException("Movimiento inválido: " + input.move());
         }
         GamePosition next = position.move(move);
-        this.gameListener.onGameUpdated(input.idGame(), next);
+        this.observable.notifyObservers(input.idGame(), next);
         return GetGameOperation.toOutput(
                 input.idGame(), next, this.gamePositionSerializer, this.gameStatusEvaluator, this.checkDetector, this.positionSerializer
         );

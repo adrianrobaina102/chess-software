@@ -257,14 +257,28 @@
           <mxGeometry height="56" width="250" y="48" as="geometry" />
         </mxCell>
 
-        <mxCell id="port-gl" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;GameListener&lt;/div&gt;" vertex="1">
-          <mxGeometry height="80" width="290" x="1060" y="830" as="geometry" />
+        <mxCell id="port-gl" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;GameObservable&lt;/div&gt;" vertex="1">
+          <mxGeometry height="116" width="320" x="1060" y="830" as="geometry" />
         </mxCell>
         <mxCell id="port-gl-sep" parent="port-gl" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;labelPerimeter=1;" value="" vertex="1">
-          <mxGeometry height="8" width="290" y="40" as="geometry" />
+          <mxGeometry height="8" width="320" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="port-gl-m" parent="port-gl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ onGameUpdated(idGame: String, gamePosition: GamePosition): void" vertex="1">
-          <mxGeometry height="32" width="290" y="48" as="geometry" />
+        <mxCell id="port-gl-m" parent="port-gl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ addObserver(idGame: String, observer: GameObserver): void&lt;div&gt;+ removeObserver(idGame: String, observer: GameObserver): void&lt;/div&gt;&lt;div&gt;+ notifyObservers(idGame: String, position: GamePosition): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="320" y="48" as="geometry" />
+        </mxCell>
+
+        <mxCell id="port-go" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;GameObserver&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="290" x="1420" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="port-go-m" parent="port-go" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ onGameUpdate(idGame: String, jsonPayload: String): void" vertex="1">
+          <mxGeometry height="40" width="290" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adp-ws" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GameWebSocketNotifier" vertex="1">
+          <mxGeometry height="74" width="260" x="1060" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="adp-ws-m" parent="adp-ws" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- observers: Map&amp;lt;String, Set&amp;lt;GameObserver&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
         </mxCell>
 
         <!-- ==================== USECASES ==================== -->

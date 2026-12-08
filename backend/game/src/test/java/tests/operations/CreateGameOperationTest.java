@@ -34,7 +34,11 @@ public class CreateGameOperationTest {
         };
         CreateGameOperation operation = new CreateGameOperation(
                 new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer()),
-                fakeStore::save
+                new software.ulpgc.chess.architecture.ports.out.GameObservable() {
+                    @Override public void notifyObservers(String idGame, GamePosition position) { fakeStore.save(idGame, position); }
+                    @Override public void addObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {}
+                    @Override public void removeObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {}
+                }
         );
 
         CreateGameOperation.Output output = operation.execute();
