@@ -761,6 +761,9 @@ class ChessGameClient {
         if (this.isGameOver()) {
             return;
         }
+        if (this.isSpectator || this.matchId === 'replay') {
+            return;
+        }
         if (this.myColor && this.currentTurnSide() !== this.myColor) {
             this.turnIndicator.textContent = `Esperando jugada del rival · Turno: ${this.currentTurnLabel()}`;
             return;
@@ -853,6 +856,14 @@ class ChessGameClient {
         if (!this.currentMatch || this.matchFinished) return;
         this.matchFinished = true;
         const winnerColor = this.currentTurnSide() === 'w' ? 'b' : 'w';
+        if (this.isSpectator) {
+            this.gameOverTitle.textContent = this.gameStatus === 'Stalemate'
+                ? 'Tablas por ahogado'
+                : `¡Jaque mate! Ganan ${winnerColor === 'w' ? 'Blancas' : 'Negras'}`;
+            this.gameOverDetail.textContent = 'Partida finalizada.';
+            this.gameOverBanner.hidden = false;
+            return;
+        }
         this.gameOverTitle.textContent = this.gameStatus === 'Stalemate'
             ? 'Tablas por ahogado'
             : (winnerColor === this.myColor ? '¡Has ganado!' : 'Has perdido');
