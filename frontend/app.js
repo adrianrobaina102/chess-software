@@ -601,6 +601,14 @@ class ChessGameClient {
         if (this.clockTimer) clearInterval(this.clockTimer);
         this.whiteRemainingMs = match.clock ? match.clock.whiteRemainingMs : 300000;
         this.blackRemainingMs = match.clock ? match.clock.blackRemainingMs : 300000;
+        if (match.status === 'PLAYING' && match.clock?.lastTurnStartedAt) {
+            const elapsed = Math.max(0, Date.now() - Date.parse(match.clock.lastTurnStartedAt));
+            if (this.currentTurnSide() === 'w') {
+                this.whiteRemainingMs = Math.max(0, this.whiteRemainingMs - elapsed);
+            } else {
+                this.blackRemainingMs = Math.max(0, this.blackRemainingMs - elapsed);
+            }
+        }
         this.renderClocks();
         this.clockTimer = setInterval(() => this.tickClock(), 1000);
     }
@@ -894,10 +902,7 @@ class ChessGameClient {
             for (const char of rankStr) {
                 if (char >= '1' && char <= '8') {
                     col += parseInt(char, 10);
-                } else if (this.isSpectator) {
-            this.topPlayerName.textContent = 'Negras (En vivo)';
-            this.bottomPlayerName.textContent = 'Blancas (En vivo)';
-        } else {
+                } else {
                     matrix[row][col] = char;
                     col++;
                 }
