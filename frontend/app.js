@@ -84,6 +84,7 @@ class ChessGameClient {
         this.logoutButton = document.getElementById('logout-btn');
         this.createMatchButton = document.getElementById('create-match-btn');
         this.joinMatchButton = document.getElementById('join-match-btn');
+        this.spectateMatchButton = document.getElementById('spectate-match-btn');
         this.matchCodeInput = document.getElementById('match-code-input');
         this.matchInfo = document.getElementById('match-info');
         this.leaveMatchButton = document.getElementById('leave-match-btn');
@@ -92,6 +93,7 @@ class ChessGameClient {
         this.playerNickname = null;
         this.opponentNickname = null;
         this.currentMatch = null;
+        this.isSpectator = false;
         this.opponentNickname = null;
         this.botDifficulty = null;
         this.matchFinished = false;
@@ -117,6 +119,7 @@ class ChessGameClient {
         this.logoutButton.addEventListener('click', () => this.logout());
         this.createMatchButton.addEventListener('click', () => this.createMatchRoom());
         this.joinMatchButton.addEventListener('click', () => this.joinMatchRoom());
+        this.spectateMatchButton.addEventListener('click', () => this.spectateMatchRoom());
         this.playBotButton.addEventListener('click', () => this.startBotGame());
         this.watchFamousButton.addEventListener('click', () => this.startFamousReplay());
         this.replayPrevButton.addEventListener('click', () => this.stepReplay(-1));
@@ -185,6 +188,7 @@ class ChessGameClient {
         const famous = FAMOUS_GAMES[key] || FAMOUS_GAMES.opera;
         const game = await this.apiClient.createGame();
         this.currentMatch = null;
+        this.isSpectator = false;
         this.opponentNickname = null;
         this.botDifficulty = null;
         this.matchFinished = false;
@@ -264,6 +268,23 @@ class ChessGameClient {
         this.enterMatch(result.data, 'b');
     }
 
+    async spectateMatchRoom() {
+        const code = this.matchCodeInput.value.trim().toUpperCase();
+        if (!code) return;
+        this.lobbyMessage.textContent = '';
+        try {
+            const match = await this.apiClient.getMatch(code);
+            if (!match) {
+                this.lobbyMessage.textContent = 'Sala no encontrada';
+                return;
+            }
+            this.isSpectator = true;
+            await this.enterMatch(match, null);
+        } catch (err) {
+            this.lobbyMessage.textContent = 'Error al observar sala';
+        }
+    }
+
     getSessionUserId() {
         const raw = localStorage.getItem(AUTH_STORAGE_KEY);
         const session = raw ? JSON.parse(raw) : null;
@@ -284,7 +305,7 @@ class ChessGameClient {
         localStorage.setItem(GAME_STORAGE_KEY, match.idGame);
         sessionStorage.setItem('chess.matchColor', myColor);
         this.leaveMatchButton.hidden = false;
-        const colorLabel = myColor === 'w' ? 'Blancas' : 'Negras';
+        const colorLabel = myColor === 'w' ? 'Blancas' : (myColor === 'b' ? 'Negras' : 'Espectador');
         this.matchInfo.textContent = `Sala: ${match.code} (${match.status}) · Tú: ${colorLabel}`;
         const game = await this.apiClient.getGame(match.idGame);
         if (game) {
@@ -383,6 +404,7 @@ class ChessGameClient {
             this.clockTimer = null;
         }
         this.currentMatch = null;
+        this.isSpectator = false;
         this.opponentNickname = null;
         this.botDifficulty = null;
         this.matchFinished = false;
@@ -458,7 +480,10 @@ class ChessGameClient {
                     this.applyGameState(data);
                     if (this.gameStatus === 'Playing') {
                         this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
-                    } else {
+                    } else if (this.isSpectator) {
+            this.topPlayerName.textContent = 'Negras (En vivo)';
+            this.bottomPlayerName.textContent = 'Blancas (En vivo)';
+        } else {
                         this.updateStatusMessage(true, '');
                     }
                     return;
@@ -585,6 +610,9 @@ class ChessGameClient {
         const turn = this.currentTurnSide();
         if (turn === 'w') {
             this.whiteRemainingMs = Math.max(0, this.whiteRemainingMs - 1000);
+        } else if (this.isSpectator) {
+            this.topPlayerName.textContent = 'Negras (En vivo)';
+            this.bottomPlayerName.textContent = 'Blancas (En vivo)';
         } else {
             this.blackRemainingMs = Math.max(0, this.blackRemainingMs - 1000);
         }
@@ -622,6 +650,9 @@ class ChessGameClient {
         } else if (this.matchId === 'replay') {
             this.topPlayerName.textContent = this.replayPlayers?.black || 'Negras';
             this.bottomPlayerName.textContent = this.replayPlayers?.white || 'Blancas';
+        } else if (this.isSpectator) {
+            this.topPlayerName.textContent = 'Negras (En vivo)';
+            this.bottomPlayerName.textContent = 'Blancas (En vivo)';
         } else {
             const oppName = this.opponentNickname || 'Rival';
             this.topPlayerName.textContent = this.myColor === 'b' ? `${myName} (Tú)` : `${oppName} (Negras)`;
@@ -746,6 +777,9 @@ class ChessGameClient {
                 this.renderBoard();
                 this.fetchAvailableMoves(squareName);
             }
+        } else if (this.isSpectator) {
+            this.topPlayerName.textContent = 'Negras (En vivo)';
+            this.bottomPlayerName.textContent = 'Blancas (En vivo)';
         } else {
             // Segundo clic: destino
             if (this.selectedSquare === squareName) {
@@ -760,7 +794,10 @@ class ChessGameClient {
                 this.turnIndicator.textContent = `Casilla origen: ${squareName} · Turno: ${this.currentTurnLabel()}`;
                 this.renderBoard();
                 this.fetchAvailableMoves(squareName);
-            } else {
+            } else if (this.isSpectator) {
+            this.topPlayerName.textContent = 'Negras (En vivo)';
+            this.bottomPlayerName.textContent = 'Blancas (En vivo)';
+        } else {
                 const from = this.selectedSquare;
                 const to = squareName;
                 this.makeMove(from, to);
@@ -846,7 +883,10 @@ class ChessGameClient {
             for (const char of rankStr) {
                 if (char >= '1' && char <= '8') {
                     col += parseInt(char, 10);
-                } else {
+                } else if (this.isSpectator) {
+            this.topPlayerName.textContent = 'Negras (En vivo)';
+            this.bottomPlayerName.textContent = 'Blancas (En vivo)';
+        } else {
                     matrix[row][col] = char;
                     col++;
                 }
