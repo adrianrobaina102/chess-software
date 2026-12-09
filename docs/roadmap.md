@@ -10,7 +10,9 @@ Resumen del estado actual y de las tareas pendientes, ordenadas por área con su
 - Serializadores y deserializadores FEN, UCI y notación algebraica.
 - Reglas de movimiento por pieza (`RookRule`, `BishopRule`, `QueenRule`, `KingRule`, `KnightRule`, `PawnRule`) con `SlidingPathGenerator` y `SingleStepPathGenerator`.
 - Validación de jugadas legales con detección de jaque, jaque mate, ahogado (`PseudoLegalMoveValidator`, `CheckDetector`, `ChessMoveValidator`, `GameStatusEvaluator`), **coronación con selector (`q/r/b/n`)** y **enroque completo** (`CastlingRule` + `State.canCastle` + `GamePosition`).
-- Persistencia de partidas en disco (`GameStore` + `FileGameStore`) y patrón Observer (`GameListener` + `GameWebSocketNotifier` / `MatchWebSocketNotifier`) en tiempo real.
+- Persistencia de partidas en disco (`GameStore` + `FileGameStore`) y patrón Observer (`GameObservable` + `GameWebSocketNotifier` / `MatchWebSocketNotifier`) en tiempo real.
+- Modo Un Jugador contra Bot con 5 niveles de dificultad (`VERY_EASY` a `VERY_HARD`), reloj de partida en tiempo real (`TickMatchClockOperation`), modo espectador en vivo y reproductor de partidas famosas.
+- UI oscura tipo torneo con barra superior, pestañas de login/registro, menú principal en tarjetas, lista de movimientos en 2 columnas, navegación (`|<`, `<`, `>`, `>|`) y giro de tablero.
 - Casos de uso organizados en `operations/board/` y `operations/game/`, y adaptadores de entrada en `adapters/in/rest/` y `adapters/in/deserializers/`.
 - API REST completa de partidas (`POST /api/games`, `GET /api/games`, `PUT /api/games`) con manejo de errores `400`/`404`, junto a los endpoints `/api/board/*`.
 - Frontend SPA desacoplado en 3 secciones (`ChessApiClient` en `api.js` + `ChessGameClient` en `app.js`): Login/Registro, Sala Multijugador y Tablero con selector de coronación y fin de partida.
@@ -29,6 +31,7 @@ Resumen del estado actual y de las tareas pendientes, ordenadas por área con su
 | :--- | :---: | :--- |
 | **Selector de coronación (`q/r/b/n`)** ✅ | **Media** | Permite elegir Dama, Torre, Alfil o Caballo al coronar (backend + modal en frontend). |
 | **Captura al paso (*en passant*)** | **Media-Alta** | Completa las reglas oficiales del ajedrez usando casilla *en passant* en `State`. |
+| **Ofrecer / aceptar tablas** | **Media** | Botón de tablas en frontend + estado/evento en `match-service` para pactar tablas entre ambos jugadores. |
 
 ---
 
@@ -58,6 +61,7 @@ Resumen del estado actual y de las tareas pendientes, ordenadas por área con su
 | Tarea | Dificultad | Qué aporta |
 | :--- | :---: | :--- |
 | **Repositorio de partidas/salas (ej. SQLite)** | **Media** | Puerto `out` + adaptador de BD para guardar partidas y su historial de movimientos. |
+| **Historial de movimientos en backend (`GameStore` / `GetGameOperation`)** | **Baja-Media** | Persistir la lista de jugadas (`moves` / `lastMove`) en `game-service` para que reconexiones y espectadores vean toda la partida previa. |
 | **Consulta / reproductor de partidas guardadas** | **Baja-Media** | Permite revisar el histórico de partidas disputadas desde la web. |
 
 ---
