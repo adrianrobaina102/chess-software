@@ -1,5 +1,3 @@
-import { Chessground } from 'https://esm.sh/chessground@9.2.1';
-
 const PIECE_SYMBOLS = {
     'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙',
     'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟'
@@ -130,11 +128,11 @@ class ChessGameClient {
         this.leaveMatchButton = document.getElementById('leave-match-btn');
 
         // Estado
-        this.cg = null;
         this.boardOrientation = 'white';
         this.frames = [];
         this.viewIndex = 0;
-        this.legalDests = new Map();
+        this.selectedSquare = null;
+        this.availableMoves = new Set();
 
         this.whiteRemainingMs = 0;
         this.blackRemainingMs = 0;
@@ -188,23 +186,6 @@ class ChessGameClient {
         if (this.renderAuthState()) {
             await this.loadPlayerProfile();
         }
-    }
-
-    ensureChessground() {
-        if (this.cg) return;
-        this.cg = Chessground(this.boardElement, {
-            orientation: this.boardOrientation,
-            coordinates: true,
-            highlight: { lastMove: true, check: true },
-            animation: { enabled: true, duration: 180 },
-            movable: {
-                free: false,
-                showDests: true,
-                events: {
-                    after: (orig, dest) => this.makeMove(orig, dest)
-                }
-            }
-        });
     }
 
     flipBoard() {
@@ -547,7 +528,8 @@ class ChessGameClient {
         this.currentFen = '';
         this.frames = [];
         this.viewIndex = 0;
-        this.legalDests = new Map();
+        this.selectedSquare = null;
+        this.availableMoves.clear();
         this.gameOverBanner.hidden = true;
         sessionStorage.removeItem('chess.matchColor');
         localStorage.removeItem(GAME_STORAGE_KEY);
@@ -648,43 +630,20 @@ class ChessGameClient {
             }
         }
 
+        this.selectedSquare = null;
+        this.availableMoves.clear();
         this.updateUi();
-        this.refreshLegalDests();
     }
 
-    async refreshLegalDests() {
-        if (!this.canCurrentUserMove()) {
-            this.legalDests = new Map();
-            this.renderBoard();
-            return;
-        }
-        const fenAtRequest = this.currentFen;
-        const turnSide = this.currentTurnSide();
-        const matrix = this.parseFenToMatrix(fenAtRequest);
-        const squares = [];
-        for (let r = 0; r < 8; r++) {
-            for (let c = 0; c < 8; c++) {
-                const piece = matrix[r][c];
-                if (!piece) continue;
-                const isWhitePiece = piece === piece.toUpperCase();
-                if ((turnSide === 'w' && isWhitePiece) || (turnSide === 'b' && !isWhitePiece)) {
-                    squares.push(`${FILES[c]}${8 - r}`);
-                }
-            }
-        }
+    async fetchAvailableMoves(squareName) {
         try {
-            const results = await Promise.all(
-                squares.map(async (sq) => [sq, await this.apiClient.getAvailableMoves(fenAtRequest, sq)])
-            );
-            if (this.currentFen !== fenAtRequest) return;
-            const dests = new Map();
-            for (const [sq, moves] of results) {
-                if (moves && moves.length > 0) dests.set(sq, moves);
-            }
-            this.legalDests = dests;
+            const moves = await this.apiClient.getAvailableMoves(this.currentFen, squareName);
+            this.availableMoves = new Set(moves);
             this.renderBoard();
-        } catch (err) {
-            console.error('Error fetching legal dests:', err);
+        } catch (error) {
+            console.error('Error fetching available moves:', error);
+            this.availableMoves.clear();
+            this.renderBoard();
         }
     }
 
@@ -971,25 +930,104 @@ class ChessGameClient {
 
     renderBoard() {
         if (!this.currentFen) return;
-        this.ensureChessground();
-        const turnFull = this.currentTurnSide() === 'w' ? 'white' : 'black';
+        this.boardElement.innerHTML = '';
+        const matrix = this.parseFenToMatrix(this.currentFen);
         const frame = this.frames[this.viewIndex];
-        const canMove = this.canCurrentUserMove();
-        const inCheck = (this.gameStatus === 'Check' || this.gameStatus === 'Checkmate') ? turnFull : false;
+        const lastMoveSet = new Set(frame?.lastMove || []);
+        const whiteOnBottom = this.boardOrientation === 'white';
 
-        this.cg.set({
-            fen: this.currentFen,
-            orientation: this.boardOrientation,
-            turnColor: turnFull,
-            check: inCheck,
-            lastMove: frame?.lastMove || undefined,
-            movable: {
-                free: false,
-                color: canMove ? turnFull : undefined,
-                dests: canMove ? this.legalDests : new Map(),
-                showDests: true
-            }
+        const rowIndices = whiteOnBottom ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
+        const colIndices = whiteOnBottom ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
+
+        rowIndices.forEach((row, visualRow) => {
+            const rank = 8 - row;
+            colIndices.forEach((col, visualCol) => {
+                const file = FILES[col];
+                const squareName = `${file}${rank}`;
+                const piece = matrix[row][col];
+
+                const squareDiv = document.createElement('div');
+                const isLight = (row + col) % 2 === 0;
+                squareDiv.className = `square ${isLight ? 'light' : 'dark'}`;
+                squareDiv.dataset.square = squareName;
+
+                if (lastMoveSet.has(squareName)) {
+                    squareDiv.classList.add('last-move');
+                }
+                if (this.selectedSquare === squareName) {
+                    squareDiv.classList.add('selected');
+                }
+                if (this.availableMoves.has(squareName)) {
+                    squareDiv.classList.add(piece ? 'available-capture' : 'available-move');
+                }
+                if (this.checkedKingSquare === squareName) {
+                    squareDiv.classList.add('in-check');
+                }
+
+                if (piece) {
+                    const pieceSpan = document.createElement('span');
+                    const pieceColorClass = piece === piece.toUpperCase() ? 'white' : 'black';
+                    pieceSpan.className = `piece ${pieceColorClass}`;
+                    pieceSpan.textContent = PIECE_SYMBOLS[piece] || piece;
+                    squareDiv.appendChild(pieceSpan);
+                }
+
+                if (visualCol === 0) {
+                    const rankLabel = document.createElement('span');
+                    rankLabel.className = 'coord-rank';
+                    rankLabel.textContent = rank;
+                    squareDiv.appendChild(rankLabel);
+                }
+
+                if (visualRow === 7) {
+                    const fileLabel = document.createElement('span');
+                    fileLabel.className = 'coord-file';
+                    fileLabel.textContent = file;
+                    squareDiv.appendChild(fileLabel);
+                }
+
+                squareDiv.addEventListener('click', () => this.onSquareClicked(squareName, piece));
+                this.boardElement.appendChild(squareDiv);
+            });
         });
+    }
+
+    onSquareClicked(squareName, piece) {
+        if (!this.canCurrentUserMove()) {
+            return;
+        }
+        if (!this.selectedSquare) {
+            if (piece) {
+                if (!this.isCurrentTurnPiece(piece)) {
+                    this.turnIndicator.textContent = `No es su turno · Turno: ${this.currentTurnLabel()}`;
+                    return;
+                }
+                this.selectedSquare = squareName;
+                this.turnIndicator.textContent = `Casilla origen: ${squareName} · Turno: ${this.currentTurnLabel()}`;
+                this.renderBoard();
+                this.fetchAvailableMoves(squareName);
+            }
+        } else if (this.selectedSquare === squareName) {
+            this.selectedSquare = null;
+            this.availableMoves.clear();
+            this.turnIndicator.textContent = `Selección cancelada · Turno: ${this.currentTurnLabel()}`;
+            this.renderBoard();
+        } else if (piece && this.isCurrentTurnPiece(piece)) {
+            this.selectedSquare = squareName;
+            this.turnIndicator.textContent = `Casilla origen: ${squareName} · Turno: ${this.currentTurnLabel()}`;
+            this.renderBoard();
+            this.fetchAvailableMoves(squareName);
+        } else {
+            const from = this.selectedSquare;
+            this.selectedSquare = null;
+            this.availableMoves.clear();
+            this.makeMove(from, squareName);
+        }
+    }
+
+    isCurrentTurnPiece(piece) {
+        const isWhitePiece = piece === piece.toUpperCase();
+        return this.currentTurnSide() === 'w' ? isWhitePiece : !isWhitePiece;
     }
 
     currentTurnSide() {
