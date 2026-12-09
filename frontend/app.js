@@ -8,6 +8,23 @@ const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const GAME_STORAGE_KEY = 'chess.gameId';
 const AUTH_STORAGE_KEY = 'chess.authSession';
 
+const ERROR_TRANSLATIONS = {
+    'Invalid credentials': 'Usuario o contraseña incorrectos.',
+    'Username and password are required': 'Introduce usuario y contraseña.',
+    'Match not found': 'No se encontró ninguna sala con ese código.',
+    'Match is already full or finished': 'La sala ya está llena o finalizada. Pulsa Observar para verla en vivo.',
+    'You cannot join your own match': 'No puedes unirte a tu propia sala.',
+    'White player id cannot be null or empty': 'Falta identificar al jugador.',
+    'Empty request body': 'Petición vacía.',
+    'Invalid JSON body': 'Formato de datos inválido.'
+};
+
+function translateError(msg) {
+    if (!msg) return 'Ha ocurrido un error inesperado.';
+    if (msg.startsWith('User already exists')) return 'Ese nombre de usuario ya está registrado.';
+    return ERROR_TRANSLATIONS[msg] || msg;
+}
+
 const FAMOUS_GAMES = {
     opera: {
         title: 'Ópera de París (Morphy, 1858)',
@@ -77,11 +94,16 @@ class ChessGameClient {
         this.clockTimer = null;
         this.lastSyncedTurnAt = null;
         this.authUsername = document.getElementById('auth-username');
+        this.authNickname = document.getElementById('auth-nickname');
         this.authPassword = document.getElementById('auth-password');
         this.authUserLabel = document.getElementById('auth-user-label');
+        this.topNavbar = document.getElementById('top-navbar');
+        this.userAvatar = document.getElementById('user-avatar');
         this.authMessage = document.getElementById('auth-message');
-        this.loginButton = document.getElementById('login-btn');
-        this.registerButton = document.getElementById('register-btn');
+        this.tabLogin = document.getElementById('tab-login');
+        this.tabRegister = document.getElementById('tab-register');
+        this.authSubmitButton = document.getElementById('auth-submit-btn');
+        this.authMode = 'login';
         this.logoutButton = document.getElementById('logout-btn');
         this.createMatchButton = document.getElementById('create-match-btn');
         this.joinMatchButton = document.getElementById('join-match-btn');
@@ -115,8 +137,9 @@ class ChessGameClient {
 
     async init() {
         this.resetButton.addEventListener('click', () => this.createNewGame());
-        this.loginButton.addEventListener('click', () => this.handleAuth('login'));
-        this.registerButton.addEventListener('click', () => this.handleAuth('register'));
+        this.tabLogin.addEventListener('click', () => this.setAuthMode('login'));
+        this.tabRegister.addEventListener('click', () => this.setAuthMode('register'));
+        this.authSubmitButton.addEventListener('click', () => this.handleAuth(this.authMode));
         this.logoutButton.addEventListener('click', () => this.logout());
         this.createMatchButton.addEventListener('click', () => this.createMatchRoom());
         this.joinMatchButton.addEventListener('click', () => this.joinMatchRoom());
@@ -132,6 +155,15 @@ class ChessGameClient {
         }
     }
 
+    setAuthMode(mode) {
+        this.authMode = mode;
+        this.authMessage.textContent = '';
+        this.tabLogin.classList.toggle('active', mode === 'login');
+        this.tabRegister.classList.toggle('active', mode === 'register');
+        this.authNickname.hidden = mode !== 'register';
+        this.authSubmitButton.textContent = mode === 'login' ? 'Entrar' : 'Crear cuenta';
+    }
+
     async loadPlayerProfile() {
         const raw = localStorage.getItem(AUTH_STORAGE_KEY);
         const session = raw ? JSON.parse(raw) : null;
@@ -139,13 +171,15 @@ class ChessGameClient {
         try {
             let player = await this.apiClient.getPlayerByUserId(session.idUser);
             if (!player) {
-                player = await this.apiClient.createPlayer(session.idUser, session.username);
+                const desiredNickname = session.nickname || session.username;
+                player = await this.apiClient.createPlayer(session.idUser, desiredNickname);
             }
             this.playerId = player.idPlayer;
             this.playerNickname = player.nickname;
             const stats = player.stats || { wins: 0, losses: 0, draws: 0 };
+            if (this.userAvatar) this.userAvatar.textContent = (player.nickname || '?')[0];
             this.authUserLabel.textContent =
-                `Jugador: ${player.nickname} (${stats.wins}V · ${stats.losses}D · ${stats.draws}E)`;
+                `${player.nickname} · ${stats.wins}V ${stats.losses}D ${stats.draws}E`;
             await this.loadMatchHistory(player.idPlayer);
         } catch (error) {
             console.warn('player-service no disponible:', error);
@@ -256,7 +290,7 @@ class ChessGameClient {
         const timeControl = this.timeControlSelect ? this.timeControlSelect.value : 'FIVE_MINUTES';
         const result = await this.apiClient.createMatch(playerId, timeControl);
         if (!result.ok) {
-            this.lobbyMessage.textContent = result.error;
+            this.lobbyMessage.textContent = translateError(result.error);
             return;
         }
         this.enterMatch(result.data, 'w');
@@ -269,7 +303,7 @@ class ChessGameClient {
         this.lobbyMessage.textContent = '';
         const result = await this.apiClient.joinMatch(code, playerId);
         if (!result.ok) {
-            this.lobbyMessage.textContent = result.error;
+            this.lobbyMessage.textContent = translateError(result.error);
             return;
         }
         this.enterMatch(result.data, result.data.whitePlayerId === playerId ? 'w' : 'b');
@@ -447,15 +481,18 @@ class ChessGameClient {
         const session = raw ? JSON.parse(raw) : null;
         if (session && session.username) {
             this.authScreen.hidden = true;
+            if (this.topNavbar) this.topNavbar.hidden = false;
             const inMatch = Boolean(this.matchId);
             this.lobbyScreen.hidden = inMatch;
             this.gameScreen.hidden = !inMatch;
             if (!this.playerId) {
-                this.authUserLabel.textContent = `Jugador: ${session.username}`;
+                if (this.userAvatar) this.userAvatar.textContent = session.username[0];
+                this.authUserLabel.textContent = session.username;
             }
             return true;
         }
         this.authScreen.hidden = false;
+        if (this.topNavbar) this.topNavbar.hidden = true;
         this.lobbyScreen.hidden = true;
         this.gameScreen.hidden = true;
         this.authUserLabel.textContent = '';
@@ -464,6 +501,7 @@ class ChessGameClient {
 
     async handleAuth(action) {
         const username = this.authUsername.value.trim();
+        const nickname = this.authNickname ? this.authNickname.value.trim() : '';
         const password = this.authPassword.value;
         this.authMessage.textContent = '';
         try {
@@ -471,16 +509,18 @@ class ChessGameClient {
                 ? await this.apiClient.register(username, password)
                 : await this.apiClient.login(username, password);
             if (!result.ok) {
-                this.authMessage.textContent = result.error;
+                this.authMessage.textContent = translateError(result.error);
                 return;
             }
-            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(result.data));
+            const sessionData = nickname ? { ...result.data, nickname } : result.data;
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sessionData));
             this.authPassword.value = '';
+            if (this.authNickname) this.authNickname.value = '';
             this.renderAuthState();
             await this.loadPlayerProfile();
         } catch (error) {
             console.error('Auth error:', error);
-            this.authMessage.textContent = 'Error conectando con auth-service (7071)';
+            this.authMessage.textContent = 'No se pudo conectar con el servicio de autenticación (7071).';
         }
     }
 

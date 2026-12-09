@@ -8,21 +8,29 @@
 </head>
 <body>
     <main class="container">
-        <header>
-            <h1>Chess Software</h1>
-            <p class="subtitle">Frontend Ligero — Arquitectura Hexagonal</p>
+        <header class="topbar">
+            <div class="brand">
+                <h1>♟ Chess Software</h1>
+                <p class="subtitle">Arquitectura Hexagonal · Microservicios</p>
+            </div>
+            <div id="top-navbar" class="user-pill" hidden>
+                <span id="user-avatar" class="user-avatar">?</span>
+                <span id="auth-user-label" class="player-summary"></span>
+                <button id="logout-btn" class="btn btn-sm">Cerrar sesión</button>
+            </div>
         </header>
 
         <!-- SECCIÓN 1: REGISTRO / LOGIN -->
         <section id="auth-screen" class="auth-screen">
             <div class="auth-card">
-                <h2>Iniciar sesión o registrarse</h2>
-                <input type="text" id="auth-username" placeholder="Usuario">
-                <input type="password" id="auth-password" placeholder="Contraseña">
-                <div class="auth-actions">
-                    <button id="login-btn" class="btn primary">Entrar</button>
-                    <button id="register-btn" class="btn">Registrarse</button>
+                <div class="auth-tabs">
+                    <button id="tab-login" class="tab-btn active">Iniciar sesión</button>
+                    <button id="tab-register" class="tab-btn">Crear cuenta</button>
                 </div>
+                <input type="text" id="auth-username" placeholder="Nombre de usuario">
+                <input type="text" id="auth-nickname" placeholder="Apodo en el tablero (opcional)" hidden>
+                <input type="password" id="auth-password" placeholder="Contraseña">
+                <button id="auth-submit-btn" class="btn primary">Entrar</button>
                 <div id="auth-message" class="auth-message"></div>
             </div>
         </section>
@@ -31,7 +39,6 @@
         <section id="lobby-screen" class="auth-screen" hidden>
             <div class="auth-card lobby-card">
                 <h2>Menú Principal</h2>
-                <p id="auth-user-label" class="player-summary"></p>
 
                 <div class="lobby-section">
                     <h3>Multijugador</h3>
@@ -83,7 +90,6 @@
                     <h3>Historial de Partidas</h3>
                     <ul id="match-history-list" class="history-list"></ul>
                 </div>
-                <button id="logout-btn" class="btn">Cerrar sesión</button>
             </div>
         </section>
 

@@ -178,6 +178,27 @@
           <mxGeometry height="38" width="240" y="36" as="geometry" />
         </mxCell>
 
+        <mxCell id="m-tick-in" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;TickClockInput&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="190" x="560" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="m-tick-in-a" parent="m-tick-in" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idMatch: String&lt;div&gt;- activeSide: PlayerColor&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="190" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-tick-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="TickMatchClockOperation" vertex="1">
+          <mxGeometry height="74" width="260" x="340" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="m-tick-uc-m" parent="m-tick-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(TickClockInput): Output&amp;lt;Match&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-tick" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="TickMatchClockEndPoint" vertex="1">
+          <mxGeometry height="74" width="240" x="980" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-tick-m" parent="ep-tick" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="POST /api/matches/{id}/tick" vertex="1">
+          <mxGeometry height="38" width="240" y="36" as="geometry" />
+        </mxCell>
+
         <mxCell id="adp-httpp" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="HttpPlayerServiceClient" vertex="1">
           <mxGeometry height="74" width="240" x="660" y="640" as="geometry" />
         </mxCell>
@@ -210,6 +231,9 @@
         <mxCell id="e-clk-pc" edge="1" parent="1" source="m-clock" style="dashed=1;endArrow=open;endFill=0;html=1;" target="m-pcolor"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-h-ms" edge="1" parent="1" source="m-hist-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ep-h" edge="1" parent="1" source="ep-hist" style="endArrow=open;endFill=1;html=1;" target="m-hist-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-t-ms" edge="1" parent="1" source="m-tick-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-t-ml" edge="1" parent="1" source="m-tick-uc" style="endArrow=open;endFill=1;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ep-t" edge="1" parent="1" source="ep-tick" style="endArrow=open;endFill=1;html=1;" target="m-tick-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
