@@ -45,6 +45,21 @@ public class JoinMatchOperationTest {
     }
 
     @Test
+    @DisplayName("Debe permitir reconectar al jugador que ya pertenece a la partida en PLAYING")
+    void shouldAllowParticipantToReconnect() {
+        Map<String, Match> memory = new HashMap<>();
+        memory.put("m-1", new Match("m-1", "ABC123", "g-1", "p-white", "p-black", MatchStatus.PLAYING));
+        MatchStore store = inMemoryStore(memory);
+        JoinMatchOperation operation = new JoinMatchOperation(store, m -> {});
+
+        Output<Match> reconnectBlack = operation.execute(new JoinMatchInput("ABC123", "p-black"));
+        Output<Match> intruder = operation.execute(new JoinMatchInput("ABC123", "intruder"));
+
+        assertThat(reconnectBlack.status()).isEqualTo(200);
+        assertThat(intruder.status()).isEqualTo(409);
+    }
+
+    @Test
     @DisplayName("Debe devolver 400, 404 o 409 en casos de error al unirse")
     void shouldHandleJoinErrors() {
         Map<String, Match> memory = new HashMap<>();

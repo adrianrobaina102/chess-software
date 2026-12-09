@@ -265,7 +265,7 @@ class ChessGameClient {
             this.lobbyMessage.textContent = result.error;
             return;
         }
-        this.enterMatch(result.data, 'b');
+        this.enterMatch(result.data, result.data.whitePlayerId === playerId ? 'w' : 'b');
     }
 
     async spectateMatchRoom() {

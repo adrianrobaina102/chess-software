@@ -32,6 +32,9 @@ public class JoinMatchOperation implements Operation<JoinMatchInput, Output<Matc
         }
 
         Match match = optionalMatch.get();
+        if (isParticipantReconnecting(match, input.blackPlayerId())) {
+            return Output.ok(match);
+        }
 
         Optional<Output<Match>> validationError = validateJoin(match, input.blackPlayerId());
         if (validationError.isPresent()) {
@@ -54,6 +57,11 @@ public class JoinMatchOperation implements Operation<JoinMatchInput, Output<Matc
         listener.onMatchUpdated(updatedMatch);
 
         return Output.ok(updatedMatch);
+    }
+
+    private boolean isParticipantReconnecting(Match match, String playerId) {
+        return match.status() == MatchStatus.PLAYING
+                && (Objects.equals(playerId, match.whitePlayerId()) || Objects.equals(playerId, match.blackPlayerId()));
     }
 
     private Optional<Output<Match>> validateJoin(Match match, String blackPlayerId) {
