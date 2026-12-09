@@ -4,141 +4,239 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chess Software — ULPGC</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.2.1/assets/chessground.base.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.2.1/assets/chessground.brown.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.2.1/assets/chessground.cburnett.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="container">
-        <header class="topbar">
-            <div class="brand">
-                <h1>♟ Chess Software</h1>
-                <p class="subtitle">Arquitectura Hexagonal · Microservicios</p>
-            </div>
-            <div id="top-navbar" class="user-pill" hidden>
-                <span id="user-avatar" class="user-avatar">?</span>
-                <span id="auth-user-label" class="player-summary"></span>
-                <button id="logout-btn" class="btn btn-sm">Cerrar sesión</button>
-            </div>
-        </header>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon" aria-hidden="true">♞</span>
+            <span class="brand-title">Chess Software</span>
+            <span class="brand-tag">ULPGC</span>
+        </div>
+        <div id="top-navbar" class="user-pill" hidden>
+            <span id="user-avatar" class="user-avatar">?</span>
+            <span id="auth-user-label" class="player-summary"></span>
+            <button id="logout-btn" class="btn btn-ghost btn-sm">Cerrar sesión</button>
+        </div>
+    </header>
 
-        <!-- SECCIÓN 1: REGISTRO / LOGIN -->
+    <main class="app-shell">
+        <!-- PANTALLA 1: INICIO DE SESIÓN / REGISTRO -->
         <section id="auth-screen" class="auth-screen">
-            <div class="auth-card">
-                <div class="auth-tabs">
-                    <button id="tab-login" class="tab-btn active">Iniciar sesión</button>
-                    <button id="tab-register" class="tab-btn">Crear cuenta</button>
+            <div class="auth-wrapper">
+                <div class="auth-hero">
+                    <div class="auth-logo">♚</div>
+                    <h1>Juega al ajedrez en tiempo real</h1>
+                    <p>Compite en línea con reloj oficial, desafía a 5 niveles de bot o analiza partidas históricas.</p>
                 </div>
-                <input type="text" id="auth-username" placeholder="Nombre de usuario">
-                <input type="text" id="auth-nickname" placeholder="Apodo en el tablero (opcional)" hidden>
-                <input type="password" id="auth-password" placeholder="Contraseña">
-                <button id="auth-submit-btn" class="btn primary">Entrar</button>
-                <div id="auth-message" class="auth-message"></div>
-            </div>
-        </section>
-
-        <!-- SECCIÓN 2: SALA MULTIJUGADOR -->
-        <section id="lobby-screen" class="auth-screen" hidden>
-            <div class="auth-card lobby-card">
-                <h2>Menú Principal</h2>
-
-                <div class="lobby-section">
-                    <h3>Multijugador</h3>
-                    <div class="auth-actions">
-                        <select id="time-control-select" class="time-select">
-                            <option value="THREE_MINUTES">3 min</option>
-                            <option value="FIVE_MINUTES" selected>5 min</option>
-                            <option value="TEN_MINUTES">10 min</option>
-                            <option value="THIRTY_MINUTES">30 min</option>
-                        </select>
-                        <button id="create-match-btn" class="btn primary">Crear Sala</button>
+                <div class="auth-card">
+                    <div class="auth-tabs" role="tablist">
+                        <button id="tab-login" class="tab-btn active" role="tab">Iniciar sesión</button>
+                        <button id="tab-register" class="tab-btn" role="tab">Crear cuenta</button>
                     </div>
-                    <div class="auth-actions">
-                        <input type="text" id="match-code-input" placeholder="Código (ej. ABC123)">
-                        <button id="join-match-btn" class="btn">Unirse</button>
-                        <button id="spectate-match-btn" class="btn">Observar</button>
+                    <div class="form-fields">
+                        <label class="field-label" for="auth-username">Usuario</label>
+                        <input type="text" id="auth-username" placeholder="Tu nombre de usuario" autocomplete="username">
+                        <div id="nickname-field" hidden>
+                            <label class="field-label" for="auth-nickname">Apodo en el tablero (opcional)</label>
+                            <input type="text" id="auth-nickname" placeholder="Cómo te verán otros jugadores">
+                        </div>
+                        <label class="field-label" for="auth-password">Contraseña</label>
+                        <input type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password">
                     </div>
-                </div>
-
-                <div class="lobby-section">
-                    <h3>Un Jugador (vs Bot)</h3>
-                    <div class="auth-actions">
-                        <select id="bot-difficulty-select" class="time-select">
-                            <option value="VERY_EASY">Muy fácil</option>
-                            <option value="EASY">Fácil</option>
-                            <option value="MEDIUM" selected>Medio</option>
-                            <option value="HARD">Difícil</option>
-                            <option value="VERY_HARD">Muy difícil</option>
-                        </select>
-                        <button id="play-bot-btn" class="btn primary">Jugar vs Bot</button>
-                    </div>
-                </div>
-
-                <div class="lobby-section">
-                    <h3>Partidas Famosas</h3>
-                    <div class="auth-actions">
-                        <select id="famous-game-select" class="time-select">
-                            <option value="opera">Ópera de París (Morphy, 1858)</option>
-                            <option value="legal">Mate de Legal (1750)</option>
-                            <option value="scholar">Mate del Pastor (Clásico)</option>
-                            <option value="fools">Mate del Loco (4 jugadas)</option>
-                        </select>
-                        <button id="watch-famous-btn" class="btn">Ver Partida</button>
-                    </div>
-                </div>
-
-                <div id="lobby-message" class="auth-message"></div>
-                <div class="history-box">
-                    <h3>Historial de Partidas</h3>
-                    <ul id="match-history-list" class="history-list"></ul>
+                    <button id="auth-submit-btn" class="btn btn-primary btn-block">Entrar</button>
+                    <div id="auth-message" class="form-message" role="alert"></div>
                 </div>
             </div>
         </section>
 
-        <!-- SECCIÓN 3: TABLERO DE PARTIDA -->
-        <section id="game-screen" class="game-panel" hidden>
-            <div class="board-wrapper">
-                <div class="player-bar">
-                    <span id="top-player-name" class="player-name">Negras</span>
-                    <span id="captured-by-black" class="captured-tray"></span>
-                    <span id="adv-black" class="material-adv"></span>
-                    <span id="clock-black" class="player-clock"></span>
+        <!-- PANTALLA 2: MENÚ PRINCIPAL (LOBBY) -->
+        <section id="lobby-screen" class="lobby-screen" hidden>
+            <div class="lobby-container">
+                <div class="lobby-header">
+                    <div>
+                        <h2>Menú Principal</h2>
+                        <p class="lobby-subtitle">Elige un modo de juego o continúa revisando tu historial</p>
+                    </div>
                 </div>
-                <div id="board" class="board"></div>
-                <div class="player-bar">
-                    <span id="bottom-player-name" class="player-name">Blancas</span>
-                    <span id="captured-by-white" class="captured-tray"></span>
-                    <span id="adv-white" class="material-adv"></span>
-                    <span id="clock-white" class="player-clock"></span>
+
+                <div class="lobby-grid">
+                    <!-- Tarjeta Multijugador -->
+                    <article class="lobby-card">
+                        <div class="card-head">
+                            <span class="card-icon">⚔</span>
+                            <div>
+                                <h3>Multijugador</h3>
+                                <p>Crea una sala privada o únete con código</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="control-row">
+                                <select id="time-control-select" class="select-input">
+                                    <option value="THREE_MINUTES">3 min · Blitz</option>
+                                    <option value="FIVE_MINUTES" selected>5 min · Blitz</option>
+                                    <option value="TEN_MINUTES">10 min · Rápida</option>
+                                    <option value="THIRTY_MINUTES">30 min · Clásica</option>
+                                </select>
+                                <button id="create-match-btn" class="btn btn-primary">Crear sala</button>
+                            </div>
+                            <div class="divider-label">o entra en una sala existente</div>
+                            <div class="control-row">
+                                <input type="text" id="match-code-input" class="text-input code-input" placeholder="Código (ej. ABC123)" maxlength="8">
+                                <button id="join-match-btn" class="btn btn-secondary">Unirse</button>
+                                <button id="spectate-match-btn" class="btn btn-ghost">Observar</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta Un Jugador (vs Bot) -->
+                    <article class="lobby-card">
+                        <div class="card-head">
+                            <span class="card-icon">🤖</span>
+                            <div>
+                                <h3>Jugar contra el Bot</h3>
+                                <p>Entrena sin reloj contra 5 niveles de motor</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="control-row">
+                                <select id="bot-difficulty-select" class="select-input">
+                                    <option value="VERY_EASY">Muy fácil (Aleatorio)</option>
+                                    <option value="EASY">Fácil</option>
+                                    <option value="MEDIUM" selected>Medio (Greedy)</option>
+                                    <option value="HARD">Difícil (Minimax)</option>
+                                    <option value="VERY_HARD">Muy difícil (Profundo)</option>
+                                </select>
+                                <button id="play-bot-btn" class="btn btn-primary">Jugar vs Bot</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta Partidas Famosas -->
+                    <article class="lobby-card">
+                        <div class="card-head">
+                            <span class="card-icon">📜</span>
+                            <div>
+                                <h3>Partidas Famosas</h3>
+                                <p>Reproduce clásicos históricos paso a paso</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="control-row">
+                                <select id="famous-game-select" class="select-input">
+                                    <option value="opera">Ópera de París (Morphy, 1858)</option>
+                                    <option value="legal">Mate de Legal (1750)</option>
+                                    <option value="scholar">Mate del Pastor (Clásico)</option>
+                                    <option value="fools">Mate del Loco (4 jugadas)</option>
+                                </select>
+                                <button id="watch-famous-btn" class="btn btn-secondary">Ver partida</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta Historial -->
+                    <article class="lobby-card lobby-card-history">
+                        <div class="card-head">
+                            <span class="card-icon">🏆</span>
+                            <div>
+                                <h3>Historial de Partidas</h3>
+                                <p>Tus últimas partidas registradas</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <ul id="match-history-list" class="history-list"></ul>
+                        </div>
+                    </article>
                 </div>
+
+                <div id="lobby-message" class="form-message" role="alert"></div>
             </div>
+        </section>
 
-            <aside class="controls">
-                <div class="status-card">
-                    <h2>Estado del Juego</h2>
-                    <p id="turn-indicator">Selecciona una pieza para mover</p>
+        <!-- PANTALLA 3: TABLERO DE PARTIDA (2 COLUMNAS SIN SCROLL) -->
+        <section id="game-screen" class="game-screen" hidden>
+            <div class="game-layout">
+                <div class="board-stage">
+                    <div id="board" class="cg-wrap"></div>
                 </div>
 
-                <div id="game-over-banner" class="game-over-banner" hidden>
-                    <h3 id="game-over-title">Partida finalizada</h3>
-                    <p id="game-over-detail"></p>
-                    <button id="back-to-lobby-btn" class="btn primary">Volver a la Sala Multijugador</button>
-                </div>
+                <aside class="side-panel">
+                    <!-- ARRIBA: Rival + capturas + reloj -->
+                    <div class="player-slot player-slot-top">
+                        <div class="player-meta">
+                            <span id="top-player-dot" class="color-dot dot-black"></span>
+                            <div class="player-details">
+                                <span id="top-player-name" class="player-name">Negras</span>
+                                <div class="captured-row">
+                                    <span id="top-captured" class="captured-tray"></span>
+                                    <span id="top-adv" class="material-adv"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="top-clock" class="player-clock">--:--</div>
+                    </div>
 
-                <div id="replay-controls" class="replay-controls" hidden>
-                    <button id="replay-prev-btn" class="btn">◀ Anterior</button>
-                    <span id="replay-step-label" class="replay-step">0 / 0</span>
-                    <button id="replay-next-btn" class="btn primary">Siguiente ▶</button>
-                </div>
+                    <!-- CENTRO: Estado + Banner + Lista de movimientos 2 columnas -->
+                    <div class="panel-center">
+                        <div class="match-status-bar">
+                            <span id="match-info" class="match-info"></span>
+                            <span id="turn-indicator" class="turn-indicator">Turno: Blancas</span>
+                        </div>
 
-                <div class="match-panel">
-                    <h3>Sala Activa</h3>
-                    <p id="match-info" class="match-info"></p>
-                    <button id="leave-match-btn" class="btn">Abandonar / Salir de Sala</button>
-                </div>
+                        <div id="game-over-banner" class="game-over-banner" hidden>
+                            <div class="game-over-text">
+                                <h3 id="game-over-title">Partida finalizada</h3>
+                                <p id="game-over-detail"></p>
+                            </div>
+                            <button id="back-to-lobby-btn" class="btn btn-primary btn-sm">Volver al menú</button>
+                        </div>
 
-                <div class="actions">
-                    <button id="reset-btn" class="btn" hidden>Reiniciar Tablero</button>
-                </div>
-            </aside>
+                        <div class="move-history-wrap">
+                            <div class="move-history-head">
+                                <span>#</span>
+                                <span>Blancas</span>
+                                <span>Negras</span>
+                            </div>
+                            <div id="move-list" class="move-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- ABAJO: Navegación + Controles + Jugador local -->
+                    <div class="panel-footer">
+                        <div class="nav-toolbar">
+                            <button id="nav-first-btn" class="btn-icon" title="Primera jugada">|&lt;</button>
+                            <button id="nav-prev-btn" class="btn-icon" title="Jugada anterior">&lt;</button>
+                            <span id="replay-step-label" class="replay-step">0 / 0</span>
+                            <button id="nav-next-btn" class="btn-icon" title="Siguiente jugada">&gt;</button>
+                            <button id="nav-last-btn" class="btn-icon" title="Última jugada">&gt;|</button>
+                            <button id="flip-board-btn" class="btn-icon btn-flip" title="Girar tablero">↻</button>
+                        </div>
+
+                        <div class="action-toolbar">
+                            <button id="draw-btn" class="btn btn-ghost btn-sm" disabled title="Disponible próximamente">½ Tablas</button>
+                            <button id="leave-match-btn" class="btn btn-danger btn-sm">Abandonar / Salir</button>
+                            <button id="reset-btn" class="btn btn-ghost btn-sm" hidden>Reiniciar</button>
+                        </div>
+
+                        <div class="player-slot player-slot-bottom">
+                            <div class="player-meta">
+                                <span id="bottom-player-dot" class="color-dot dot-white"></span>
+                                <div class="player-details">
+                                    <span id="bottom-player-name" class="player-name">Blancas</span>
+                                    <div class="captured-row">
+                                        <span id="bottom-captured" class="captured-tray"></span>
+                                        <span id="bottom-adv" class="material-adv"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="bottom-clock" class="player-clock">--:--</div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
         </section>
     </main>
 
@@ -155,6 +253,6 @@
     </div>
 
     <script src="api.js"></script>
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
 </body>
 </html>
