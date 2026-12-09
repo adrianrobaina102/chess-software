@@ -20,6 +20,7 @@ public class SqlUserStore implements UserStore {
         this.statement = connection.createStatement();
         this.connection.setAutoCommit(false);
         this.statement.execute(dialect.createPeopleTable());
+        this.connection.commit();
         this.loadPersonStatement = this.connection.prepareStatement(dialect.loadById());
         this.addPersonStatement = this.connection.prepareStatement(dialect.addPerson());
     }
@@ -30,6 +31,7 @@ public class SqlUserStore implements UserStore {
         addPersonStatement.setString(2, user.username());
         addPersonStatement.setString(3, user.passwordHash());
         addPersonStatement.execute();
+        connection.commit();
     }
 
     @Override

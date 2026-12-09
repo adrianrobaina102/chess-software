@@ -75,6 +75,7 @@ class ChessGameClient {
         this.whiteRemainingMs = 0;
         this.blackRemainingMs = 0;
         this.clockTimer = null;
+        this.lastSyncedTurnAt = null;
         this.authUsername = document.getElementById('auth-username');
         this.authPassword = document.getElementById('auth-password');
         this.authUserLabel = document.getElementById('auth-user-label');
@@ -195,13 +196,17 @@ class ChessGameClient {
         this.matchId = 'replay';
         this.myColor = null;
         this.gameId = game.idGame;
-        this.replayFens = [game.fen];
+        this.replayFrames = [{ fen: game.fen, status: game.status || 'Playing', kingSquare: game.kingSquare || null }];
         this.replayIndex = 0;
         this.replayPlayers = { white: famous.white, black: famous.black };
         for (const uci of famous.moves) {
             const res = await this.apiClient.playMove(game.idGame, uci);
             if (!res.ok) break;
-            this.replayFens.push(res.data.fen);
+            this.replayFrames.push({
+                fen: res.data.fen,
+                status: res.data.status || 'Playing',
+                kingSquare: res.data.kingSquare || null
+            });
         }
         this.gameOverBanner.hidden = true;
         this.replayControls.hidden = false;
@@ -212,15 +217,17 @@ class ChessGameClient {
 
     stepReplay(delta) {
         const next = this.replayIndex + delta;
-        if (next < 0 || next >= this.replayFens.length) return;
+        if (next < 0 || next >= this.replayFrames.length) return;
         this.replayIndex = next;
         this.applyReplayFrame();
     }
 
     applyReplayFrame() {
-        this.applyGameState({ fen: this.replayFens[this.replayIndex], status: 'Playing' });
-        this.replayStepLabel.textContent = `${this.replayIndex} / ${this.replayFens.length - 1}`;
-        this.turnIndicator.textContent = `Jugada ${this.replayIndex} de ${this.replayFens.length - 1}`;
+        const frame = this.replayFrames[this.replayIndex];
+        this.applyGameState(frame);
+        this.replayStepLabel.textContent = `${this.replayIndex} / ${this.replayFrames.length - 1}`;
+        const statusSuffix = frame.status === 'Checkmate' ? ' · ¡Jaque mate!' : (frame.status === 'Check' ? ' · ¡Jaque!' : '');
+        this.turnIndicator.textContent = `Jugada ${this.replayIndex} de ${this.replayFrames.length - 1}${statusSuffix}`;
     }
 
     async startBotGame() {
@@ -325,7 +332,13 @@ class ChessGameClient {
                     this.currentMatch = latestMatch;
                     this.matchInfo.textContent = `Sala: ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
                     if (!this.opponentNickname) this.loadOpponentName(latestMatch);
-                    this.syncClockFromMatch(latestMatch);
+                    if (latestMatch.clock?.lastTurnStartedAt !== this.lastSyncedTurnAt) {
+                        this.syncClockFromMatch(latestMatch);
+                    }
+                    if (latestMatch.status === 'FINISHED' && this.clockTimer) {
+                        clearInterval(this.clockTimer);
+                        this.clockTimer = null;
+                    }
                 }
             }
             if (!this.gameId) return;
@@ -381,6 +394,10 @@ class ChessGameClient {
                 if (!this.opponentNickname) this.loadOpponentName(latestMatch);
                 this.syncClockFromMatch(latestMatch);
                 if (latestMatch.status === 'FINISHED') {
+                    if (this.clockTimer) {
+                        clearInterval(this.clockTimer);
+                        this.clockTimer = null;
+                    }
                     this.loadPlayerProfile();
                 }
             }
@@ -611,6 +628,7 @@ class ChessGameClient {
 
     syncClockFromMatch(match) {
         if (!match) return;
+        this.lastSyncedTurnAt = match.clock?.lastTurnStartedAt || null;
         this.whiteRemainingMs = match.clock ? match.clock.whiteRemainingMs : 300000;
         this.blackRemainingMs = match.clock ? match.clock.blackRemainingMs : 300000;
         if (match.status === 'PLAYING' && match.clock?.lastTurnStartedAt) {
@@ -874,6 +892,11 @@ class ChessGameClient {
     async finishCurrentMatch(winnerId) {
         if (!this.currentMatch || this.matchFinished) return;
         this.matchFinished = true;
+        if (this.clockTimer) {
+            clearInterval(this.clockTimer);
+            this.clockTimer = null;
+        }
+        this.renderClocks();
         const winnerColor = this.currentTurnSide() === 'w' ? 'b' : 'w';
         if (this.isSpectator) {
             this.gameOverTitle.textContent = this.gameStatus === 'Stalemate'
