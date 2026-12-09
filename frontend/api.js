@@ -46,6 +46,15 @@ class ChessApiClient {
         return response.json();
     }
 
+    async tickMatchClock(idMatch, side) {
+        const response = await fetch(
+            `${this.matchBaseUrl}/api/matches/${encodeURIComponent(idMatch)}/tick?side=${encodeURIComponent(side)}`,
+            { method: 'POST' }
+        );
+        if (!response.ok) return null;
+        return response.json();
+    }
+
     async finishMatch(idMatch, winner) {
         const response = await fetch(`${this.matchBaseUrl}/api/matches/finish`, {
             method: 'POST',

@@ -16,6 +16,7 @@ import software.ulpgc.chess.architecture.operations.FinishMatchOperation;
 import software.ulpgc.chess.architecture.operations.GetMatchHistoryOperation;
 import software.ulpgc.chess.architecture.operations.GetMatchOperation;
 import software.ulpgc.chess.architecture.operations.JoinMatchOperation;
+import software.ulpgc.chess.architecture.operations.TickMatchClockOperation;
 import software.ulpgc.chess.infrastructure.adapters.CreateMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.FinishMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.GetMatchEndPoint;
@@ -25,6 +26,7 @@ import software.ulpgc.chess.infrastructure.adapters.HttpPlayerServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.JoinMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.MatchWebSocketNotifier;
 import software.ulpgc.chess.infrastructure.adapters.SqlMatchStore;
+import software.ulpgc.chess.infrastructure.adapters.TickMatchClockEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.WebService;
 import software.ulpgc.chess.infrastructure.dialect.SqliteDialect;
 
@@ -65,6 +67,7 @@ public class Main {
         GetMatchOperation getMatchOperation = new GetMatchOperation(matchStore);
         GetMatchHistoryOperation getMatchHistoryOperation = new GetMatchHistoryOperation(matchStore);
         FinishMatchOperation finishMatchOperation = new FinishMatchOperation(matchStore, matchListener, playerServiceClient);
+        TickMatchClockOperation tickMatchClockOperation = new TickMatchClockOperation(matchStore, matchListener);
 
         String id = args.length > 0 ? args[0] : "ms1";
         String host = args.length > 1 ? args[1] : "localhost";
@@ -77,6 +80,7 @@ public class Main {
             new GetMatchEndPoint(getMatchOperation, gson).execute(app);
             new GetMatchHistoryEndPoint(getMatchHistoryOperation, gson).execute(app);
             new FinishMatchEndPoint(finishMatchOperation, gson).execute(app);
+            new TickMatchClockEndPoint(tickMatchClockOperation, gson).execute(app);
             app.ws("/ws/matches/{id}", ws -> {
                 ws.onConnect(ctx -> {
                     ctx.enableAutomaticPings();

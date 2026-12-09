@@ -325,6 +325,7 @@ class ChessGameClient {
                     this.currentMatch = latestMatch;
                     this.matchInfo.textContent = `Sala: ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
                     if (!this.opponentNickname) this.loadOpponentName(latestMatch);
+                    this.syncClockFromMatch(latestMatch);
                 }
             }
             if (!this.gameId) return;
@@ -378,6 +379,7 @@ class ChessGameClient {
                 this.currentMatch = latestMatch;
                 this.matchInfo.textContent = `Sala: ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
                 if (!this.opponentNickname) this.loadOpponentName(latestMatch);
+                this.syncClockFromMatch(latestMatch);
                 if (latestMatch.status === 'FINISHED') {
                     this.loadPlayerProfile();
                 }
@@ -547,6 +549,10 @@ class ChessGameClient {
             }
             this.applyGameState(result.data);
             this.updateStatusMessage(true, uciMove);
+            if (this.currentMatch && !this.botDifficulty && this.myColor) {
+                const movedSide = this.myColor === 'w' ? 'WHITE' : 'BLACK';
+                this.apiClient.tickMatchClock(this.currentMatch.idMatch, movedSide).catch(() => {});
+            }
             if (this.botDifficulty && !this.isGameOver()) {
                 const botResult = await this.apiClient.playBotMove(this.gameId, this.botDifficulty);
                 if (botResult.ok) {
@@ -599,6 +605,12 @@ class ChessGameClient {
 
     initClockFromMatch(match) {
         if (this.clockTimer) clearInterval(this.clockTimer);
+        this.syncClockFromMatch(match);
+        this.clockTimer = setInterval(() => this.tickClock(), 1000);
+    }
+
+    syncClockFromMatch(match) {
+        if (!match) return;
         this.whiteRemainingMs = match.clock ? match.clock.whiteRemainingMs : 300000;
         this.blackRemainingMs = match.clock ? match.clock.blackRemainingMs : 300000;
         if (match.status === 'PLAYING' && match.clock?.lastTurnStartedAt) {
@@ -610,7 +622,6 @@ class ChessGameClient {
             }
         }
         this.renderClocks();
-        this.clockTimer = setInterval(() => this.tickClock(), 1000);
     }
 
     tickClock() {
