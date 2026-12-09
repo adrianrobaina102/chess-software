@@ -627,12 +627,21 @@ class ChessGameClient {
             const lastFrame = this.frames[this.frames.length - 1];
             const wasAtLive = this.frames.length === 0 || this.viewIndex === this.frames.length - 1;
             if (!lastFrame || lastFrame.fen !== data.fen) {
+                let resolvedUci = uciMove;
+                let resolvedPair = lastMovePair;
+                if (lastFrame && (!resolvedUci || !resolvedPair)) {
+                    const inferred = this.inferMoveFromFens(lastFrame.fen, data.fen);
+                    if (inferred) {
+                        resolvedUci = resolvedUci || inferred.label;
+                        resolvedPair = resolvedPair || inferred.pair;
+                    }
+                }
                 this.frames.push({
                     fen: data.fen,
-                    uci: uciMove || (lastFrame ? '···' : ''),
+                    uci: resolvedUci || (lastFrame ? '···' : ''),
                     status: this.gameStatus,
                     kingSquare: this.checkedKingSquare,
-                    lastMove: lastMovePair
+                    lastMove: resolvedPair
                 });
             }
             if (wasAtLive) {
@@ -1122,6 +1131,39 @@ class ChessGameClient {
             await this.loadPlayerProfile();
             this.gameOverDetail.textContent = this.authUserLabel.textContent || 'Partida finalizada.';
         }
+    }
+
+    inferMoveFromFens(prevFen, nextFen) {
+        if (!prevFen || !nextFen) return null;
+        const prev = this.parseFenToMatrix(prevFen);
+        const next = this.parseFenToMatrix(nextFen);
+        const whiteMoved = prevFen.split(' ')[1] === 'w';
+        const emptied = [];
+        const changedTo = [];
+
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const sq = `${FILES[c]}${8 - r}`;
+                if (prev[r][c] && !next[r][c]) {
+                    emptied.push({ sq, piece: prev[r][c] });
+                } else if (next[r][c] && prev[r][c] !== next[r][c]) {
+                    changedTo.push({ sq, piece: next[r][c] });
+                }
+            }
+        }
+
+        const emptiedSet = new Set(emptied.map(e => e.sq));
+        const toSet = new Set(changedTo.map(e => e.sq));
+        if (emptiedSet.has('e1') && toSet.has('g1')) return { label: 'O-O', pair: ['e1', 'g1'] };
+        if (emptiedSet.has('e1') && toSet.has('c1')) return { label: 'O-O-O', pair: ['e1', 'c1'] };
+        if (emptiedSet.has('e8') && toSet.has('g8')) return { label: 'O-O', pair: ['e8', 'g8'] };
+        if (emptiedSet.has('e8') && toSet.has('c8')) return { label: 'O-O-O', pair: ['e8', 'c8'] };
+
+        if (changedTo.length !== 1 || emptied.length === 0) return null;
+        const toSq = changedTo[0].sq;
+        const isMoverPiece = (p) => whiteMoved ? p === p.toUpperCase() : p === p.toLowerCase();
+        const origin = emptied.find(e => isMoverPiece(e.piece)) || emptied[0];
+        return { label: `${origin.sq}${toSq}`, pair: [origin.sq, toSq] };
     }
 
     parseFenToMatrix(fen) {
