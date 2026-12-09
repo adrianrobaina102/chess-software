@@ -1,5 +1,5 @@
 const PIECE_SYMBOLS = {
-    'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙',
+    'K': '♚', 'Q': '♛', 'R': '♜', 'B': '♝', 'N': '♞', 'P': '♟',
     'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟'
 };
 
@@ -410,7 +410,9 @@ class ChessGameClient {
         const game = await this.apiClient.getGame(match.idGame);
         if (game) {
             this.applyGameState(game);
-            this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
+            this.turnIndicator.textContent = match.status === 'WAITING'
+                ? 'Esperando a que se una un rival...'
+                : `Turno: ${this.currentTurnLabel()}`;
         }
         this.connectGameSocket(match.idGame);
         this.connectMatchSocket(match.idMatch, colorLabel);
@@ -422,8 +424,12 @@ class ChessGameClient {
             if (this.currentMatch?.code) {
                 const latestMatch = await this.apiClient.getMatch(this.currentMatch.code);
                 if (latestMatch) {
+                    const prevStatus = this.currentMatch?.status;
                     this.currentMatch = latestMatch;
                     this.matchInfo.textContent = `Sala ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
+                    if (prevStatus === 'WAITING' && latestMatch.status === 'PLAYING') {
+                        this.turnIndicator.textContent = `¡Rival conectado! Turno: ${this.currentTurnLabel()}`;
+                    }
                     if (!this.opponentNickname) this.loadOpponentName(latestMatch);
                     if (latestMatch.clock?.lastTurnStartedAt !== this.lastSyncedTurnAt) {
                         this.syncClockFromMatch(latestMatch);
@@ -484,8 +490,12 @@ class ChessGameClient {
         this.matchSocket.onmessage = (event) => {
             const latestMatch = JSON.parse(event.data);
             if (latestMatch) {
+                const prevStatus = this.currentMatch?.status;
                 this.currentMatch = latestMatch;
                 this.matchInfo.textContent = `Sala ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
+                if (prevStatus === 'WAITING' && latestMatch.status === 'PLAYING') {
+                    this.turnIndicator.textContent = `¡Rival conectado! Turno: ${this.currentTurnLabel()}`;
+                }
                 if (!this.opponentNickname) this.loadOpponentName(latestMatch);
                 this.syncClockFromMatch(latestMatch);
                 if (latestMatch.status === 'FINISHED') {
@@ -649,6 +659,9 @@ class ChessGameClient {
 
     canCurrentUserMove() {
         if (this.isGameOver() || this.isSpectator || this.matchId === 'replay' || !this.isViewingLive()) {
+            return false;
+        }
+        if (this.currentMatch && this.currentMatch.status !== 'PLAYING') {
             return false;
         }
         if (this.myColor && this.currentTurnSide() !== this.myColor) {
@@ -993,6 +1006,10 @@ class ChessGameClient {
     }
 
     onSquareClicked(squareName, piece) {
+        if (this.currentMatch && this.currentMatch.status === 'WAITING') {
+            this.turnIndicator.textContent = 'Esperando a que se una un rival...';
+            return;
+        }
         if (!this.canCurrentUserMove()) {
             return;
         }
