@@ -18,7 +18,8 @@ public class UpdatePlayerStatsOperation implements Operation<UpdateStatsInput, O
         if (input == null || input.idPlayer() == null || input.idPlayer().isBlank()) return Output.badRequest("Player ID is required");
         if (input.outcome() == null) return Output.badRequest("Outcome is required");
 
-        Optional<Player> found = store.findById(input.idPlayer());
+        Optional<Player> found = store.findById(input.idPlayer())
+                .or(() -> store.findByUserId(input.idPlayer()));
         if (found.isEmpty()) return Output.notFound("Player not found: " + input.idPlayer());
 
         Player updated = found.get().withOutcome(input.outcome());

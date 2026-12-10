@@ -27,6 +27,10 @@ public class HttpPlayerServiceClient implements PlayerServiceClient {
     public void updateStats(String idPlayer, String outcome) {
         try {
             HttpResponse<String> response = client.send(requestWith(idPlayer, outcome), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 404) {
+                System.err.println("Aviso: jugador no encontrado en player-service al actualizar stats: " + idPlayer);
+                return;
+            }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new RuntimeException("Error updating player stats. Status code: " + response.statusCode());
             }

@@ -11,34 +11,33 @@ import java.util.Optional;
 public class SqlUserStore implements UserStore {
     private final Connection connection;
     private final SqlDialect dialect;
-    private final Statement statement;
-    private final PreparedStatement addPersonStatement;
-    private final PreparedStatement loadPersonStatement;
+
     public SqlUserStore(Connection connection, SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
-        this.statement = connection.createStatement();
         this.connection.setAutoCommit(false);
-        this.statement.execute(dialect.createPeopleTable());
+        try (Statement stmt = connection.createStatement()) {
+            stmt.execute(dialect.createPeopleTable());
+        }
         this.connection.commit();
-        this.loadPersonStatement = this.connection.prepareStatement(dialect.loadById());
-        this.addPersonStatement = this.connection.prepareStatement(dialect.addPerson());
     }
 
     @Override
-    public void save(User user) throws SQLException {
-        addPersonStatement.setString(1, user.idUser());
-        addPersonStatement.setString(2, user.username());
-        addPersonStatement.setString(3, user.passwordHash());
-        addPersonStatement.execute();
-        connection.commit();
+    public synchronized void save(User user) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.addPerson())) {
+            ps.setString(1, user.idUser());
+            ps.setString(2, user.username());
+            ps.setString(3, user.passwordHash());
+            ps.executeUpdate();
+            connection.commit();
+        }
     }
 
     @Override
-    public Optional<User> findByUsername(String username) {
-        try {
-            loadPersonStatement.setString(1, username);
-            try (ResultSet rs = loadPersonStatement.executeQuery()) {
+    public synchronized Optional<User> findByUsername(String username) {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.loadById())) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
                 List<User> load = load(rs);
                 return load.isEmpty() ? Optional.empty() : Optional.of(load.getFirst());
             }
@@ -46,45 +45,33 @@ public class SqlUserStore implements UserStore {
             throw new RuntimeException(e);
         }
     }
-    private List<User> findAll() {
-        try (ResultSet resultSet = statement.executeQuery(dialect.loadAll()))
-        {
-            return load(resultSet);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     private List<User> load(ResultSet resultSet) throws SQLException {
         List<User> users = new ArrayList<>();
-        while (resultSet.next())
-        {
+        while (resultSet.next()) {
             users.add(readPerson(resultSet));
         }
         return users;
     }
+
     private User readPerson(ResultSet resultSet) throws SQLException {
-       return new User(
-               resultSet.getString(1),
-               resultSet.getString(2),
-               resultSet.getString(3)
-       );
+        return new User(
+                resultSet.getString(1),
+                resultSet.getString(2),
+                resultSet.getString(3)
+        );
     }
 
     @Override
-    public void close() throws Exception {
+    public synchronized void close() throws Exception {
         try {
-            addPersonStatement.close();
-            loadPersonStatement.close();
-            statement.close();
             connection.close();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
-    public interface SqlDialect
-    {
+    public interface SqlDialect {
         String createPeopleTable();
         String addPerson();
         String loadAll();

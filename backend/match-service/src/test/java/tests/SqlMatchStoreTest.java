@@ -31,6 +31,11 @@ public class SqlMatchStoreTest {
 
             assertThat(store.findById("m-1")).contains(playing);
             assertThat(store.findByCode("ABC123")).contains(playing);
+
+            Match offered = playing.withDrawOfferedBy("p-white");
+            store.save(offered);
+            assertThat(store.findById("m-1")).contains(offered);
+            assertThat(store.findByCode("ABC123")).contains(offered);
         }
     }
 }

@@ -14,37 +14,30 @@ import java.util.Optional;
 public class SqlMatchStore implements MatchStore {
     private final Connection connection;
     private final SqlDialect dialect;
-    private final Statement statement;
-    private final PreparedStatement loadByIdStatement;
-    private final PreparedStatement loadByCodeStatement;
-    private final PreparedStatement loadByPlayerIdStatement;
-    private final PreparedStatement addMatchStatement;
 
     public SqlMatchStore(Connection connection, SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
         this.connection.setAutoCommit(false);
-        this.statement = connection.createStatement();
-        this.statement.execute(dialect.createMatchesTable());
-        ensureDrawColumnExists();
-        this.loadByIdStatement = connection.prepareStatement(dialect.findById());
-        this.loadByCodeStatement = connection.prepareStatement(dialect.findByCode());
-        this.addMatchStatement = connection.prepareStatement(dialect.addMatch());
-        this.loadByPlayerIdStatement = connection.prepareStatement(dialect.findByPlayerId());
+        try (Statement stmt = connection.createStatement()) {
+            stmt.execute(dialect.createMatchesTable());
+            ensureDrawColumnExists(stmt);
+        }
+        this.connection.commit();
     }
 
     @Override
-    public void save(Match match) {
-        try {
-            addMatchStatement.setString(1, match.idMatch());
-            addMatchStatement.setString(2, match.code());
-            addMatchStatement.setString(3, match.idGame());
-            addMatchStatement.setString(4, match.whitePlayerId());
-            addMatchStatement.setString(5, match.blackPlayerId());
-            addMatchStatement.setString(6, String.valueOf(match.status()));
-            saveClock(match.clock());
-            addMatchStatement.setString(10, match.drawOfferedBy());
-            addMatchStatement.executeUpdate();
+    public synchronized void save(Match match) {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.addMatch())) {
+            ps.setString(1, match.idMatch());
+            ps.setString(2, match.code());
+            ps.setString(3, match.idGame());
+            ps.setString(4, match.whitePlayerId());
+            ps.setString(5, match.blackPlayerId());
+            ps.setString(6, String.valueOf(match.status()));
+            saveClock(ps, match.clock());
+            ps.setString(10, match.drawOfferedBy());
+            ps.executeUpdate();
             connection.commit();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -52,10 +45,10 @@ public class SqlMatchStore implements MatchStore {
     }
 
     @Override
-    public Optional<Match> findById(String idMatch) {
-        try {
-            loadByIdStatement.setString(1, idMatch);
-            try (ResultSet resultSet = loadByIdStatement.executeQuery()) {
+    public synchronized Optional<Match> findById(String idMatch) {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.findById())) {
+            ps.setString(1, idMatch);
+            try (ResultSet resultSet = ps.executeQuery()) {
                 return resultSet.next() ? Optional.of(toMatch(resultSet)) : Optional.empty();
             }
         } catch (SQLException e) {
@@ -64,10 +57,10 @@ public class SqlMatchStore implements MatchStore {
     }
 
     @Override
-    public Optional<Match> findByCode(String code) {
-        try {
-            loadByCodeStatement.setString(1, code);
-            try (ResultSet resultSet = loadByCodeStatement.executeQuery()) {
+    public synchronized Optional<Match> findByCode(String code) {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.findByCode())) {
+            ps.setString(1, code);
+            try (ResultSet resultSet = ps.executeQuery()) {
                 return resultSet.next() ? Optional.of(toMatch(resultSet)) : Optional.empty();
             }
         } catch (SQLException e) {
@@ -76,12 +69,12 @@ public class SqlMatchStore implements MatchStore {
     }
 
     @Override
-    public List<Match> findByPlayerId(String playerId) {
-        try {
-            loadByPlayerIdStatement.setString(1, playerId);
-            loadByPlayerIdStatement.setString(2, playerId);
+    public synchronized List<Match> findByPlayerId(String playerId) {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.findByPlayerId())) {
+            ps.setString(1, playerId);
+            ps.setString(2, playerId);
             List<Match> matches = new ArrayList<>();
-            try (ResultSet resultSet = loadByPlayerIdStatement.executeQuery()) {
+            try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
                     matches.add(toMatch(resultSet));
                 }
@@ -93,33 +86,29 @@ public class SqlMatchStore implements MatchStore {
     }
 
     @Override
-    public void close() {
+    public synchronized void close() {
         try {
-            addMatchStatement.close();
-            loadByIdStatement.close();
-            loadByCodeStatement.close();
-            statement.close();
             connection.close();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private void saveClock(MatchClock clock) throws SQLException {
+    private void saveClock(PreparedStatement ps, MatchClock clock) throws SQLException {
         if (clock == null) {
-            addMatchStatement.setNull(7, Types.INTEGER);
-            addMatchStatement.setNull(8, Types.INTEGER);
-            addMatchStatement.setNull(9, Types.VARCHAR);
+            ps.setNull(7, Types.INTEGER);
+            ps.setNull(8, Types.INTEGER);
+            ps.setNull(9, Types.VARCHAR);
             return;
         }
-        addMatchStatement.setLong(7, clock.whiteRemainingMs());
-        addMatchStatement.setLong(8, clock.blackRemainingMs());
-        addMatchStatement.setString(9, clock.lastTurnStartedAt() != null ? clock.lastTurnStartedAt().toString() : null);
+        ps.setLong(7, clock.whiteRemainingMs());
+        ps.setLong(8, clock.blackRemainingMs());
+        ps.setString(9, clock.lastTurnStartedAt() != null ? clock.lastTurnStartedAt().toString() : null);
     }
 
-    private void ensureDrawColumnExists() {
+    private void ensureDrawColumnExists(Statement stmt) {
         try {
-            this.statement.execute("ALTER TABLE matches ADD COLUMN drawOfferedBy TEXT");
+            stmt.execute("ALTER TABLE matches ADD COLUMN drawOfferedBy TEXT");
         } catch (SQLException ignored) {
             // La columna ya existe en tablas nuevas o ya migradas
         }
@@ -144,6 +133,7 @@ public class SqlMatchStore implements MatchStore {
         String startedAt = rs.getString("lastTurnStartedAt");
         return new MatchClock(whiteMs, rs.getLong("blackRemainingMs"), startedAt != null ? Instant.parse(startedAt) : null);
     }
+
     public interface SqlDialect {
         String createMatchesTable();
         String addMatch();

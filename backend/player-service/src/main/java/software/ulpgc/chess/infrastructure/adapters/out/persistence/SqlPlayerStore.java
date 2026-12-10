@@ -7,36 +7,30 @@ import software.ulpgc.chess.architecture.ports.PlayerStore;
 import java.sql.*;
 import java.util.Optional;
 
-public class SqlPlayerStore  implements PlayerStore {
+public class SqlPlayerStore implements PlayerStore {
     private final Connection connection;
     private final SqlDialect dialect;
-    private final Statement statement;
-    private final PreparedStatement addPlayerStatement;
-    private final PreparedStatement loadPlayerByUserIdStatement;
-    private final PreparedStatement loadPlayerByPlayerIdStatement;
 
     public SqlPlayerStore(Connection connection, SqlDialect dialect) throws SQLException {
         this.connection = connection;
         this.dialect = dialect;
         this.connection.setAutoCommit(false);
-        this.statement = connection.createStatement();
-        this.statement.execute(dialect.createPlayersTable());
-        this.addPlayerStatement = connection.prepareStatement(dialect.addPlayer());
-        this.loadPlayerByPlayerIdStatement = connection.prepareStatement(dialect.findByPlayerId());
-        this.loadPlayerByUserIdStatement = connection.prepareStatement(dialect.findByUserId());
+        try (Statement stmt = connection.createStatement()) {
+            stmt.execute(dialect.createPlayersTable());
+        }
+        this.connection.commit();
     }
 
-
     @Override
-    public void save(Player player) {
-        try {
-            addPlayerStatement.setString(1, player.idPlayer());
-            addPlayerStatement.setString(2, player.idUser());
-            addPlayerStatement.setString(3, player.nickname());
-            addPlayerStatement.setInt(4, player.stats().wins());
-            addPlayerStatement.setInt(5, player.stats().losses());
-            addPlayerStatement.setInt(6, player.stats().draws());
-            addPlayerStatement.executeUpdate();
+    public synchronized void save(Player player) {
+        try (PreparedStatement ps = connection.prepareStatement(dialect.addPlayer())) {
+            ps.setString(1, player.idPlayer());
+            ps.setString(2, player.idUser());
+            ps.setString(3, player.nickname());
+            ps.setInt(4, player.stats().wins());
+            ps.setInt(5, player.stats().losses());
+            ps.setInt(6, player.stats().draws());
+            ps.executeUpdate();
             connection.commit();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -44,26 +38,27 @@ public class SqlPlayerStore  implements PlayerStore {
     }
 
     @Override
-    public Optional<Player> findById(String idPlayer) {
-        return findOne(loadPlayerByPlayerIdStatement, idPlayer);
+    public synchronized Optional<Player> findById(String idPlayer) {
+        return findOne(dialect.findByPlayerId(), idPlayer);
     }
 
     @Override
-    public Optional<Player> findByUserId(String idUser) {
-        return findOne(loadPlayerByUserIdStatement, idUser);
+    public synchronized Optional<Player> findByUserId(String idUser) {
+        return findOne(dialect.findByUserId(), idUser);
     }
-    private Optional<Player> findOne(PreparedStatement statement, String id) {
-        try {
-            statement.setString(1, id);
-            try (ResultSet rs = statement.executeQuery()) {
+
+    private Optional<Player> findOne(String sql, String id) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(toPlayer(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
-    private Player toPlayer(ResultSet rs) throws SQLException {
 
+    private Player toPlayer(ResultSet rs) throws SQLException {
         return new Player(
                 rs.getString("id_player"),
                 rs.getString("id_user"),
@@ -77,12 +72,8 @@ public class SqlPlayerStore  implements PlayerStore {
     }
 
     @Override
-    public void close() throws Exception {
+    public synchronized void close() throws Exception {
         try {
-            addPlayerStatement.close();
-            loadPlayerByUserIdStatement.close();
-            loadPlayerByPlayerIdStatement.close();
-            statement.close();
             connection.close();
         } catch (SQLException e) {
             throw new RuntimeException(e);
