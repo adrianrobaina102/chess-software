@@ -126,6 +126,10 @@ class ChessGameClient {
         this.matchCodeInput = document.getElementById('match-code-input');
         this.matchInfo = document.getElementById('match-info');
         this.leaveMatchButton = document.getElementById('leave-match-btn');
+        this.drawButton = document.getElementById('draw-btn');
+        this.drawOfferBanner = document.getElementById('draw-offer-banner');
+        this.acceptDrawButton = document.getElementById('accept-draw-btn');
+        this.rejectDrawButton = document.getElementById('reject-draw-btn');
 
         // Estado
         this.boardOrientation = 'white';
@@ -182,6 +186,9 @@ class ChessGameClient {
 
         this.leaveMatchButton.addEventListener('click', () => this.leaveMatch());
         this.backToLobbyButton.addEventListener('click', () => this.leaveMatch());
+        if (this.drawButton) this.drawButton.addEventListener('click', () => this.offerDraw());
+        if (this.acceptDrawButton) this.acceptDrawButton.addEventListener('click', () => this.respondDraw(true));
+        if (this.rejectDrawButton) this.rejectDrawButton.addEventListener('click', () => this.respondDraw(false));
 
         if (this.renderAuthState()) {
             await this.loadPlayerProfile();
@@ -434,10 +441,8 @@ class ChessGameClient {
                     if (latestMatch.clock?.lastTurnStartedAt !== this.lastSyncedTurnAt) {
                         this.syncClockFromMatch(latestMatch);
                     }
-                    if (latestMatch.status === 'FINISHED' && this.clockTimer) {
-                        clearInterval(this.clockTimer);
-                        this.clockTimer = null;
-                    }
+                    this.handleRemoteMatchFinished(latestMatch);
+                    this.renderDrawOfferState();
                 }
             }
             if (!this.gameId) return;
@@ -498,13 +503,8 @@ class ChessGameClient {
                 }
                 if (!this.opponentNickname) this.loadOpponentName(latestMatch);
                 this.syncClockFromMatch(latestMatch);
-                if (latestMatch.status === 'FINISHED') {
-                    if (this.clockTimer) {
-                        clearInterval(this.clockTimer);
-                        this.clockTimer = null;
-                    }
-                    this.loadPlayerProfile();
-                }
+                this.handleRemoteMatchFinished(latestMatch);
+                this.renderDrawOfferState();
             }
         };
     }
@@ -541,6 +541,8 @@ class ChessGameClient {
         this.selectedSquare = null;
         this.availableMoves.clear();
         this.gameOverBanner.hidden = true;
+        if (this.drawOfferBanner) this.drawOfferBanner.hidden = true;
+        if (this.drawButton) this.drawButton.hidden = true;
         sessionStorage.removeItem('chess.matchColor');
         localStorage.removeItem(GAME_STORAGE_KEY);
         this.matchInfo.textContent = '';
@@ -740,10 +742,92 @@ class ChessGameClient {
         });
     }
 
+    async offerDraw() {
+        const playerId = this.playerId || this.getSessionUserId();
+        if (!this.currentMatch || !playerId) return;
+        const result = await this.apiClient.offerDraw(this.currentMatch.idMatch, playerId);
+        if (!result.ok) {
+            this.turnIndicator.textContent = translateError(result.error);
+            return;
+        }
+        this.currentMatch = result.data;
+        this.turnIndicator.textContent = 'Oferta de tablas enviada al rival';
+        this.renderDrawOfferState();
+    }
+
+    async respondDraw(accept) {
+        const playerId = this.playerId || this.getSessionUserId();
+        if (!this.currentMatch || !playerId) return;
+        const result = await this.apiClient.respondDraw(this.currentMatch.idMatch, playerId, accept);
+        if (!result.ok) {
+            this.turnIndicator.textContent = translateError(result.error);
+            return;
+        }
+        this.currentMatch = result.data;
+        if (accept) {
+            this.handleRemoteMatchFinished(result.data);
+        } else {
+            this.turnIndicator.textContent = `Tablas rechazadas · Turno: ${this.currentTurnLabel()}`;
+        }
+        this.renderDrawOfferState();
+    }
+
+    handleRemoteMatchFinished(latestMatch) {
+        if (!latestMatch || latestMatch.status !== 'FINISHED') return;
+        if (this.clockTimer) {
+            clearInterval(this.clockTimer);
+            this.clockTimer = null;
+        }
+        this.renderClocks();
+        if (!this.matchFinished) {
+            this.matchFinished = true;
+            if (!this.isGameOver()) {
+                this.turnIndicator.textContent = 'Tablas acordadas';
+                this.gameOverTitle.textContent = 'Tablas acordadas';
+                this.gameOverDetail.textContent = 'Ambos jugadores han pactado tablas.';
+                this.gameOverBanner.hidden = false;
+            }
+            this.loadPlayerProfile();
+        }
+    }
+
+    renderDrawOfferState() {
+        if (!this.drawButton || !this.drawOfferBanner) return;
+        const playerId = this.playerId || this.getSessionUserId();
+        const canDraw = Boolean(
+            this.currentMatch &&
+            this.currentMatch.status === 'PLAYING' &&
+            !this.isSpectator &&
+            !this.botDifficulty &&
+            !this.matchFinished
+        );
+        if (!canDraw) {
+            this.drawButton.hidden = true;
+            this.drawOfferBanner.hidden = true;
+            return;
+        }
+        const offeredBy = this.currentMatch.drawOfferedBy;
+        if (offeredBy && offeredBy === playerId) {
+            this.drawButton.hidden = false;
+            this.drawButton.disabled = true;
+            this.drawButton.textContent = 'Tablas ofrecidas...';
+            this.drawOfferBanner.hidden = true;
+        } else if (offeredBy && offeredBy !== playerId) {
+            this.drawButton.hidden = true;
+            this.drawOfferBanner.hidden = false;
+        } else {
+            this.drawButton.hidden = false;
+            this.drawButton.disabled = false;
+            this.drawButton.textContent = '½ Tablas';
+            this.drawOfferBanner.hidden = true;
+        }
+    }
+
     updateUi() {
         this.renderPlayerSlots();
         this.renderMoveList();
         this.renderNavBar();
+        this.renderDrawOfferState();
         this.renderBoard();
     }
 

@@ -68,6 +68,32 @@ class ChessApiClient {
         return { ok: true, data: payload };
     }
 
+    async offerDraw(idMatch, playerId) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches/${encodeURIComponent(idMatch)}/draw/offer`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playerId })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            return { ok: false, error: payload.error || `HTTP ${response.status}` };
+        }
+        return { ok: true, data: payload };
+    }
+
+    async respondDraw(idMatch, playerId, accept) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches/${encodeURIComponent(idMatch)}/draw/respond`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playerId, accept })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            return { ok: false, error: payload.error || `HTTP ${response.status}` };
+        }
+        return { ok: true, data: payload };
+    }
+
     async getPlayerById(idPlayer) {
         const response = await fetch(`${this.playerBaseUrl}/api/players?id=${encodeURIComponent(idPlayer)}`);
         if (response.status === 404 || !response.ok) return null;
