@@ -40,7 +40,9 @@ public class TickMatchClockOperation implements Operation<TickClockInput, Output
             return Output.conflict("Match is not playing or has no clock");
         }
 
-        Match updated = match.withClock(match.clock().tick(input.activeSide(), Instant.now()));
+        Match updated = match
+                .withClock(match.clock().tick(input.activeSide(), Instant.now()))
+                .withDrawOfferedBy(null);
         store.save(updated);
         listener.onMatchUpdated(updated);
         return Output.ok(updated);
