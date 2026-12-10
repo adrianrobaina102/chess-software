@@ -86,20 +86,30 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <div class="control-row">
-                                <select id="time-control-select" class="select-input">
-                                    <option value="THREE_MINUTES">3 min · Blitz</option>
-                                    <option value="FIVE_MINUTES" selected>5 min · Blitz</option>
-                                    <option value="TEN_MINUTES">10 min · Rápida</option>
-                                    <option value="THIRTY_MINUTES">30 min · Clásica</option>
-                                </select>
-                                <button id="create-match-btn" class="btn btn-primary">Crear sala</button>
+                            <div class="lobby-subbox">
+                                <span class="subbox-title">Crear sala nueva (tú eliges reglas)</span>
+                                <div class="control-row">
+                                    <select id="time-control-select" class="select-input" title="Control de tiempo">
+                                        <option value="THREE_MINUTES">3 min · Blitz</option>
+                                        <option value="FIVE_MINUTES" selected>5 min · Blitz</option>
+                                        <option value="TEN_MINUTES">10 min · Rápida</option>
+                                        <option value="THIRTY_MINUTES">30 min · Clásica</option>
+                                    </select>
+                                    <select id="host-color-select" class="select-input" title="Tu color como anfitrión">
+                                        <option value="WHITE" selected>Jugar con Blancas</option>
+                                        <option value="BLACK">Jugar con Negras</option>
+                                        <option value="RANDOM">Color aleatorio</option>
+                                    </select>
+                                </div>
+                                <button id="create-match-btn" class="btn btn-primary btn-block">Crear sala</button>
                             </div>
-                            <div class="divider-label">o entra en una sala existente</div>
-                            <div class="control-row">
-                                <input type="text" id="match-code-input" class="text-input code-input" placeholder="Código (ej. ABC123)" maxlength="8">
-                                <button id="join-match-btn" class="btn btn-secondary">Unirse</button>
-                                <button id="spectate-match-btn" class="btn btn-ghost">Observar</button>
+                            <div class="lobby-subbox">
+                                <span class="subbox-title">Entrar en una sala existente</span>
+                                <div class="control-row">
+                                    <input type="text" id="match-code-input" class="text-input code-input" placeholder="Código (ej. ABC123)" maxlength="8">
+                                    <button id="join-match-btn" class="btn btn-secondary">Unirse</button>
+                                    <button id="spectate-match-btn" class="btn btn-ghost">Observar</button>
+                                </div>
                             </div>
                         </div>
                     </article>
@@ -220,14 +230,6 @@
                             <button id="back-to-lobby-btn" class="btn btn-primary btn-sm">Volver al menú</button>
                         </div>
 
-                        <div id="draw-offer-banner" class="draw-offer-banner" hidden>
-                            <span>Tu rival ofrece tablas</span>
-                            <div class="draw-offer-actions">
-                                <button id="accept-draw-btn" class="btn btn-primary btn-sm">Aceptar</button>
-                                <button id="reject-draw-btn" class="btn btn-ghost btn-sm">Rechazar</button>
-                            </div>
-                        </div>
-
                         <div class="move-history-wrap">
                             <div class="move-history-head">
                                 <span>#</span>
@@ -274,6 +276,17 @@
             </div>
         </section>
     </main>
+
+    <div id="draw-offer-banner" class="promotion-modal" hidden>
+        <div class="promotion-card draw-modal-card">
+            <h3>Solicitud de tablas</h3>
+            <p class="draw-modal-text">Tu rival te ofrece terminar la partida en tablas.</p>
+            <div class="draw-offer-actions">
+                <button id="accept-draw-btn" class="btn btn-primary">Aceptar tablas</button>
+                <button id="reject-draw-btn" class="btn btn-ghost">Rechazar</button>
+            </div>
+        </div>
+    </div>
 
     <div id="promotion-modal" class="promotion-modal" hidden>
         <div class="promotion-card">

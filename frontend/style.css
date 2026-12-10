@@ -410,6 +410,24 @@ body {
     text-align: center;
 }
 
+.lobby-subbox {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.subbox-title {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
 .history-list {
     list-style: none;
     max-height: 150px;
@@ -759,7 +777,18 @@ body {
 
 .draw-offer-actions {
     display: flex;
-    gap: 6px;
+    gap: 10px;
+    justify-content: center;
+}
+
+.draw-modal-card {
+    max-width: 340px;
+}
+
+.draw-modal-text {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.4;
 }
 
 .move-history-wrap {

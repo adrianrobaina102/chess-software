@@ -89,6 +89,7 @@ class ChessGameClient {
 
         // Controles de lobby
         this.timeControlSelect = document.getElementById('time-control-select');
+        this.hostColorSelect = document.getElementById('host-color-select');
         this.botDifficultySelect = document.getElementById('bot-difficulty-select');
         this.playBotButton = document.getElementById('play-bot-btn');
         this.matchHistoryList = document.getElementById('match-history-list');
@@ -352,19 +353,23 @@ class ChessGameClient {
     }
 
     async createMatchRoom() {
+        if (!this.playerId) await this.loadPlayerProfile();
         const playerId = this.playerId || this.getSessionUserId();
         if (!playerId) return;
         this.lobbyMessage.textContent = '';
         const timeControl = this.timeControlSelect ? this.timeControlSelect.value : 'FIVE_MINUTES';
-        const result = await this.apiClient.createMatch(playerId, timeControl);
+        const hostColor = this.hostColorSelect ? this.hostColorSelect.value : 'WHITE';
+        const result = await this.apiClient.createMatch(playerId, timeControl, hostColor);
         if (!result.ok) {
             this.lobbyMessage.textContent = translateError(result.error);
             return;
         }
-        this.enterMatch(result.data, 'w');
+        const myColor = result.data.whitePlayerId === playerId ? 'w' : 'b';
+        this.enterMatch(result.data, myColor);
     }
 
     async joinMatchRoom() {
+        if (!this.playerId) await this.loadPlayerProfile();
         const playerId = this.playerId || this.getSessionUserId();
         const code = this.matchCodeInput.value.trim().toUpperCase();
         if (!playerId || !code) return;
@@ -605,6 +610,8 @@ class ChessGameClient {
 
     logout() {
         localStorage.removeItem(AUTH_STORAGE_KEY);
+        this.playerId = null;
+        this.playerNickname = null;
         this.authMessage.textContent = '';
         this.renderAuthState();
     }
