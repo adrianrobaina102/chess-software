@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.MatchOutcome;
 import software.ulpgc.chess.architecture.model.Player;
 import software.ulpgc.chess.architecture.model.Stats;
-import software.ulpgc.chess.architecture.model.UpdateStatsInput;
+import software.ulpgc.chess.architecture.model.input.UpdateStatsInput;
 import software.ulpgc.chess.architecture.ports.PlayerStore;
 import software.ulpgc.chess.architecture.operations.Output;
 import software.ulpgc.chess.architecture.operations.UpdatePlayerStatsOperation;

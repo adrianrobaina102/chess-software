@@ -1,6 +1,6 @@
 package software.ulpgc.chess.architecture.operations;
 
-import software.ulpgc.chess.architecture.model.CreatePlayerInput;
+import software.ulpgc.chess.architecture.model.input.CreatePlayerInput;
 import software.ulpgc.chess.architecture.model.Player;
 import software.ulpgc.chess.architecture.model.Stats;
 import software.ulpgc.chess.architecture.ports.PlayerStore;

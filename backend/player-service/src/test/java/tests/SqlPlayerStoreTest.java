@@ -4,8 +4,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Player;
 import software.ulpgc.chess.architecture.model.Stats;
-import software.ulpgc.chess.infrastructure.adapters.SqlPlayerStore;
-import software.ulpgc.chess.infrastructure.dialect.SqliteDialect;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqlPlayerStore;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqliteDialect;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

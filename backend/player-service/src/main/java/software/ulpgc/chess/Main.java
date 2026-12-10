@@ -6,12 +6,12 @@ import software.ulpgc.chess.architecture.ports.PlayerStore;
 import software.ulpgc.chess.architecture.operations.CreatePlayerOperation;
 import software.ulpgc.chess.architecture.operations.GetPlayerOperation;
 import software.ulpgc.chess.architecture.operations.UpdatePlayerStatsOperation;
-import software.ulpgc.chess.infrastructure.adapters.CreatePlayerEndPoint;
-import software.ulpgc.chess.infrastructure.adapters.GetPlayerEndPoint;
-import software.ulpgc.chess.infrastructure.adapters.SqlPlayerStore;
-import software.ulpgc.chess.infrastructure.adapters.UpdatePlayerStatsEndPoint;
-import software.ulpgc.chess.infrastructure.adapters.WebService;
-import software.ulpgc.chess.infrastructure.dialect.SqliteDialect;
+import software.ulpgc.chess.infrastructure.adapters.in.rest.CreatePlayerEndPoint;
+import software.ulpgc.chess.infrastructure.adapters.in.rest.GetPlayerEndPoint;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqlPlayerStore;
+import software.ulpgc.chess.infrastructure.adapters.in.rest.UpdatePlayerStatsEndPoint;
+import software.ulpgc.chess.infrastructure.service.WebService;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqliteDialect;
 
 import java.io.File;
 import java.sql.Connection;

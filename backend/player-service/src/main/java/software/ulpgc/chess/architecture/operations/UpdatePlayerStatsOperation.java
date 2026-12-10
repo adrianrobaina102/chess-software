@@ -1,7 +1,7 @@
 package software.ulpgc.chess.architecture.operations;
 
 import software.ulpgc.chess.architecture.model.Player;
-import software.ulpgc.chess.architecture.model.UpdateStatsInput;
+import software.ulpgc.chess.architecture.model.input.UpdateStatsInput;
 import software.ulpgc.chess.architecture.ports.PlayerStore;
 
 import java.util.Optional;

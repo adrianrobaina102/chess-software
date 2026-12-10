@@ -6,9 +6,9 @@ import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.model.MatchClock;
 import software.ulpgc.chess.architecture.model.MatchStatus;
 import software.ulpgc.chess.architecture.model.PlayerColor;
-import software.ulpgc.chess.architecture.model.TickClockInput;
+import software.ulpgc.chess.architecture.model.input.TickClockInput;
 import software.ulpgc.chess.architecture.operations.Output;
-import software.ulpgc.chess.architecture.operations.TickMatchClockOperation;
+import software.ulpgc.chess.architecture.operations.clock.TickMatchClockOperation;
 import software.ulpgc.chess.architecture.ports.MatchStore;
 
 import java.time.Instant;

@@ -2,11 +2,11 @@ package tests;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import software.ulpgc.chess.architecture.model.JoinMatchInput;
+import software.ulpgc.chess.architecture.model.input.JoinMatchInput;
 import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.model.MatchStatus;
 import software.ulpgc.chess.architecture.ports.MatchStore;
-import software.ulpgc.chess.architecture.operations.JoinMatchOperation;
+import software.ulpgc.chess.architecture.operations.match.JoinMatchOperation;
 import software.ulpgc.chess.architecture.operations.Output;
 
 import java.util.HashMap;

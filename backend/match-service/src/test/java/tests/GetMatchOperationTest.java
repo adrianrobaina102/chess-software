@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.model.MatchStatus;
 import software.ulpgc.chess.architecture.ports.MatchStore;
-import software.ulpgc.chess.architecture.operations.GetMatchOperation;
+import software.ulpgc.chess.architecture.operations.match.GetMatchOperation;
 import software.ulpgc.chess.architecture.operations.Output;
 
 import java.util.HashMap;

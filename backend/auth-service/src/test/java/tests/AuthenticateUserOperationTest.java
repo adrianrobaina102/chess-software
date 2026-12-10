@@ -9,8 +9,8 @@ import software.ulpgc.chess.architecture.ports.PasswordHasher;
 import software.ulpgc.chess.architecture.ports.UserStore;
 import software.ulpgc.chess.architecture.operations.AuthenticateUserOperation;
 import software.ulpgc.chess.architecture.operations.Output;
-import software.ulpgc.chess.infrastructure.adapters.HmacTokenProvider;
-import software.ulpgc.chess.infrastructure.adapters.Sha256PasswordHasher;
+import software.ulpgc.chess.infrastructure.adapters.out.security.HmacTokenProvider;
+import software.ulpgc.chess.infrastructure.adapters.out.security.Sha256PasswordHasher;
 
 import java.util.HashMap;
 import java.util.Map;
