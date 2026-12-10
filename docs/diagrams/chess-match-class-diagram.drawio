@@ -199,6 +199,48 @@
           <mxGeometry height="38" width="240" y="36" as="geometry" />
         </mxCell>
 
+        <mxCell id="m-offer-in" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;OfferDrawInput&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="190" x="780" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="m-offer-in-a" parent="m-offer-in" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idMatch: String&lt;div&gt;- playerId: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="190" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-resp-in" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;RespondDrawInput&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108" width="190" x="780" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="m-resp-in-a" parent="m-resp-in" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idMatch: String&lt;div&gt;- playerId: String&lt;/div&gt;&lt;div&gt;- accept: boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="190" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-offer-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="OfferDrawOperation" vertex="1">
+          <mxGeometry height="74" width="260" x="340" y="860" as="geometry" />
+        </mxCell>
+        <mxCell id="m-offer-uc-m" parent="m-offer-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(OfferDrawInput): Output&amp;lt;Match&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m-resp-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="RespondDrawOperation" vertex="1">
+          <mxGeometry height="74" width="260" x="340" y="960" as="geometry" />
+        </mxCell>
+        <mxCell id="m-resp-uc-m" parent="m-resp-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(RespondDrawInput): Output&amp;lt;Match&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-offer" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="OfferDrawEndPoint" vertex="1">
+          <mxGeometry height="74" width="260" x="980" y="860" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-offer-m" parent="ep-offer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="POST /api/matches/{id}/draw/offer" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-resp" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="RespondDrawEndPoint" vertex="1">
+          <mxGeometry height="74" width="260" x="980" y="960" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-resp-m" parent="ep-resp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="POST /api/matches/{id}/draw/respond" vertex="1">
+          <mxGeometry height="38" width="260" y="36" as="geometry" />
+        </mxCell>
+
         <mxCell id="adp-httpp" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="HttpPlayerServiceClient" vertex="1">
           <mxGeometry height="74" width="240" x="660" y="640" as="geometry" />
         </mxCell>
@@ -234,6 +276,13 @@
         <mxCell id="e-t-ms" edge="1" parent="1" source="m-tick-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-t-ml" edge="1" parent="1" source="m-tick-uc" style="endArrow=open;endFill=1;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ep-t" edge="1" parent="1" source="ep-tick" style="endArrow=open;endFill=1;html=1;" target="m-tick-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-o-ms" edge="1" parent="1" source="m-offer-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-o-ml" edge="1" parent="1" source="m-offer-uc" style="endArrow=open;endFill=1;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ep-o" edge="1" parent="1" source="ep-offer" style="endArrow=open;endFill=1;html=1;" target="m-offer-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-r-ms" edge="1" parent="1" source="m-resp-uc" style="endArrow=open;endFill=1;html=1;" target="port-ms"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-r-ml" edge="1" parent="1" source="m-resp-uc" style="endArrow=open;endFill=1;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-r-fin" edge="1" parent="1" source="m-resp-uc" style="endArrow=open;endFill=1;html=1;" target="m-fin-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ep-r" edge="1" parent="1" source="ep-resp" style="endArrow=open;endFill=1;html=1;" target="m-resp-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
