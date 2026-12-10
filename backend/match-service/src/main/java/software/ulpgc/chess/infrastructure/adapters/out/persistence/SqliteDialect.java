@@ -13,23 +13,24 @@ public class SqliteDialect implements SqlMatchStore.SqlDialect {
                 status TEXT NOT NULL,
                 whiteRemainingMs INTEGER,
                 blackRemainingMs INTEGER,
-                lastTurnStartedAt TEXT
+                lastTurnStartedAt TEXT,
+                drawOfferedBy TEXT
             )
             """;
 
     private static final String ADD_MATCH = """
-            INSERT OR REPLACE INTO matches (idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT OR REPLACE INTO matches (idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt, drawOfferedBy)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
     private static final String FIND_BY_ID =
-            "SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt FROM matches WHERE idMatch = ?";
+            "SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt, drawOfferedBy FROM matches WHERE idMatch = ?";
 
     private static final String FIND_BY_CODE =
-            "SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt FROM matches WHERE code = ?";
+            "SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt, drawOfferedBy FROM matches WHERE code = ?";
 
     private static final String FIND_BY_PLAYER_ID = """
-            SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt
+            SELECT idMatch, code, idGame, whitePlayerId, blackPlayerId, status, whiteRemainingMs, blackRemainingMs, lastTurnStartedAt, drawOfferedBy
             FROM matches
             WHERE (whitePlayerId = ? OR blackPlayerId = ?) AND status = 'FINISHED'
             """;

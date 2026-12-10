@@ -17,10 +17,14 @@ import software.ulpgc.chess.architecture.operations.match.GetMatchHistoryOperati
 import software.ulpgc.chess.architecture.operations.match.GetMatchOperation;
 import software.ulpgc.chess.architecture.operations.match.JoinMatchOperation;
 import software.ulpgc.chess.architecture.operations.clock.TickMatchClockOperation;
+import software.ulpgc.chess.architecture.operations.draw.OfferDrawOperation;
+import software.ulpgc.chess.architecture.operations.draw.RespondDrawOperation;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.CreateMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.FinishMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.GetMatchEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.GetMatchHistoryEndPoint;
+import software.ulpgc.chess.infrastructure.adapters.in.rest.OfferDrawEndPoint;
+import software.ulpgc.chess.infrastructure.adapters.in.rest.RespondDrawEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.out.http.HttpGameServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.out.http.HttpPlayerServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.JoinMatchEndPoint;
@@ -68,6 +72,8 @@ public class Main {
         GetMatchHistoryOperation getMatchHistoryOperation = new GetMatchHistoryOperation(matchStore);
         FinishMatchOperation finishMatchOperation = new FinishMatchOperation(matchStore, matchListener, playerServiceClient);
         TickMatchClockOperation tickMatchClockOperation = new TickMatchClockOperation(matchStore, matchListener);
+        OfferDrawOperation offerDrawOperation = new OfferDrawOperation(matchStore, matchListener);
+        RespondDrawOperation respondDrawOperation = new RespondDrawOperation(matchStore, matchListener, finishMatchOperation);
 
         String id = args.length > 0 ? args[0] : "ms1";
         String host = args.length > 1 ? args[1] : "localhost";
@@ -81,6 +87,8 @@ public class Main {
             new GetMatchHistoryEndPoint(getMatchHistoryOperation, gson).execute(app);
             new FinishMatchEndPoint(finishMatchOperation, gson).execute(app);
             new TickMatchClockEndPoint(tickMatchClockOperation, gson).execute(app);
+            new OfferDrawEndPoint(offerDrawOperation, gson).execute(app);
+            new RespondDrawEndPoint(respondDrawOperation, gson).execute(app);
             app.ws("/ws/matches/{id}", ws -> {
                 ws.onConnect(ctx -> {
                     ctx.enableAutomaticPings();

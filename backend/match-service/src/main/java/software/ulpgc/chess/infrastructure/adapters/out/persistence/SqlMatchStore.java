@@ -26,6 +26,7 @@ public class SqlMatchStore implements MatchStore {
         this.connection.setAutoCommit(false);
         this.statement = connection.createStatement();
         this.statement.execute(dialect.createMatchesTable());
+        ensureDrawColumnExists();
         this.loadByIdStatement = connection.prepareStatement(dialect.findById());
         this.loadByCodeStatement = connection.prepareStatement(dialect.findByCode());
         this.addMatchStatement = connection.prepareStatement(dialect.addMatch());
@@ -42,6 +43,7 @@ public class SqlMatchStore implements MatchStore {
             addMatchStatement.setString(5, match.blackPlayerId());
             addMatchStatement.setString(6, String.valueOf(match.status()));
             saveClock(match.clock());
+            addMatchStatement.setString(10, match.drawOfferedBy());
             addMatchStatement.executeUpdate();
             connection.commit();
         } catch (SQLException e) {
@@ -115,6 +117,14 @@ public class SqlMatchStore implements MatchStore {
         addMatchStatement.setString(9, clock.lastTurnStartedAt() != null ? clock.lastTurnStartedAt().toString() : null);
     }
 
+    private void ensureDrawColumnExists() {
+        try {
+            this.statement.execute("ALTER TABLE matches ADD COLUMN drawOfferedBy TEXT");
+        } catch (SQLException ignored) {
+            // La columna ya existe en tablas nuevas o ya migradas
+        }
+    }
+
     private Match toMatch(ResultSet resultSet) throws SQLException {
         return new Match(
                 resultSet.getString("idMatch"),
@@ -123,7 +133,8 @@ public class SqlMatchStore implements MatchStore {
                 resultSet.getString("whitePlayerId"),
                 resultSet.getString("blackPlayerId"),
                 MatchStatus.valueOf(resultSet.getString("status")),
-                readClock(resultSet)
+                readClock(resultSet),
+                resultSet.getString("drawOfferedBy")
         );
     }
 
