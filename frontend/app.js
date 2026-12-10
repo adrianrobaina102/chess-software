@@ -126,6 +126,7 @@ class ChessGameClient {
         this.matchCodeInput = document.getElementById('match-code-input');
         this.matchInfo = document.getElementById('match-info');
         this.leaveMatchButton = document.getElementById('leave-match-btn');
+        this.resignButton = document.getElementById('resign-btn');
         this.drawButton = document.getElementById('draw-btn');
         this.drawOfferBanner = document.getElementById('draw-offer-banner');
         this.acceptDrawButton = document.getElementById('accept-draw-btn');
@@ -186,6 +187,7 @@ class ChessGameClient {
 
         this.leaveMatchButton.addEventListener('click', () => this.leaveMatch());
         this.backToLobbyButton.addEventListener('click', () => this.leaveMatch());
+        if (this.resignButton) this.resignButton.addEventListener('click', () => this.resignMatch());
         if (this.drawButton) this.drawButton.addEventListener('click', () => this.offerDraw());
         if (this.acceptDrawButton) this.acceptDrawButton.addEventListener('click', () => this.respondDraw(true));
         if (this.rejectDrawButton) this.rejectDrawButton.addEventListener('click', () => this.respondDraw(false));
@@ -432,6 +434,7 @@ class ChessGameClient {
                 const latestMatch = await this.apiClient.getMatch(this.currentMatch.code);
                 if (latestMatch) {
                     const prevStatus = this.currentMatch?.status;
+                    const hadDrawOffer = Boolean(this.currentMatch?.drawOfferedBy);
                     this.currentMatch = latestMatch;
                     this.matchInfo.textContent = `Sala ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
                     if (prevStatus === 'WAITING' && latestMatch.status === 'PLAYING') {
@@ -441,7 +444,7 @@ class ChessGameClient {
                     if (latestMatch.clock?.lastTurnStartedAt !== this.lastSyncedTurnAt) {
                         this.syncClockFromMatch(latestMatch);
                     }
-                    this.handleRemoteMatchFinished(latestMatch);
+                    this.handleRemoteMatchFinished(latestMatch, hadDrawOffer);
                     this.renderDrawOfferState();
                 }
             }
@@ -496,6 +499,7 @@ class ChessGameClient {
             const latestMatch = JSON.parse(event.data);
             if (latestMatch) {
                 const prevStatus = this.currentMatch?.status;
+                const hadDrawOffer = Boolean(this.currentMatch?.drawOfferedBy);
                 this.currentMatch = latestMatch;
                 this.matchInfo.textContent = `Sala ${latestMatch.code} (${latestMatch.status}) · Tú: ${colorLabel}`;
                 if (prevStatus === 'WAITING' && latestMatch.status === 'PLAYING') {
@@ -503,7 +507,7 @@ class ChessGameClient {
                 }
                 if (!this.opponentNickname) this.loadOpponentName(latestMatch);
                 this.syncClockFromMatch(latestMatch);
-                this.handleRemoteMatchFinished(latestMatch);
+                this.handleRemoteMatchFinished(latestMatch, hadDrawOffer);
                 this.renderDrawOfferState();
             }
         };
@@ -543,6 +547,7 @@ class ChessGameClient {
         this.gameOverBanner.hidden = true;
         if (this.drawOfferBanner) this.drawOfferBanner.hidden = true;
         if (this.drawButton) this.drawButton.hidden = true;
+        if (this.resignButton) this.resignButton.hidden = true;
         sessionStorage.removeItem('chess.matchColor');
         localStorage.removeItem(GAME_STORAGE_KEY);
         this.matchInfo.textContent = '';
@@ -742,6 +747,34 @@ class ChessGameClient {
         });
     }
 
+    async resignMatch() {
+        const playerId = this.playerId || this.getSessionUserId();
+        if (!this.currentMatch || !playerId || this.matchFinished) return;
+        if (!window.confirm('¿Seguro que quieres rendirte? Perderás la partida.')) return;
+        const opponentId = this.myColor === 'w'
+            ? this.currentMatch.blackPlayerId
+            : this.currentMatch.whitePlayerId;
+        this.matchFinished = true;
+        if (this.clockTimer) {
+            clearInterval(this.clockTimer);
+            this.clockTimer = null;
+        }
+        this.renderClocks();
+        this.turnIndicator.textContent = 'Te has rendido';
+        this.gameOverTitle.textContent = 'Has perdido por rendición';
+        this.gameOverDetail.textContent = 'Actualizando estadísticas...';
+        this.gameOverBanner.hidden = false;
+        this.renderDrawOfferState();
+        try {
+            await this.apiClient.finishMatch(this.currentMatch.idMatch, opponentId);
+            await this.loadPlayerProfile();
+            this.gameOverDetail.textContent = this.authUserLabel.textContent || 'Partida finalizada.';
+        } catch (err) {
+            console.error('Error resigning match:', err);
+            this.gameOverDetail.textContent = 'Partida finalizada.';
+        }
+    }
+
     async offerDraw() {
         const playerId = this.playerId || this.getSessionUserId();
         if (!this.currentMatch || !playerId) return;
@@ -765,14 +798,14 @@ class ChessGameClient {
         }
         this.currentMatch = result.data;
         if (accept) {
-            this.handleRemoteMatchFinished(result.data);
+            this.handleRemoteMatchFinished(result.data, true);
         } else {
             this.turnIndicator.textContent = `Tablas rechazadas · Turno: ${this.currentTurnLabel()}`;
         }
         this.renderDrawOfferState();
     }
 
-    handleRemoteMatchFinished(latestMatch) {
+    handleRemoteMatchFinished(latestMatch, wasDrawOffer = false) {
         if (!latestMatch || latestMatch.status !== 'FINISHED') return;
         if (this.clockTimer) {
             clearInterval(this.clockTimer);
@@ -782,9 +815,19 @@ class ChessGameClient {
         if (!this.matchFinished) {
             this.matchFinished = true;
             if (!this.isGameOver()) {
-                this.turnIndicator.textContent = 'Tablas acordadas';
-                this.gameOverTitle.textContent = 'Tablas acordadas';
-                this.gameOverDetail.textContent = 'Ambos jugadores han pactado tablas.';
+                if (wasDrawOffer) {
+                    this.turnIndicator.textContent = 'Tablas acordadas';
+                    this.gameOverTitle.textContent = 'Tablas acordadas';
+                    this.gameOverDetail.textContent = 'Ambos jugadores han pactado tablas.';
+                } else if (this.isSpectator) {
+                    this.turnIndicator.textContent = 'Partida finalizada';
+                    this.gameOverTitle.textContent = 'Partida finalizada';
+                    this.gameOverDetail.textContent = 'Un jugador se ha rendido o se agotó el tiempo.';
+                } else {
+                    this.turnIndicator.textContent = '¡Tu rival se ha rendido!';
+                    this.gameOverTitle.textContent = '¡Has ganado!';
+                    this.gameOverDetail.textContent = 'Tu rival se ha rendido.';
+                }
                 this.gameOverBanner.hidden = false;
             }
             this.loadPlayerProfile();
@@ -801,6 +844,9 @@ class ChessGameClient {
             !this.botDifficulty &&
             !this.matchFinished
         );
+        if (this.resignButton) {
+            this.resignButton.hidden = !canDraw;
+        }
         if (!canDraw) {
             this.drawButton.hidden = true;
             this.drawOfferBanner.hidden = true;
