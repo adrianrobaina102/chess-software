@@ -67,4 +67,19 @@ public class CreateMatchOperationTest {
         assertThat(operation.execute(null).status()).isEqualTo(400);
         assertThat(operation.execute(new CreateMatchInput(" ", null)).status()).isEqualTo(400);
     }
+
+    @Test
+    @DisplayName("Debe asignar al creador como negras cuando hostColor es BLACK")
+    void shouldAssignHostAsBlackWhenRequested() {
+        Map<String, Match> memory = new HashMap<>();
+        MatchStore store = inMemoryStore(memory);
+        CreateMatchOperation operation = new CreateMatchOperation(store, () -> "game-999", m -> {});
+
+        Output<Match> output = operation.execute(new CreateMatchInput("host-1", TimeControl.FIVE_MINUTES, "BLACK"));
+
+        assertThat(output.status()).isEqualTo(201);
+        assertThat(output.result().whitePlayerId()).isBlank();
+        assertThat(output.result().blackPlayerId()).isEqualTo("host-1");
+        assertThat(output.result().status()).isEqualTo(MatchStatus.WAITING);
+    }
 }

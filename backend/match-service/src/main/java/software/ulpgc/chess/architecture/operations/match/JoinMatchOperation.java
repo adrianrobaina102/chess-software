@@ -14,7 +14,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 
-public class JoinMatchOperation implements Operation<JoinMatchInput, Output<Match>>{
+public class JoinMatchOperation implements Operation<JoinMatchInput, Output<Match>> {
     private final MatchStore store;
     private final MatchListener listener;
 
@@ -47,12 +47,15 @@ public class JoinMatchOperation implements Operation<JoinMatchInput, Output<Matc
         MatchClock startedClock = match.clock() != null
                 ? new MatchClock(match.clock().whiteRemainingMs(), match.clock().blackRemainingMs(), Instant.now())
                 : null;
+        boolean whiteSlotOpen = match.whitePlayerId() == null || match.whitePlayerId().isBlank();
+        String whiteId = whiteSlotOpen ? input.blackPlayerId() : match.whitePlayerId();
+        String blackId = whiteSlotOpen ? match.blackPlayerId() : input.blackPlayerId();
         Match updatedMatch = new Match(
                 match.idMatch(),
                 match.code(),
                 match.idGame(),
-                match.whitePlayerId(),
-                input.blackPlayerId(),
+                whiteId,
+                blackId,
                 MatchStatus.PLAYING,
                 startedClock
         );
@@ -67,14 +70,14 @@ public class JoinMatchOperation implements Operation<JoinMatchInput, Output<Matc
                 && (Objects.equals(playerId, match.whitePlayerId()) || Objects.equals(playerId, match.blackPlayerId()));
     }
 
-    private Optional<Output<Match>> validateJoin(Match match, String blackPlayerId) {
+    private Optional<Output<Match>> validateJoin(Match match, String joiningPlayerId) {
         if (match.status() != MatchStatus.WAITING) {
             return Optional.of(Output.conflict("Match is already full or finished"));
         }
-        if (Objects.equals(blackPlayerId, match.whitePlayerId())) {
+        if (Objects.equals(joiningPlayerId, match.whitePlayerId())
+                || Objects.equals(joiningPlayerId, match.blackPlayerId())) {
             return Optional.of(Output.conflict("You cannot join your own match"));
         }
         return Optional.empty();
     }
-
 }

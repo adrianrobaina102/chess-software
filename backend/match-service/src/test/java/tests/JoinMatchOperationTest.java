@@ -71,4 +71,21 @@ public class JoinMatchOperationTest {
         assertThat(operation.execute(new JoinMatchInput("NOPE", "p-2")).status()).isEqualTo(404);
         assertThat(operation.execute(new JoinMatchInput("FULL01", "p-3")).status()).isEqualTo(409);
     }
+
+    @Test
+    @DisplayName("Debe asignar blancas al rival si el creador eligió negras e impedir unirse a sí mismo")
+    void shouldAssignWhiteWhenHostChoseBlack() {
+        Map<String, Match> memory = new HashMap<>();
+        memory.put("m-2", new Match("m-2", "BLK123", "g-2", "", "host-black", MatchStatus.WAITING));
+        MatchStore store = inMemoryStore(memory);
+        JoinMatchOperation operation = new JoinMatchOperation(store, m -> {});
+
+        assertThat(operation.execute(new JoinMatchInput("BLK123", "host-black")).status()).isEqualTo(409);
+
+        Output<Match> joined = operation.execute(new JoinMatchInput("BLK123", "guest-white"));
+        assertThat(joined.status()).isEqualTo(200);
+        assertThat(joined.result().whitePlayerId()).isEqualTo("guest-white");
+        assertThat(joined.result().blackPlayerId()).isEqualTo("host-black");
+        assertThat(joined.result().status()).isEqualTo(MatchStatus.PLAYING);
+    }
 }

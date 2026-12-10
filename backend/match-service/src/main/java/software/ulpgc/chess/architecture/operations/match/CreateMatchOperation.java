@@ -10,8 +10,8 @@ import software.ulpgc.chess.architecture.ports.GameServiceClient;
 import software.ulpgc.chess.architecture.ports.MatchListener;
 import software.ulpgc.chess.architecture.ports.MatchStore;
 
-import java.time.Instant;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class CreateMatchOperation implements Operation<CreateMatchInput, Output<Match>> {
     private final MatchStore store;
@@ -36,12 +36,13 @@ public class CreateMatchOperation implements Operation<CreateMatchInput, Output<
             code = GameCodeGenerator.generateCode();
         } while (store.findByCode(code).isPresent());
 
+        boolean hostPlaysWhite = resolveHostPlaysWhite(input.hostColor());
         Match match = new Match(
                 idMatch,
                 code,
                 client.createGame(),
-                input.whitePlayerId(),
-                "",
+                hostPlaysWhite ? input.whitePlayerId() : "",
+                hostPlaysWhite ? "" : input.whitePlayerId(),
                 MatchStatus.WAITING,
                 MatchClock.initial(
                         (input.timeControl() == null) ?
@@ -53,5 +54,11 @@ public class CreateMatchOperation implements Operation<CreateMatchInput, Output<
         listener.onMatchUpdated(match);
 
         return Output.created(match);
+    }
+
+    private boolean resolveHostPlaysWhite(String hostColor) {
+        if ("BLACK".equalsIgnoreCase(hostColor)) return false;
+        if ("RANDOM".equalsIgnoreCase(hostColor)) return ThreadLocalRandom.current().nextBoolean();
+        return true;
     }
 }
