@@ -7,13 +7,13 @@
 
         <!-- ==================== MODEL ==================== -->
         <mxCell id="m-match" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;Match&lt;/div&gt;" vertex="1">
-          <mxGeometry height="228" width="230" x="80" y="60" as="geometry" />
+          <mxGeometry height="260" width="240" x="80" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="m-match-a" parent="m-match" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idMatch: String&lt;div&gt;- code: String&lt;/div&gt;&lt;div&gt;- idGame: String&lt;/div&gt;&lt;div&gt;- whitePlayerId: String&lt;/div&gt;&lt;div&gt;- blackPlayerId: String&lt;/div&gt;&lt;div&gt;- status: MatchStatus&lt;/div&gt;&lt;div&gt;- clock: MatchClock&lt;/div&gt;" vertex="1">
-          <mxGeometry height="132" width="230" y="40" as="geometry" />
+        <mxCell id="m-match-a" parent="m-match" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- idMatch: String&lt;div&gt;- code: String&lt;/div&gt;&lt;div&gt;- idGame: String&lt;/div&gt;&lt;div&gt;- whitePlayerId: String&lt;/div&gt;&lt;div&gt;- blackPlayerId: String&lt;/div&gt;&lt;div&gt;- status: MatchStatus&lt;/div&gt;&lt;div&gt;- clock: MatchClock&lt;/div&gt;&lt;div&gt;- drawOfferedBy: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="148" width="240" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="m-match-m" parent="m-match" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ withStatus(MatchStatus): Match&lt;div&gt;+ withClock(MatchClock): Match&lt;/div&gt;" vertex="1">
-          <mxGeometry height="56" width="230" y="172" as="geometry" />
+        <mxCell id="m-match-m" parent="m-match" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ withStatus(MatchStatus): Match&lt;div&gt;+ withClock(MatchClock): Match&lt;/div&gt;&lt;div&gt;+ withDrawOfferedBy(String): Match&lt;/div&gt;" vertex="1">
+          <mxGeometry height="72" width="240" y="188" as="geometry" />
         </mxCell>
 
         <mxCell id="m-clock" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;MatchClock&lt;/div&gt;" vertex="1">
@@ -61,11 +61,18 @@
           <mxGeometry height="60" width="170" y="40" as="geometry" />
         </mxCell>
 
+        <mxCell id="m-create-in" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;CreateMatchInput&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108" width="210" x="340" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="m-create-in-a" parent="m-create-in" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- whitePlayerId: String&lt;div&gt;- timeControl: TimeControl&lt;/div&gt;&lt;div&gt;- hostColor: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="210" y="40" as="geometry" />
+        </mxCell>
+
         <!-- ==================== USECASES ==================== -->
         <mxCell id="m-create-uc" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="CreateMatchOperation" vertex="1">
           <mxGeometry height="74" width="250" x="80" y="290" as="geometry" />
         </mxCell>
-        <mxCell id="m-create-uc-m" parent="m-create-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(whitePlayerId: String): Output&amp;lt;Match&amp;gt;" vertex="1">
+        <mxCell id="m-create-uc-m" parent="m-create-uc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(input: CreateMatchInput): Output&amp;lt;Match&amp;gt;" vertex="1">
           <mxGeometry height="38" width="250" y="36" as="geometry" />
         </mxCell>
 
