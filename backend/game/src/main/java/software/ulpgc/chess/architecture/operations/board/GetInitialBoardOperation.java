@@ -5,8 +5,8 @@ import software.ulpgc.chess.architecture.operations.Operation;
 import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.model.board.Board;
 import software.ulpgc.chess.architecture.model.board.State;
-import software.ulpgc.chess.architecture.ports.out.BoardSerializer;
-import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.BoardSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
 
 public class GetInitialBoardOperation implements Operation<Void, String> {
     private final GamePositionSerializer serializer;

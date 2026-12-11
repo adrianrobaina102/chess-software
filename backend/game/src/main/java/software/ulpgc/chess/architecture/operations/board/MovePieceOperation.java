@@ -10,9 +10,9 @@ import software.ulpgc.chess.architecture.model.board.State;
 import software.ulpgc.chess.architecture.ports.in.BoardDeserializer;
 import software.ulpgc.chess.architecture.ports.in.GamePositionDeserializer;
 import software.ulpgc.chess.architecture.ports.in.MoveDeserializer;
-import software.ulpgc.chess.architecture.ports.out.BoardSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.BoardSerializer;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
-import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
 
 public class MovePieceOperation implements Operation<MovePieceOperation.Input, String> {
 

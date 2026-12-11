@@ -5,9 +5,9 @@ import software.ulpgc.chess.architecture.operations.Operation;
 import software.ulpgc.chess.architecture.domain.CheckDetector;
 import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
 import software.ulpgc.chess.architecture.model.GamePosition;
-import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
-import software.ulpgc.chess.architecture.ports.out.GameStore;
-import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.persistence.GameStore;
+import software.ulpgc.chess.architecture.ports.out.serializers.PositionSerializer;
 
 import java.util.List;
 import java.util.NoSuchElementException;

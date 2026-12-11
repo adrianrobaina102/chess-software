@@ -7,7 +7,7 @@ import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
 import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.ports.in.GamePositionDeserializer;
-import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.PositionSerializer;
 
 public class GetGameStatusOperation implements Operation<String, GetGameStatusOperation.Output> {
     private final GamePositionDeserializer positionDeserializer;

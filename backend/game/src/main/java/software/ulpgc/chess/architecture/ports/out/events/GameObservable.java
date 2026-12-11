@@ -1,4 +1,4 @@
-package software.ulpgc.chess.architecture.ports.out;
+package software.ulpgc.chess.architecture.ports.out.events;
 
 import software.ulpgc.chess.architecture.model.GamePosition;
 

@@ -7,7 +7,7 @@ import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.board.Square;
 import software.ulpgc.chess.architecture.ports.in.GamePositionDeserializer;
 import software.ulpgc.chess.architecture.ports.in.PositionDeserializer;
-import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.PositionSerializer;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
 
 import java.util.List;

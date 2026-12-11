@@ -1,11 +1,11 @@
 package software.ulpgc.chess.architecture.operations.game;
 
-import software.ulpgc.chess.architecture.ports.out.GameObservable;
+import software.ulpgc.chess.architecture.ports.out.events.GameObservable;
 import software.ulpgc.chess.architecture.operations.Operation;
 
 import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.model.GameStatus;
-import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
 
 import java.util.UUID;
 public class CreateGameOperation implements Operation<Void, CreateGameOperation.Output> {

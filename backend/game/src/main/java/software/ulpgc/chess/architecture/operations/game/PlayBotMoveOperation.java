@@ -9,10 +9,10 @@ import software.ulpgc.chess.architecture.model.board.Move;
 import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.bot.BotDifficulty;
 import software.ulpgc.chess.architecture.ports.in.ChessBot;
-import software.ulpgc.chess.architecture.ports.out.GameObservable;
-import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
-import software.ulpgc.chess.architecture.ports.out.GameStore;
-import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.events.GameObservable;
+import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.persistence.GameStore;
+import software.ulpgc.chess.architecture.ports.out.serializers.PositionSerializer;
 import software.ulpgc.chess.architecture.operations.Operation;
 
 import java.util.Map;
