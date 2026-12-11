@@ -447,6 +447,16 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+.history-list li.clickable {
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.history-list li.clickable:hover {
+    background: var(--bg-elevated);
+    border-color: var(--accent);
+}
+
 /* ===== PANTALLA DE JUEGO (2 COLUMNAS SIN SCROLL) ===== */
 .game-screen {
     width: 100%;

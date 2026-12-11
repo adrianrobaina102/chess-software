@@ -27,38 +27,6 @@ function translateError(msg) {
     return msg;
 }
 
-const FAMOUS_GAMES = {
-    opera: {
-        title: 'Ópera de París (1858)',
-        white: 'Paul Morphy',
-        black: 'Duque de Brunswick & Conde Isouard',
-        moves: [
-            'e2e4','e7e5','g1f3','d7d6','d2d4','c8g4','d4e5','g4f3','d1f3','d6e5',
-            'f1c4','g8f6','f3b3','d8e7','b1c3','c7c6','c1g5','b7b5','c3b5','c6b5',
-            'c4b5','b8d7','e1c1','a8d8','d1d7','d8d7','h1d1','e7e6','b5d7','f6d7',
-            'b3b8','d7b8','d1d8'
-        ]
-    },
-    legal: {
-        title: 'Mate de Legal (1750)',
-        white: 'Sire de Légal',
-        black: 'Saint Brie',
-        moves: ['e2e4','e7e5','f1c4','d7d6','g1f3','b8c6','b1c3','c8g4','f3e5','g4d1','c4f7','e8e7','c3d5']
-    },
-    scholar: {
-        title: 'Mate del Pastor (Clásico)',
-        white: 'Blancas',
-        black: 'Negras',
-        moves: ['e2e4','e7e5','f1c4','b8c6','d1h5','g8f6','h5f7']
-    },
-    fools: {
-        title: 'Mate del Loco (4 jugadas)',
-        white: 'Blancas',
-        black: 'Negras',
-        moves: ['f2f3','e7e5','g2g4','d8h4']
-    }
-};
-
 class ChessGameClient {
     constructor(apiClient = new ChessApiClient()) {
         this.apiClient = apiClient;
@@ -161,6 +129,7 @@ class ChessGameClient {
         this.gameStatus = 'Playing';
         this.checkedKingSquare = null;
         this.replayPlayers = null;
+        this.famousGames = [];
 
         this.init();
     }
@@ -196,6 +165,7 @@ class ChessGameClient {
         if (this.renderAuthState()) {
             await this.loadPlayerProfile();
         }
+        await this.loadFamousGames();
     }
 
     flipBoard() {
@@ -230,9 +200,30 @@ class ChessGameClient {
             if (this.userAvatar) this.userAvatar.textContent = (player.nickname || '?')[0];
             this.authUserLabel.textContent =
                 `${player.nickname} · ${stats.wins}V ${stats.losses}D ${stats.draws}E`;
+            if (!this.famousGames.length) {
+                await this.loadFamousGames();
+            }
             await this.loadMatchHistory(player.idPlayer);
         } catch (error) {
             console.warn('player-service no disponible:', error);
+        }
+    }
+
+    async loadFamousGames() {
+        if (!this.famousGameSelect) return;
+        try {
+            const games = await this.apiClient.getFamousGames();
+            if (!Array.isArray(games) || games.length === 0) return;
+            this.famousGames = games;
+            this.famousGameSelect.innerHTML = '';
+            for (const g of games) {
+                const opt = document.createElement('option');
+                opt.value = g.id;
+                opt.textContent = g.title;
+                this.famousGameSelect.appendChild(opt);
+            }
+        } catch (err) {
+            console.warn('Error cargando partidas famosas:', err);
         }
     }
 
@@ -256,11 +247,14 @@ class ChessGameClient {
                     names.set(oppId, opp ? opp.nickname : 'Rival');
                 }
                 const li = document.createElement('li');
+                li.className = 'clickable';
+                li.title = 'Clic para reproducir la partida';
                 const myLabel = this.playerNickname || 'Tú';
                 const oppLabel = names.get(oppId) || 'Rival';
-                li.textContent = isWhite
-                    ? `Sala ${m.code} · ${myLabel} vs ${oppLabel} · ${m.status}`
-                    : `Sala ${m.code} · ${oppLabel} vs ${myLabel} · ${m.status}`;
+                const whiteLabel = isWhite ? myLabel : oppLabel;
+                const blackLabel = isWhite ? oppLabel : myLabel;
+                li.textContent = `Sala ${m.code} · ${whiteLabel} vs ${blackLabel} · ${m.status}`;
+                li.addEventListener('click', () => this.replayHistoryMatch(m, whiteLabel, blackLabel));
                 this.matchHistoryList.appendChild(li);
             }
         } catch (err) {
@@ -268,10 +262,64 @@ class ChessGameClient {
         }
     }
 
+    async replayHistoryMatch(match, whiteLabel, blackLabel) {
+        this.lobbyMessage.textContent = '';
+        try {
+            const game = await this.apiClient.getGame(match.idGame);
+            const moves = game?.moves || [];
+            if (!moves.length) {
+                this.lobbyMessage.textContent = 'Esta partida no tiene jugadas registradas.';
+                return;
+            }
+            await this.openReplay({
+                title: `Historial · Sala ${match.code}`,
+                white: whiteLabel,
+                black: blackLabel,
+                moves
+            });
+        } catch (err) {
+            this.lobbyMessage.textContent = 'No se pudo cargar la partida del historial.';
+        }
+    }
+
     async startFamousReplay() {
-        const key = this.famousGameSelect ? this.famousGameSelect.value : 'opera';
-        const famous = FAMOUS_GAMES[key] || FAMOUS_GAMES.opera;
+        if (!this.famousGames.length) {
+            await this.loadFamousGames();
+        }
+        const key = this.famousGameSelect ? this.famousGameSelect.value : '';
+        const famous = this.famousGames.find(g => g.id === key) || this.famousGames[0];
+        if (!famous) {
+            this.lobbyMessage.textContent = 'No se pudieron cargar las partidas famosas.';
+            return;
+        }
+        await this.openReplay(famous);
+    }
+
+    async buildReplayFrames(moves) {
         const game = await this.apiClient.createGame();
+        const frames = [{
+            fen: game.fen,
+            uci: '',
+            status: game.status || 'Playing',
+            kingSquare: game.kingSquare || null,
+            lastMove: null
+        }];
+        for (const uci of (moves || [])) {
+            const res = await this.apiClient.playMove(game.idGame, uci);
+            if (!res.ok) break;
+            frames.push({
+                fen: res.data.fen,
+                uci,
+                status: res.data.status || 'Playing',
+                kingSquare: res.data.kingSquare || null,
+                lastMove: [uci.slice(0, 2), uci.slice(2, 4)]
+            });
+        }
+        return { idGame: game.idGame, frames };
+    }
+
+    async openReplay({ title, white, black, moves }) {
+        const { idGame, frames } = await this.buildReplayFrames(moves);
         this.currentMatch = null;
         this.isSpectator = false;
         this.opponentNickname = null;
@@ -280,30 +328,13 @@ class ChessGameClient {
         this.matchId = 'replay';
         this.myColor = null;
         this.boardOrientation = 'white';
-        this.gameId = game.idGame;
-        this.replayPlayers = { white: famous.white, black: famous.black };
-        this.frames = [{
-            fen: game.fen,
-            uci: '',
-            status: game.status || 'Playing',
-            kingSquare: game.kingSquare || null,
-            lastMove: null
-        }];
-        for (const uci of famous.moves) {
-            const res = await this.apiClient.playMove(game.idGame, uci);
-            if (!res.ok) break;
-            this.frames.push({
-                fen: res.data.fen,
-                uci,
-                status: res.data.status || 'Playing',
-                kingSquare: res.data.kingSquare || null,
-                lastMove: [uci.slice(0, 2), uci.slice(2, 4)]
-            });
-        }
+        this.gameId = idGame;
+        this.replayPlayers = { white: white || 'Blancas', black: black || 'Negras' };
+        this.frames = frames;
         this.viewIndex = 0;
         this.gameOverBanner.hidden = true;
         this.renderAuthState();
-        this.matchInfo.textContent = `Reproductor · ${famous.title}`;
+        this.matchInfo.textContent = `Reproductor · ${title}`;
         this.goToFrame(0);
     }
 
@@ -423,6 +454,11 @@ class ChessGameClient {
         this.matchInfo.textContent = `Sala ${match.code} (${match.status}) · Tú: ${colorLabel}`;
         const game = await this.apiClient.getGame(match.idGame);
         if (game) {
+            if (Array.isArray(game.moves) && game.moves.length > 0) {
+                const rebuilt = await this.buildReplayFrames(game.moves);
+                this.frames = rebuilt.frames;
+                this.viewIndex = this.frames.length - 1;
+            }
             this.applyGameState(game);
             this.turnIndicator.textContent = match.status === 'WAITING'
                 ? 'Esperando a que se una un rival...'

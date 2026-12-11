@@ -167,6 +167,14 @@ class ChessApiClient {
         return response.json();
     }
 
+    async getFamousGames() {
+        const response = await fetch(`${this.gameBaseUrl}/api/games/famous`);
+        if (!response.ok) {
+            return [];
+        }
+        return response.json();
+    }
+
     async createGame() {
         const response = await fetch(`${this.gameBaseUrl}/api/games`, { method: 'POST' });
         if (!response.ok) {
