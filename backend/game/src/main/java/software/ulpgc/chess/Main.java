@@ -1,8 +1,6 @@
 package software.ulpgc.chess;
 
 import com.google.gson.Gson;
-import io.javalin.Javalin;
-import io.javalin.http.staticfiles.Location;
 import software.ulpgc.chess.architecture.ports.out.*;
 import software.ulpgc.chess.architecture.operations.game.CreateGameOperation;
 import software.ulpgc.chess.architecture.operations.board.GetAvailableMovesOperation;
@@ -17,7 +15,7 @@ import software.ulpgc.chess.architecture.ports.in.MoveDeserializer;
 import software.ulpgc.chess.architecture.ports.in.PositionDeserializer;
 import software.ulpgc.chess.architecture.ports.in.StateDeserializer;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
-import software.ulpgc.chess.infrastructure.adapters.WebService;
+import software.ulpgc.chess.infrastructure.adapters.service.WebService;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.*;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.*;
 import software.ulpgc.chess.infrastructure.adapters.out.AlgebraicPositionSerializer;

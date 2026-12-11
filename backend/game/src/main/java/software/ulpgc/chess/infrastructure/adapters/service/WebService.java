@@ -1,4 +1,4 @@
-package software.ulpgc.chess.infrastructure.adapters;
+package software.ulpgc.chess.infrastructure.adapters.service;
 
 import com.google.gson.Gson;
 import io.javalin.Javalin;

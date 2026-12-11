@@ -52,4 +52,5 @@ public class FileGameStore implements GameStore {
         }
         return directory.toPath().resolve(id + ".fen");
     }
+
 }
