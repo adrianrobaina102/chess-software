@@ -109,8 +109,9 @@ public class PlayMoveOperation implements Operation<PlayMoveOperation.Input, Get
         }
         GamePosition next = position.move(move);
         this.observable.notifyObservers(input.idGame(), next);
+        this.gameStore.appendMove(input.idGame(), input.move());
         return GetGameOperation.toOutput(
-                input.idGame(), next, this.gamePositionSerializer, this.gameStatusEvaluator, this.checkDetector, this.positionSerializer
+                input.idGame(), next, this.gamePositionSerializer, this.gameStatusEvaluator, this.checkDetector, this.positionSerializer, this.gameStore.loadMoves(input.idGame())
         );
     }
     private boolean isLegalMove(GamePosition position, Move move) {

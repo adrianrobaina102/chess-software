@@ -22,7 +22,8 @@ import software.ulpgc.chess.infrastructure.adapters.out.AlgebraicPositionSeriali
 import software.ulpgc.chess.infrastructure.adapters.out.FenBoardSerializer;
 import software.ulpgc.chess.infrastructure.adapters.out.FenGamePositionSerializer;
 import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FileGameStore;
+import software.ulpgc.chess.infrastructure.adapters.dialect.SqliteDialect;
+import software.ulpgc.chess.infrastructure.adapters.persistence.SqlGameStore;
 import software.ulpgc.chess.infrastructure.adapters.out.GameWebSocketNotifier;
 import software.ulpgc.chess.architecture.domain.CheckDetector;
 import software.ulpgc.chess.architecture.domain.ChessMoveValidator;
@@ -37,10 +38,13 @@ import software.ulpgc.chess.infrastructure.adapters.in.rest.PlayBotMoveEndPoint;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.util.Map;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException {
         // 1. Adaptadores compartidos
         BoardSerializer boardSerializer = new FenBoardSerializer();
         BoardDeserializer boardDeserializer = new FenBoardDeserializer();
@@ -55,7 +59,13 @@ public class Main {
         CheckDetector checkDetector = new CheckDetector(pseudoLegalValidator);
         MoveValidator moveValidator = new ChessMoveValidator(pseudoLegalValidator, checkDetector);
         GameStatusEvaluator gameStatusEvaluator = new GameStatusEvaluator(moveValidator, checkDetector);
-        GameStore gameStore = new FileGameStore(new File("games"), gamePositionSerializer, gamePositionDeserializer);
+        String dbPath = System.getenv().getOrDefault("GAME_DB_PATH", "db/sqlite/game.db");
+        File dbFile = new File(dbPath);
+        if (dbFile.getParentFile() != null) {
+            dbFile.getParentFile().mkdirs();
+        }
+        Connection connection = DriverManager.getConnection("jdbc:sqlite:" + dbPath);
+        GameStore gameStore = new SqlGameStore(connection, new SqliteDialect(), gamePositionSerializer, gamePositionDeserializer);
         Gson gson = new Gson();
 
         // 2. Casos de uso (Pure DI)

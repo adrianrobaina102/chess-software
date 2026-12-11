@@ -5,6 +5,7 @@ import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
 import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.model.GameStatus;
 import software.ulpgc.chess.architecture.model.board.Color;
+import software.ulpgc.chess.architecture.model.board.Move;
 import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.bot.BotDifficulty;
 import software.ulpgc.chess.architecture.ports.in.ChessBot;
@@ -16,6 +17,7 @@ import software.ulpgc.chess.architecture.operations.Operation;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 public class PlayBotMoveOperation implements Operation<PlayBotMoveOperation.Input, GetGameOperation.Output> {
     public record Input(String idGame, BotDifficulty difficulty) {}
@@ -56,17 +58,24 @@ public class PlayBotMoveOperation implements Operation<PlayBotMoveOperation.Inpu
 
         BotDifficulty difficulty = input.difficulty() != null ? input.difficulty() : BotDifficulty.MEDIUM;
         ChessBot bot = bots.getOrDefault(difficulty, bots.get(BotDifficulty.MEDIUM));
-        GamePosition next = bot.chooseMove(position).map(position::move).orElse(position);
+        Optional<Move> chosenMove = bot.chooseMove(position);
+        GamePosition next = chosenMove.map(position::move).orElse(position);
 
         store.save(input.idGame(), next);
+        chosenMove.ifPresent(move -> store.appendMove(input.idGame(), toUci(move)));
         observable.notifyObservers(input.idGame(), next);
         return buildOutput(input.idGame(), next);
+    }
+
+    private String toUci(Move move) {
+        String base = positionSerializer.serialize(move.from()) + positionSerializer.serialize(move.to());
+        return move.promotion() != null ? base + Character.toLowerCase(move.promotion().symbol()) : base;
     }
 
     private GetGameOperation.Output buildOutput(String idGame, GamePosition position) {
         GameStatus status = statusEvaluator.evaluate(position);
         String kingSquare = resolveKingSquare(position, status);
-        return new GetGameOperation.Output(idGame, serializer.serialize(position), status.name(), kingSquare);
+        return new GetGameOperation.Output(idGame, serializer.serialize(position), status.name(), kingSquare, store.loadMoves(idGame));
     }
 
     private String resolveKingSquare(GamePosition position, GameStatus status) {

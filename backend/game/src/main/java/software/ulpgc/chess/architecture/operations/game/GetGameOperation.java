@@ -9,6 +9,7 @@ import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
 import software.ulpgc.chess.architecture.ports.out.GameStore;
 import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
@@ -65,15 +66,24 @@ public class GetGameOperation implements Operation<String, GetGameOperation.Outp
             );
         }
     }
-    public record Output(String idGame, String fen, String status, String kingSquare ) {}
+    public record Output(String idGame, String fen, String status, String kingSquare, List<String> moves) {
+        public Output(String idGame, String fen, String status, String kingSquare) {
+            this(idGame, fen, status, kingSquare, List.of());
+        }
+    }
     @Override
     public Output execute(String idGame) {
         return gameStore.load(idGame).map(gamePosition -> buildOutput(idGame, gamePosition)).orElseThrow(() -> new NoSuchElementException("Partida no encontrada: " + idGame));
     }
     private Output buildOutput(String idGame, GamePosition position) {
-        return toOutput(idGame, position, this.gamePositionserializer, this.gameStatusEvaluator, this.checkDetector, this.positionSerializer);
+        return toOutput(idGame,
+                position,
+                this.gamePositionserializer,
+                this.gameStatusEvaluator,
+                this.checkDetector,
+                this.positionSerializer,
+                this.gameStore.loadMoves(idGame));
     }
-
     static Output toOutput(
             String idGame,
             GamePosition position,
@@ -81,11 +91,21 @@ public class GetGameOperation implements Operation<String, GetGameOperation.Outp
             GameStatusEvaluator gameStatusEvaluator,
             CheckDetector detector,
             PositionSerializer positionSerializer) {
+        return toOutput(idGame, position, serializer, gameStatusEvaluator, detector, positionSerializer, List.of());
+    }
+    static Output toOutput(
+            String idGame,
+            GamePosition position,
+            GamePositionSerializer serializer,
+            GameStatusEvaluator gameStatusEvaluator,
+            CheckDetector detector,
+            PositionSerializer positionSerializer,
+            List<String> moves) {
         String status = gameStatusEvaluator.evaluate(position).name();
         String fen = serializer.serialize(position);
         String kingSquare = detector.findKingSquare(position.board(), position.state().side())
                 .map(positionSerializer::serialize)
                 .orElse("");
-        return new Output(idGame, fen, status, kingSquare);
+        return new Output(idGame, fen, status, kingSquare, moves != null ? List.copyOf(moves) : List.of());
     }
 }
