@@ -5,6 +5,7 @@ import software.ulpgc.chess.architecture.ports.out.serializers.*;
 import software.ulpgc.chess.architecture.ports.out.persistence.*;
 import software.ulpgc.chess.architecture.ports.out.events.*;
 import software.ulpgc.chess.architecture.operations.game.CreateGameOperation;
+import software.ulpgc.chess.architecture.operations.game.GetFamousGamesOperation;
 import software.ulpgc.chess.architecture.operations.board.GetAvailableMovesOperation;
 import software.ulpgc.chess.architecture.operations.board.GetGameStatusOperation;
 import software.ulpgc.chess.architecture.operations.game.GetGameOperation;
@@ -25,6 +26,7 @@ import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenBoardSeri
 import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenGamePositionSerializer;
 import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
 import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqliteDialect;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.JsonFamousGamesProvider;
 import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqlGameStore;
 import software.ulpgc.chess.infrastructure.adapters.out.ws.GameWebSocketNotifier;
 import software.ulpgc.chess.architecture.domain.CheckDetector;
@@ -129,6 +131,8 @@ public class Main {
         GetGameStatusOperation getGameStatusOperation = new GetGameStatusOperation(
                 gamePositionDeserializer, gameStatusEvaluator, checkDetector, positionSerializer
         );
+        FamousGamesProvider famousGamesProvider = new JsonFamousGamesProvider(gson, "/famous-games.json");
+        GetFamousGamesOperation getFamousGamesOperation = new GetFamousGamesOperation(famousGamesProvider);
 
         String id = args.length > 0 ? args[0] : "g1";
         String host = args.length > 1 ? args[1] : "localhost";
@@ -142,6 +146,7 @@ public class Main {
             new GetAvailableMovesEndPoint(getAvailableMovesOperation, gson).execute(app);
             new GetGameStatusEndPoint(gson, getGameStatusOperation).execute(app);
             new CreateGameEndPoint(gson, createGameOperation).execute(app);
+            new GetFamousGamesEndPoint(getFamousGamesOperation, gson).execute(app);
             new GetGameEndPoint(gson, getGameOperation).execute(app);
             new PlayBotMoveEndPoint(gson, playBotMoveOperation).execute(app);
             new UpdateGameEndPoint(gson, playMoveOperation).execute(app);
