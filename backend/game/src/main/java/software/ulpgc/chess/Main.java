@@ -137,37 +137,14 @@ public class Main {
 
         new WebService("game_v1", id, host, port, consul, app -> {
             // 4. Endpoints
-            app.get("/api/board/initial", context -> {
-                new GetInitialBoardEndPoint(getInitialBoardOperation, context).execute();
-            });
-
-            app.get("/api/board/move", context -> {
-                new MovePieceEndPoint(movePieceOperation, context).execute();
-            });
-
-            app.get("/api/board/moves", context -> {
-                new GetAvailableMovesEndPoint(getAvailableMovesOperation, context, gson).execute();
-            });
-
-            app.get("/api/board/status", context -> {
-                new GetGameStatusEndPoint(gson, getGameStatusOperation, context).execute();
-            });
-
-            app.post("/api/games", context -> {
-                new CreateGameEndPoint(gson, context, createGameOperation).execute();
-            });
-
-            app.get("/api/games", context -> {
-                new GetGameEndPoint(gson, context, getGameOperation).execute();
-            });
-
-            app.post("/api/games/bot-move", context -> {
-                new PlayBotMoveEndPoint(gson, context, playBotMoveOperation).execute();
-            });
-
-            app.put("/api/games", context -> {
-                new UpdateGameEndPoint(gson, context, playMoveOperation).execute();
-            });
+            new GetInitialBoardEndPoint(getInitialBoardOperation).execute(app);
+            new MovePieceEndPoint(movePieceOperation).execute(app);
+            new GetAvailableMovesEndPoint(getAvailableMovesOperation, gson).execute(app);
+            new GetGameStatusEndPoint(gson, getGameStatusOperation).execute(app);
+            new CreateGameEndPoint(gson, createGameOperation).execute(app);
+            new GetGameEndPoint(gson, getGameOperation).execute(app);
+            new PlayBotMoveEndPoint(gson, playBotMoveOperation).execute(app);
+            new UpdateGameEndPoint(gson, playMoveOperation).execute(app);
 
             app.ws("/ws/games/{id}", ws -> {
                 ws.onConnect(ctx -> {

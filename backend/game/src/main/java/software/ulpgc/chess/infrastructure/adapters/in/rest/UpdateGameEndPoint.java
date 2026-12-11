@@ -1,47 +1,46 @@
 package software.ulpgc.chess.infrastructure.adapters.in.rest;
 
 import com.google.gson.Gson;
+import io.javalin.Javalin;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.operations.game.PlayMoveOperation;
 
-import java.util.Map;
 import java.util.NoSuchElementException;
 
-public class UpdateGameEndPoint implements EndPoint{
+public class UpdateGameEndPoint implements EndPoint {
     private final Gson gson;
-    private final Context context;
     private final PlayMoveOperation operation;
 
-    public UpdateGameEndPoint(Gson gson, Context context, PlayMoveOperation operation) {
+    public UpdateGameEndPoint(Gson gson, PlayMoveOperation operation) {
         this.gson = gson;
-        this.context = context;
         this.operation = operation;
     }
 
     @Override
-    public void execute() {
+    public void execute(Javalin app) {
+        app.put("/api/games", this::handle);
+    }
+
+    private void handle(Context context) {
         String id = context.queryParam("id");
         String move = context.queryParam("move");
-        if (isMissing("id", id) || isMissing("move", move)) {
+        if (isMissing(context, "id", id) || isMissing(context, "move", move)) {
             return;
         }
         try {
             context.status(200).contentType("application/json").result(gson.toJson(operation.execute(new PlayMoveOperation.Input(id, move))));
         } catch (NoSuchElementException e) {
-            sendError(404, e.getMessage());
+            sendError(context, gson, 404, e.getMessage());
         } catch (IllegalArgumentException e) {
-            sendError(400, e.getMessage());
+            sendError(context, gson, 400, e.getMessage());
         }
     }
 
-    private boolean isMissing(String name, String value) {
+    private boolean isMissing(Context context, String name, String value) {
         if (value == null || value.isBlank()) {
-            sendError(400, "Missing required query parameter: " + name);
+            sendError(context, gson, 400, "Missing required query parameter: " + name);
             return true;
         }
         return false;
-    }
-    private void sendError(int status, String message) {
-        context.status(status).contentType("application/json").result(gson.toJson(Map.of("error", message)));
     }
 }
