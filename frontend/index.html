@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chess Software — ULPGC</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23161512'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23739552'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -125,17 +126,17 @@
                             </span>
                             <div>
                                 <h3>Jugar contra el Bot</h3>
-                                <p>Entrena sin reloj contra 5 niveles de motor</p>
+                                <p>Entrena sin reloj en 5 niveles de dificultad</p>
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="control-row">
                                 <select id="bot-difficulty-select" class="select-input">
-                                    <option value="VERY_EASY">Muy fácil (Aleatorio)</option>
+                                    <option value="VERY_EASY">Principiante</option>
                                     <option value="EASY">Fácil</option>
-                                    <option value="MEDIUM" selected>Medio (Greedy)</option>
-                                    <option value="HARD">Difícil (Minimax)</option>
-                                    <option value="VERY_HARD">Muy difícil (Profundo)</option>
+                                    <option value="MEDIUM" selected>Intermedio</option>
+                                    <option value="HARD">Difícil</option>
+                                    <option value="VERY_HARD">Maestro</option>
                                 </select>
                                 <button id="play-bot-btn" class="btn btn-primary">Jugar vs Bot</button>
                             </div>
@@ -179,7 +180,7 @@
                             </span>
                             <div>
                                 <h3>Historial de Partidas</h3>
-                                <p>Tus últimas partidas registradas</p>
+                                <p>Haz clic en una partida para reproducirla</p>
                             </div>
                         </div>
                         <div class="card-body">
@@ -218,7 +219,10 @@
                     <!-- CENTRO: Estado + Banner + Lista de movimientos 2 columnas -->
                     <div class="panel-center">
                         <div class="match-status-bar">
-                            <span id="match-info" class="match-info"></span>
+                            <div class="match-info-row">
+                                <span id="match-info" class="match-info"></span>
+                                <button id="copy-code-btn" class="btn-copy" hidden title="Copiar código de sala">Copiar código</button>
+                            </div>
                             <span id="turn-indicator" class="turn-indicator">Turno: Blancas</span>
                         </div>
 
@@ -255,7 +259,6 @@
                             <button id="draw-btn" class="btn btn-secondary btn-sm" hidden>½ Tablas</button>
                             <button id="resign-btn" class="btn btn-danger btn-sm" hidden>⚑ Rendirse</button>
                             <button id="leave-match-btn" class="btn btn-ghost btn-sm">Salir</button>
-                            <button id="reset-btn" class="btn btn-ghost btn-sm" hidden>Reiniciar</button>
                         </div>
 
                         <div class="player-slot player-slot-bottom">
@@ -292,10 +295,10 @@
         <div class="promotion-card">
             <h3>Elige pieza de coronación</h3>
             <div class="promotion-options">
-                <button class="btn promotion-btn" data-piece="q" title="Reina">♕</button>
-                <button class="btn promotion-btn" data-piece="r" title="Torre">♖</button>
-                <button class="btn promotion-btn" data-piece="b" title="Alfil">♗</button>
-                <button class="btn promotion-btn" data-piece="n" title="Caballo">♘</button>
+                <button class="btn promotion-btn" data-piece="q" title="Dama">♛</button>
+                <button class="btn promotion-btn" data-piece="r" title="Torre">♜</button>
+                <button class="btn promotion-btn" data-piece="b" title="Alfil">♝</button>
+                <button class="btn promotion-btn" data-piece="n" title="Caballo">♞</button>
             </div>
         </div>
     </div>
