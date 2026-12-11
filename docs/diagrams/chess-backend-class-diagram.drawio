@@ -734,6 +734,45 @@
 
         <mxCell id="e-sqlgs-gs" edge="1" parent="1" source="out-sqlgs" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-gs"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-sqlgs-d" edge="1" parent="1" source="out-sqlgs" style="endArrow=open;endFill=1;html=1;" target="out-sqlgd"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="m-famous" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Record&amp;gt;&amp;gt;&lt;div&gt;FamousGame&lt;/div&gt;" vertex="1">
+          <mxGeometry height="126" width="190" x="1420" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="m-famous-a" parent="m-famous" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: String&lt;div&gt;- title: String&lt;/div&gt;&lt;div&gt;- white: String&lt;/div&gt;&lt;div&gt;- black: String&lt;/div&gt;&lt;div&gt;- moves: List&amp;lt;String&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="86" width="190" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="port-fgp" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;FamousGamesProvider&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="230" x="1660" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="port-fgp-m" parent="port-fgp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ loadAll(): List&amp;lt;FamousGame&amp;gt;" vertex="1">
+          <mxGeometry height="44" width="230" y="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="out-jfgp" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="JsonFamousGamesProvider" vertex="1">
+          <mxGeometry height="74" width="230" x="1660" y="1120" as="geometry" />
+        </mxCell>
+        <mxCell id="out-jfgp-m" parent="out-jfgp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ loadAll(): List&amp;lt;FamousGame&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="230" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc-fg" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GetFamousGamesOperation" vertex="1">
+          <mxGeometry height="74" width="230" x="1660" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-fg-m" parent="uc-fg" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ execute(Void): List&amp;lt;FamousGame&amp;gt;" vertex="1">
+          <mxGeometry height="38" width="230" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ep-fg" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GetFamousGamesEndPoint" vertex="1">
+          <mxGeometry height="74" width="230" x="1950" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-fg-m" parent="ep-fg" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="GET /api/games/famous" vertex="1">
+          <mxGeometry height="38" width="230" y="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-jfgp-fgp" edge="1" parent="1" source="out-jfgp" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-fgp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ucfg-fgp" edge="1" parent="1" source="uc-fg" style="endArrow=open;endFill=1;html=1;" target="port-fgp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-epfg-ucfg" edge="1" parent="1" source="ep-fg" style="endArrow=open;endFill=1;html=1;" target="uc-fg"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
