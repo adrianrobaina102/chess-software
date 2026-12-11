@@ -17,7 +17,9 @@ services:
     working_dir: /app
     volumes:
       - ./:/app
-      - ./games:/app/games
+      - ./db/sqlite:/app/db/sqlite
+    environment:
+      - GAME_DB_PATH=/app/db/sqlite/game.db
     ports:
       - "7070:7070"
     command: mvn -f backend/game/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
