@@ -115,6 +115,8 @@ class ChessGameClient {
         this.playerId = null;
         this.playerNickname = null;
         this.opponentNickname = null;
+        this.whitePlayerNickname = null;
+        this.blackPlayerNickname = null;
         this.currentMatch = null;
         this.isSpectator = false;
         this.botDifficulty = null;
@@ -154,6 +156,15 @@ class ChessGameClient {
         this.navNextButton.addEventListener('click', () => this.goToFrame(this.viewIndex + 1));
         this.navLastButton.addEventListener('click', () => this.goToFrame(this.frames.length - 1));
         this.flipBoardButton.addEventListener('click', () => this.flipBoard());
+        window.addEventListener('keydown', (e) => {
+            if (this.gameScreen.hidden) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); this.goToFrame(this.viewIndex - 1); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); this.goToFrame(this.viewIndex + 1); }
+            else if (e.key === 'Home') { e.preventDefault(); this.goToFrame(0); }
+            else if (e.key === 'End') { e.preventDefault(); this.goToFrame(this.frames.length - 1); }
+        });
 
         this.leaveMatchButton.addEventListener('click', () => this.leaveMatch());
         this.backToLobbyButton.addEventListener('click', () => this.leaveMatch());
@@ -323,6 +334,8 @@ class ChessGameClient {
         this.currentMatch = null;
         this.isSpectator = false;
         this.opponentNickname = null;
+        this.whitePlayerNickname = null;
+        this.blackPlayerNickname = null;
         this.botDifficulty = null;
         this.matchFinished = false;
         this.matchId = 'replay';
@@ -332,8 +345,13 @@ class ChessGameClient {
         this.replayPlayers = { white: white || 'Blancas', black: black || 'Negras' };
         this.frames = frames;
         this.viewIndex = 0;
+        this.selectedSquare = null;
+        this.availableMoves.clear();
         this.gameOverBanner.hidden = true;
+        if (this.promotionModal) this.promotionModal.hidden = true;
         this.renderAuthState();
+        this.renderClocks();
+        this.renderDrawOfferState();
         this.matchInfo.textContent = `Reproductor · ${title}`;
         this.goToFrame(0);
     }
@@ -348,6 +366,8 @@ class ChessGameClient {
         this.checkedKingSquare = (this.gameStatus === 'Check' || this.gameStatus === 'Checkmate')
             ? (frame.kingSquare || null)
             : null;
+        this.selectedSquare = null;
+        this.availableMoves.clear();
         this.renderPlayerSlots();
         this.renderMoveList();
         this.renderNavBar();
@@ -356,6 +376,12 @@ class ChessGameClient {
         if (this.matchId === 'replay') {
             const statusSuffix = frame.status === 'Checkmate' ? ' · ¡Jaque mate!' : (frame.status === 'Check' ? ' · ¡Jaque!' : '');
             this.turnIndicator.textContent = `Jugada ${clamped} de ${this.frames.length - 1}${statusSuffix}`;
+        } else if (!this.isViewingLive()) {
+            this.turnIndicator.textContent = `Revisando jugada ${clamped} de ${this.frames.length - 1} · pulsa >| para volver`;
+        } else if (this.currentMatch && this.currentMatch.status === 'WAITING') {
+            this.turnIndicator.textContent = 'Esperando a que se una un rival...';
+        } else {
+            this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
         }
     }
 
@@ -376,8 +402,13 @@ class ChessGameClient {
         this.gameId = game.idGame;
         this.frames = [];
         this.viewIndex = 0;
+        this.selectedSquare = null;
+        this.availableMoves.clear();
         this.gameOverBanner.hidden = true;
+        if (this.promotionModal) this.promotionModal.hidden = true;
         this.renderAuthState();
+        this.renderClocks();
+        this.renderDrawOfferState();
         this.matchInfo.textContent = `Bot (${this.botDifficulty}) · Tú: Blancas`;
         this.applyGameState(game);
         this.turnIndicator.textContent = `Turno: ${this.currentTurnLabel()}`;
@@ -575,6 +606,8 @@ class ChessGameClient {
         this.currentMatch = null;
         this.isSpectator = false;
         this.opponentNickname = null;
+        this.whitePlayerNickname = null;
+        this.blackPlayerNickname = null;
         this.botDifficulty = null;
         this.matchFinished = false;
         this.matchId = null;
@@ -667,15 +700,15 @@ class ChessGameClient {
 
     applyGameState(data, uciMove = null, lastMovePair = null) {
         this.gameId = data.idGame || this.gameId;
-        this.currentFen = data.fen;
-        this.gameStatus = data.status || 'Playing';
-        this.checkedKingSquare = (this.gameStatus === 'Check' || this.gameStatus === 'Checkmate')
+        const incomingStatus = data.status || 'Playing';
+        const incomingKingSquare = (incomingStatus === 'Check' || incomingStatus === 'Checkmate')
             ? (data.kingSquare || null)
             : null;
 
+        let wasAtLive = true;
         if (this.matchId !== 'replay') {
             const lastFrame = this.frames[this.frames.length - 1];
-            const wasAtLive = this.frames.length === 0 || this.viewIndex === this.frames.length - 1;
+            wasAtLive = this.frames.length === 0 || this.viewIndex === this.frames.length - 1;
             if (!lastFrame || lastFrame.fen !== data.fen) {
                 let resolvedUci = uciMove;
                 let resolvedPair = lastMovePair;
@@ -689,8 +722,8 @@ class ChessGameClient {
                 this.frames.push({
                     fen: data.fen,
                     uci: resolvedUci || (lastFrame ? '···' : ''),
-                    status: this.gameStatus,
-                    kingSquare: this.checkedKingSquare,
+                    status: incomingStatus,
+                    kingSquare: incomingKingSquare,
                     lastMove: resolvedPair
                 });
             }
@@ -698,6 +731,11 @@ class ChessGameClient {
                 this.viewIndex = this.frames.length - 1;
             }
         }
+
+        const activeFrame = this.frames[this.viewIndex];
+        this.currentFen = activeFrame ? activeFrame.fen : data.fen;
+        this.gameStatus = activeFrame ? activeFrame.status : incomingStatus;
+        this.checkedKingSquare = activeFrame ? activeFrame.kingSquare : incomingKingSquare;
 
         this.selectedSquare = null;
         this.availableMoves.clear();
@@ -754,12 +792,13 @@ class ChessGameClient {
             if (this.botDifficulty && !this.isGameOver()) {
                 const botResult = await this.apiClient.playBotMove(this.gameId, this.botDifficulty);
                 if (botResult.ok) {
-                    const botUci = botResult.data.lastMove || 'Bot';
-                    const botPair = botUci.length >= 4 && botUci !== 'Bot'
+                    const botMoves = botResult.data.moves;
+                    const botUci = (Array.isArray(botMoves) && botMoves.length) ? botMoves[botMoves.length - 1] : null;
+                    const botPair = botUci && botUci.length >= 4
                         ? [botUci.slice(0, 2), botUci.slice(2, 4)]
                         : null;
                     this.applyGameState(botResult.data, botUci, botPair);
-                    this.updateStatusMessage(true, 'Bot');
+                    this.updateStatusMessage(true, botUci || 'Bot');
                 }
             }
         } catch (error) {
@@ -971,17 +1010,30 @@ class ChessGameClient {
 
             this.moveListEl.appendChild(row);
         }
-        this.moveListEl.scrollTop = this.moveListEl.scrollHeight;
+        if (this.viewIndex <= 0) {
+            this.moveListEl.scrollTop = 0;
+        } else {
+            const activeCell = this.moveListEl.querySelector('.move-cell.active');
+            if (activeCell) {
+                activeCell.scrollIntoView({ block: 'nearest' });
+            }
+        }
     }
 
     async loadOpponentName(match) {
-        const oppId = this.myColor === 'w' ? match.blackPlayerId : match.whitePlayerId;
-        if (!oppId) return;
-        const opp = await this.apiClient.getPlayerById(oppId);
-        if (opp && opp.nickname) {
-            this.opponentNickname = opp.nickname;
-            this.renderPlayerSlots();
+        if (!match) return;
+        const [whitePlayer, blackPlayer] = await Promise.all([
+            match.whitePlayerId ? this.apiClient.getPlayerById(match.whitePlayerId) : null,
+            match.blackPlayerId ? this.apiClient.getPlayerById(match.blackPlayerId) : null
+        ]);
+        if (whitePlayer?.nickname) this.whitePlayerNickname = whitePlayer.nickname;
+        if (blackPlayer?.nickname) this.blackPlayerNickname = blackPlayer.nickname;
+        if (this.myColor === 'w' && this.blackPlayerNickname) {
+            this.opponentNickname = this.blackPlayerNickname;
+        } else if (this.myColor === 'b' && this.whitePlayerNickname) {
+            this.opponentNickname = this.whitePlayerNickname;
         }
+        this.renderPlayerSlots();
     }
 
     initClockFromMatch(match) {
@@ -1060,8 +1112,8 @@ class ChessGameClient {
             whiteLabel = this.replayPlayers?.white || 'Blancas';
             blackLabel = this.replayPlayers?.black || 'Negras';
         } else if (this.isSpectator) {
-            whiteLabel = 'Blancas (En vivo)';
-            blackLabel = 'Negras (En vivo)';
+            whiteLabel = this.whitePlayerNickname ? `${this.whitePlayerNickname} (Blancas)` : 'Blancas (En vivo)';
+            blackLabel = this.blackPlayerNickname ? `${this.blackPlayerNickname} (Negras)` : 'Negras (En vivo)';
         } else {
             const oppName = this.opponentNickname || 'Rival';
             whiteLabel = this.myColor === 'w' ? `${myName} (Tú)` : `${oppName} (Blancas)`;
@@ -1229,8 +1281,13 @@ class ChessGameClient {
         return this.currentTurnSide() === 'w' ? isWhitePiece : !isWhitePiece;
     }
 
+    liveFrame() {
+        return this.frames.length ? this.frames[this.frames.length - 1] : null;
+    }
+
     currentTurnSide() {
-        const side = this.currentFen.split(' ')[1];
+        const fen = (this.matchId !== 'replay' && this.liveFrame()) ? this.liveFrame().fen : this.currentFen;
+        const side = (fen || '').split(' ')[1];
         return side === 'b' ? 'b' : 'w';
     }
 
@@ -1239,7 +1296,8 @@ class ChessGameClient {
     }
 
     isGameOver() {
-        return this.gameStatus === 'Checkmate' || this.gameStatus === 'Stalemate';
+        const status = (this.matchId !== 'replay' && this.liveFrame()) ? this.liveFrame().status : this.gameStatus;
+        return status === 'Checkmate' || status === 'Stalemate';
     }
 
     updateStatusMessage(moved, uciMove) {
@@ -1271,7 +1329,19 @@ class ChessGameClient {
     }
 
     async finishCurrentMatch(winnerId) {
-        if (!this.currentMatch || this.matchFinished) return;
+        if (this.matchFinished) return;
+        if (!this.currentMatch) {
+            if (this.botDifficulty) {
+                this.matchFinished = true;
+                const winnerColor = this.currentTurnSide() === 'w' ? 'b' : 'w';
+                this.gameOverTitle.textContent = this.gameStatus === 'Stalemate'
+                    ? 'Tablas por ahogado'
+                    : (winnerColor === 'w' ? '¡Has ganado al Bot!' : 'Ha ganado el Bot');
+                this.gameOverDetail.textContent = `Dificultad: ${this.botDifficulty}`;
+                this.gameOverBanner.hidden = false;
+            }
+            return;
+        }
         this.matchFinished = true;
         if (this.clockTimer) {
             clearInterval(this.clockTimer);
