@@ -1,9 +1,9 @@
-package software.ulpgc.chess.infrastructure.adapters.persistence;
+package software.ulpgc.chess.infrastructure.adapters.out.persistence;
 
 import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.ports.in.GamePositionDeserializer;
-import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
-import software.ulpgc.chess.architecture.ports.out.GameStore;
+import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.persistence.GameStore;
 
 import java.sql.*;
 import java.util.ArrayList;

@@ -1,6 +1,6 @@
-package software.ulpgc.chess.infrastructure.adapters.dialect;
+package software.ulpgc.chess.infrastructure.adapters.out.persistence;
 
-import software.ulpgc.chess.infrastructure.adapters.persistence.SqlGameStore;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqlGameStore;
 
 public class SqliteDialect implements SqlGameStore.SqlDialect {
 

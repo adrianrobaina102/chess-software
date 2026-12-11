@@ -8,7 +8,7 @@ import software.ulpgc.chess.architecture.operations.board.GetGameStatusOperation
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.FenBoardDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.FenGamePositionDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.FenStateDeserializer;
-import software.ulpgc.chess.infrastructure.adapters.out.AlgebraicPositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.AlgebraicPositionSerializer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

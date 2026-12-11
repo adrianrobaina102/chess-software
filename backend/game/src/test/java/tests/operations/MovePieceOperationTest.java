@@ -10,9 +10,9 @@ import software.ulpgc.chess.infrastructure.adapters.in.deserializers.FenBoardDes
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.FenGamePositionDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.FenStateDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.UciMoveDeserializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenBoardSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenGamePositionSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenBoardSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenGamePositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

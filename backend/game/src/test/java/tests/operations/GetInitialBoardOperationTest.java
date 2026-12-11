@@ -3,9 +3,9 @@ package tests.operations;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.operations.board.GetInitialBoardOperation;
-import software.ulpgc.chess.infrastructure.adapters.out.FenBoardSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenGamePositionSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenBoardSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenGamePositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -5,7 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.State;
-import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
 
 import java.util.Set;
 

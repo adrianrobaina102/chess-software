@@ -1,9 +1,11 @@
-package software.ulpgc.chess.infrastructure.adapters.out;
+package software.ulpgc.chess.infrastructure.adapters.out.serializers;
+
+import software.ulpgc.chess.architecture.ports.out.serializers.StateSerializer;
 
 import software.ulpgc.chess.architecture.model.CastlingRight;
 import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.State;
-import software.ulpgc.chess.architecture.ports.out.StateSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.StateSerializer;
 
 import java.util.Arrays;
 import java.util.Set;

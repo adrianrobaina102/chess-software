@@ -1,9 +1,13 @@
-package software.ulpgc.chess.infrastructure.adapters.out;
+package software.ulpgc.chess.infrastructure.adapters.out.serializers;
+
+import software.ulpgc.chess.architecture.ports.out.serializers.BoardSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.StateSerializer;
 
 import software.ulpgc.chess.architecture.model.GamePosition;
-import software.ulpgc.chess.architecture.ports.out.BoardSerializer;
-import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
-import software.ulpgc.chess.architecture.ports.out.StateSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.BoardSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.StateSerializer;
 
 public class FenGamePositionSerializer implements GamePositionSerializer {
     private final BoardSerializer boardSerializer;

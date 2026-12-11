@@ -1,9 +1,11 @@
-package software.ulpgc.chess.infrastructure.adapters.out;
+package software.ulpgc.chess.infrastructure.adapters.out.serializers;
+
+import software.ulpgc.chess.architecture.ports.out.serializers.BoardSerializer;
 
 import software.ulpgc.chess.architecture.model.board.Board;
 import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.board.Square;
-import software.ulpgc.chess.architecture.ports.out.BoardSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.BoardSerializer;
 
 public class FenBoardSerializer implements BoardSerializer {
 

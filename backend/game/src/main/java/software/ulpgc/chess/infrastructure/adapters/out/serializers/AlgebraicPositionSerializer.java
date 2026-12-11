@@ -1,7 +1,9 @@
-package software.ulpgc.chess.infrastructure.adapters.out;
+package software.ulpgc.chess.infrastructure.adapters.out.serializers;
+
+import software.ulpgc.chess.architecture.ports.out.serializers.PositionSerializer;
 
 import software.ulpgc.chess.architecture.model.board.Square;
-import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.PositionSerializer;
 
 public class AlgebraicPositionSerializer implements PositionSerializer {
 

@@ -1,14 +1,14 @@
-package software.ulpgc.chess.infrastructure.adapters.out;
+package software.ulpgc.chess.infrastructure.adapters.out.ws;
 
 import com.google.gson.Gson;
 import io.javalin.websocket.WsContext;
 import software.ulpgc.chess.architecture.domain.CheckDetector;
 import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
 import software.ulpgc.chess.architecture.model.GamePosition;
-import software.ulpgc.chess.architecture.ports.out.GameObservable;
-import software.ulpgc.chess.architecture.ports.out.GameObserver;
-import software.ulpgc.chess.architecture.ports.out.GamePositionSerializer;
-import software.ulpgc.chess.architecture.ports.out.PositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.events.GameObservable;
+import software.ulpgc.chess.architecture.ports.out.events.GameObserver;
+import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.PositionSerializer;
 
 import java.util.Map;
 import java.util.Set;

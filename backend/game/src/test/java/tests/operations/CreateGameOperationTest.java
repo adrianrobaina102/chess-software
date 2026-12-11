@@ -3,11 +3,11 @@ package tests.operations;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.GamePosition;
-import software.ulpgc.chess.architecture.ports.out.GameStore;
+import software.ulpgc.chess.architecture.ports.out.persistence.GameStore;
 import software.ulpgc.chess.architecture.operations.game.CreateGameOperation;
-import software.ulpgc.chess.infrastructure.adapters.out.FenBoardSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenGamePositionSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenBoardSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenGamePositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,10 +34,10 @@ public class CreateGameOperationTest {
         };
         CreateGameOperation operation = new CreateGameOperation(
                 new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer()),
-                new software.ulpgc.chess.architecture.ports.out.GameObservable() {
+                new software.ulpgc.chess.architecture.ports.out.events.GameObservable() {
                     @Override public void notifyObservers(String idGame, GamePosition position) { fakeStore.save(idGame, position); }
-                    @Override public void addObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {}
-                    @Override public void removeObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {}
+                    @Override public void addObserver(String idGame, software.ulpgc.chess.architecture.ports.out.events.GameObserver observer) {}
+                    @Override public void removeObserver(String idGame, software.ulpgc.chess.architecture.ports.out.events.GameObserver observer) {}
                 }
         );
 

@@ -1,7 +1,9 @@
-package software.ulpgc.chess.infrastructure.adapters.out;
+package software.ulpgc.chess.infrastructure.adapters.out.serializers;
+
+import software.ulpgc.chess.architecture.ports.out.serializers.MoveSerializer;
 
 import software.ulpgc.chess.architecture.model.board.Move;
-import software.ulpgc.chess.architecture.ports.out.MoveSerializer;
+import software.ulpgc.chess.architecture.ports.out.serializers.MoveSerializer;
 
 public class UciMoveSerializer implements MoveSerializer {
     @Override

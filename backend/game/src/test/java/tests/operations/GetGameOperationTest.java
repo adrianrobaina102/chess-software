@@ -8,12 +8,12 @@ import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
 import software.ulpgc.chess.architecture.domain.PseudoLegalMoveValidator;
 import software.ulpgc.chess.architecture.model.GamePosition;
-import software.ulpgc.chess.architecture.ports.out.GameStore;
+import software.ulpgc.chess.architecture.ports.out.persistence.GameStore;
 import software.ulpgc.chess.architecture.operations.game.GetGameOperation;
-import software.ulpgc.chess.infrastructure.adapters.out.AlgebraicPositionSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenBoardSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenGamePositionSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.AlgebraicPositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenBoardSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenGamePositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
 
 import java.util.HashMap;
 import java.util.Map;

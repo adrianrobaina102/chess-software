@@ -1,7 +1,9 @@
 package software.ulpgc.chess;
 
 import com.google.gson.Gson;
-import software.ulpgc.chess.architecture.ports.out.*;
+import software.ulpgc.chess.architecture.ports.out.serializers.*;
+import software.ulpgc.chess.architecture.ports.out.persistence.*;
+import software.ulpgc.chess.architecture.ports.out.events.*;
 import software.ulpgc.chess.architecture.operations.game.CreateGameOperation;
 import software.ulpgc.chess.architecture.operations.board.GetAvailableMovesOperation;
 import software.ulpgc.chess.architecture.operations.board.GetGameStatusOperation;
@@ -15,16 +17,16 @@ import software.ulpgc.chess.architecture.ports.in.MoveDeserializer;
 import software.ulpgc.chess.architecture.ports.in.PositionDeserializer;
 import software.ulpgc.chess.architecture.ports.in.StateDeserializer;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
-import software.ulpgc.chess.infrastructure.adapters.service.WebService;
+import software.ulpgc.chess.infrastructure.service.WebService;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.*;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.*;
-import software.ulpgc.chess.infrastructure.adapters.out.AlgebraicPositionSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenBoardSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenGamePositionSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
-import software.ulpgc.chess.infrastructure.adapters.dialect.SqliteDialect;
-import software.ulpgc.chess.infrastructure.adapters.persistence.SqlGameStore;
-import software.ulpgc.chess.infrastructure.adapters.out.GameWebSocketNotifier;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.AlgebraicPositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenBoardSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenGamePositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqliteDialect;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqlGameStore;
+import software.ulpgc.chess.infrastructure.adapters.out.ws.GameWebSocketNotifier;
 import software.ulpgc.chess.architecture.domain.CheckDetector;
 import software.ulpgc.chess.architecture.domain.ChessMoveValidator;
 import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
@@ -88,12 +90,12 @@ public class Main {
             }
 
             @Override
-            public void addObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {
+            public void addObserver(String idGame, GameObserver observer) {
                 wsNotifier.addObserver(idGame, observer);
             }
 
             @Override
-            public void removeObserver(String idGame, software.ulpgc.chess.architecture.ports.out.GameObserver observer) {
+            public void removeObserver(String idGame, GameObserver observer) {
                 wsNotifier.removeObserver(idGame, observer);
             }
         };
