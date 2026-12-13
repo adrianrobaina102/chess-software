@@ -43,7 +43,7 @@ public class RespondDrawOperation implements Operation<RespondDrawInput, Output<
         if (match.status() != MatchStatus.PLAYING || match.drawOfferedBy() == null) {
             return Output.conflict("No pending draw offer");
         }
-        if (!isParticipant(match, input.playerId())) {
+        if (!match.hasPlayer(input.playerId())) {
             return Output.badRequest("Player does not belong to this match");
         }
         if (Objects.equals(match.drawOfferedBy(), input.playerId())) {
@@ -57,10 +57,5 @@ public class RespondDrawOperation implements Operation<RespondDrawInput, Output<
         }
         listener.onMatchUpdated(cleared);
         return Output.ok(cleared);
-    }
-
-    private boolean isParticipant(Match match, String playerId) {
-        return Objects.equals(playerId, match.whitePlayerId())
-                || Objects.equals(playerId, match.blackPlayerId());
     }
 }

@@ -39,7 +39,7 @@ public class OfferDrawOperation implements Operation<OfferDrawInput, Output<Matc
         if (match.status() != MatchStatus.PLAYING) {
             return Output.conflict("Match is not playing");
         }
-        if (!isParticipant(match, input.playerId())) {
+        if (!match.hasPlayer(input.playerId())) {
             return Output.badRequest("Player does not belong to this match");
         }
         if (Objects.equals(match.drawOfferedBy(), input.playerId())) {
@@ -49,10 +49,5 @@ public class OfferDrawOperation implements Operation<OfferDrawInput, Output<Matc
         store.save(updated);
         listener.onMatchUpdated(updated);
         return Output.ok(updated);
-    }
-
-    private boolean isParticipant(Match match, String playerId) {
-        return Objects.equals(playerId, match.whitePlayerId())
-                || Objects.equals(playerId, match.blackPlayerId());
     }
 }

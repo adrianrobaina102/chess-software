@@ -1,5 +1,7 @@
 package software.ulpgc.chess.architecture.model;
 
+import java.util.Objects;
+
 public record Match(
         String idMatch,
         String code,
@@ -28,5 +30,11 @@ public record Match(
 
     public Match withDrawOfferedBy(String drawOfferedBy) {
         return new Match(idMatch, code, idGame, whitePlayerId, blackPlayerId, status, clock, drawOfferedBy);
+    }
+
+    public boolean hasPlayer(String playerId) {
+        return playerId != null
+                && !playerId.isBlank()
+                && (Objects.equals(playerId, whitePlayerId) || Objects.equals(playerId, blackPlayerId));
     }
 }

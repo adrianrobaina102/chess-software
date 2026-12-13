@@ -66,16 +66,14 @@ public class JoinMatchOperation implements Operation<JoinMatchInput, Output<Matc
     }
 
     private boolean isParticipantReconnecting(Match match, String playerId) {
-        return match.status() == MatchStatus.PLAYING
-                && (Objects.equals(playerId, match.whitePlayerId()) || Objects.equals(playerId, match.blackPlayerId()));
+        return match.status() == MatchStatus.PLAYING && match.hasPlayer(playerId);
     }
 
     private Optional<Output<Match>> validateJoin(Match match, String joiningPlayerId) {
         if (match.status() != MatchStatus.WAITING) {
             return Optional.of(Output.conflict("Match is already full or finished"));
         }
-        if (Objects.equals(joiningPlayerId, match.whitePlayerId())
-                || Objects.equals(joiningPlayerId, match.blackPlayerId())) {
+        if (match.hasPlayer(joiningPlayerId)) {
             return Optional.of(Output.conflict("You cannot join your own match"));
         }
         return Optional.empty();
