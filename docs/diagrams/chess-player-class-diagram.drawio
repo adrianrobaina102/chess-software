@@ -81,6 +81,10 @@
           <mxGeometry height="64" width="200" x="290" y="650" as="geometry" />
         </mxCell>
 
+        <mxCell id="adp-player-mapper" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SqlPlayerMapper" vertex="1">
+          <mxGeometry height="64" width="180" x="530" y="650" as="geometry" />
+        </mxCell>
+
         <mxCell id="adp-sqlite" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SqliteDialect" vertex="1">
           <mxGeometry height="64" width="180" x="300" y="760" as="geometry" />
         </mxCell>
@@ -134,6 +138,7 @@
         <mxCell id="e-g-ps" edge="1" parent="1" source="pl-get-uc" style="endArrow=open;endFill=1;html=1;" target="port-ps"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-sql-ps" edge="1" parent="1" source="adp-sql" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-ps"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-sql-lit" edge="1" parent="1" source="adp-sql" style="endArrow=open;endFill=1;html=1;" target="adp-sqlite"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-sql-mapper" edge="1" parent="1" source="adp-sql" style="endArrow=open;endFill=1;html=1;" target="adp-player-mapper"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ec-if" edge="1" parent="1" source="ep-create" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="ep-iface"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-eg-if" edge="1" parent="1" source="ep-get" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="ep-iface"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ec-uc" edge="1" parent="1" source="ep-create" style="endArrow=open;endFill=1;html=1;" target="pl-create-uc"><mxGeometry relative="1" as="geometry" /></mxCell>

@@ -23,9 +23,4 @@ public class SqliteDialect implements SqlUserStore.SqlDialect {
     public String loadById() {
         return "SELECT id, username, password_hash FROM users WHERE username = ?";
     }
-
-    @Override
-    public String loadAll() {
-        return "SELECT id, username, password_hash FROM users";
-    }
 }
