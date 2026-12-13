@@ -156,16 +156,25 @@ Sobre la base multijugador se han incorporado funcionalidades propias completas 
 
 ## 10. Capturas del sistema
 
-### 1. Menú principal y gestión de salas
+### 1. Inicio de sesión y registro
+![Login y registro](docs/screenshots/auth-login.png)
+
+### 2. Menú principal y gestión de salas
 ![Menú principal](docs/screenshots/main-menu.png)
 
-### 2. Tablero funcionando en partida
+### 3. Tablero funcionando contra el bot
 ![Tablero funcionando](docs/screenshots/board-bot.png)
 
-### 3. Creación y espera en sala multijugador
+### 4. Creación y espera en sala multijugador
 ![Sala multijugador creada](docs/screenshots/room-waiting.png)
 
-### 4. Reproductor e historial de jugadas
+### 5. Partida multijugador en vivo (2 jugadores)
+![Partida multijugador en curso](docs/screenshots/multiplayer-playing.png)
+
+### 6. Historial de partidas y estadísticas actualizadas
+![Historial y estadísticas](docs/screenshots/match-history.png)
+
+### 7. Reproductor de partidas famosas
 ![Reproductor de partidas famosas](docs/screenshots/famous-games-replay.png)
 
 ## 11. Verificación
