@@ -8,7 +8,7 @@ Bienvenido al centro de documentación técnica del sistema de **Salas para Juga
 
 | Documento | Descripción |
 | :--- | :--- |
-| **[`diagrams/`](diagrams/README.md)** | **Diagrama de Clases UML** detallado del backend (`backend/game`), modelando dominio, casos de uso, puertos (`in`/`out`) y adaptadores (`in`/`out`). |
+| **[`diagrams/`](diagrams/README.md)** | **Diagramas de Clases UML** de los 4 microservicios (`game`, `auth-service`, `player-service`, `match-service`). |
 | **[`architecture.md`](architecture.md)** | **Arquitectura y Flujos del Sistema**: Diagramas de secuencia y flujos paso a paso (carga de tablero inicial y aplicación de movimientos). |
 | **[`frontend-cycle.md`](frontend-cycle.md)** | **Ciclo de Frontend y Concurrencia**: Diagrama de secuencia del cliente SPA interactivo en JavaScript. |
 | **[`agent.md`](agent.md)** | **Reglas del Agente y Protocolo de Vigilancia Proactiva**: Filosofía de trabajo, GitFlow, estándares de calidad, Pure DI y rubric checks. |
@@ -24,6 +24,6 @@ Bienvenido al centro de documentación técnica del sistema de **Salas para Juga
    - `ports.in`: Contratos de entrada y lectura (deserializadores FEN, UCI, Algebraic, State).
    - `ports.out`: Contratos de salida y escritura (serializadores FEN, UCI, Algebraic y repositorios).
 3. **Inversión de Dependencias Pura (Pure DI):**  
-   Los adaptadores reciben todas sus dependencias por constructor (`private final`). El `Main.java` (Composition Root) es el único responsable de instanciar y ensamblar el grafo.
+   Los adaptadores reciben sus dependencias por constructor (`private final`). El ensamblaje vive en `infrastructure/service/` (`GameAdapters`, `*Wiring`, `*Endpoints`), dejando `Main.java` como punto de entrada mínimo.
 4. **Dominio Inmutable:**  
    Todas las entidades y objetos de valor (`Board`, `Square`, `Move`, `Piece`, `State`) son inmutables, usando `record` y `enum` de Java 27.

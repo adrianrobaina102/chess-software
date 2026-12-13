@@ -154,14 +154,25 @@ Sobre la base multijugador se han incorporado funcionalidades propias completas 
 * **Modo Un Jugador contra Bot con 5 niveles** (desde movimientos aleatorios hasta `MinimaxChessBot` con poda alfa-beta).
 * **Modo espectador en vivo, ofertas de tablas, rendición, lista de jugadas navegable (`|< < > >|`) y reproductor de historial y partidas famosas**.
 
-## 10. Verificación
+## 10. Capturas del sistema
+
+### 1. Tablero funcionando en partida
+![Tablero funcionando](docs/screenshots/board-bot.png)
+
+### 2. Creación y espera en sala multijugador
+![Sala multijugador creada](docs/screenshots/room-waiting.png)
+
+### 3. Reproductor e historial de jugadas
+![Reproductor de partidas famosas](docs/screenshots/famous-games-replay.png)
+
+## 11. Verificación
 El repositorio incluye pruebas unitarias automatizadas con JUnit 5 y AssertJ en todos los microservicios:
 * **`backend/game`:** `tests.in`, `tests.model`, `tests.out` (incluidos `SqlGameStoreTest`, `FileGameStoreTest` y `JsonFamousGamesProviderTest`), `tests.process` (`ChessBotTest`, `ChessMoveValidatorTest`, `GameStatusEvaluatorTest`) y `tests.operations`.
 * **`backend/auth-service`:** operaciones de registro/login, `SqlUserStore` y adaptadores HMAC/hash.
 * **`backend/player-service`:** creación/consulta de jugador, actualización de estadísticas y `SqlPlayerStore`.
 * **`backend/match-service`:** creación (con elección de color), unión, reconexión, historial, reloj, ofertas de tablas y `SqlMatchStore`.
 
-## 11. Límites conocidos
+## 12. Límites conocidos
 * Validación completa de las reglas oficiales del ajedrez (turnos, trayectorias, jaques, jaque mate, ahogado, enroque completo, captura al paso *en passant* y selector de coronación `q/r/b/n`).
 * En modo Un Jugador contra el Bot se juega siempre sin reloj y el jugador local lleva las piezas blancas.
 * La desconexión en mitad de una partida multijugador permite reconectarse con el mismo usuario a la sala activa, sin abandono automático por tiempo de inactividad (solo por reloj o pulsando **Rendirse**).

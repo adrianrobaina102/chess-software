@@ -15,7 +15,7 @@ Muestra cómo el navegador solicita el estado inicial del ajedrez y el backend l
 [ ChessGameClient.fetchInitialBoard() ]
        │
        ▼ (fetch GET /api/board/initial)
-[ Javalin Router (Main: puerto 7070) ]
+[ Javalin Router (GameEndpoints: puerto 7070) ]
        │
        ▼
 [ GetInitialBoardEndPoint.execute() ]
@@ -51,7 +51,7 @@ Muestra el ciclo completo desde que el usuario hace clic en dos casillas hasta q
 [ ChessGameClient.makeMove("e2", "e4") ]
        │
        ▼ (fetch GET /api/board/move?board={fen}&move=e2e4)
-[ Javalin Router (Main: puerto 7070) ]
+[ Javalin Router (GameEndpoints: puerto 7070) ]
        │
        ▼
 [ MovePieceEndPoint.execute() ]
@@ -91,23 +91,23 @@ Para ubicar cualquier archivo en 2 segundos según la Arquitectura Hexagonal:
 backend/game/src/main/java/software/ulpgc/chess/
 │
 ├── architecture/                        <-- EL CORE (Negocio puro, no sabe qué es Javalin ni HTML)
-│   ├── domain/                          <-- Casos de Uso
-│   │   ├── Operation                      <-- Interfaz base de casos de uso
-│   │   ├── GetInitialBoardOperation       <-- Acción: tablero inicial
-│   │   └── MovePieceOperation             <-- Acción: mover pieza
+│   ├── domain/                          <-- Reglas puras (MoveValidator, CheckDetector, GameStatusEvaluator, bot/, rules/)
 │   │
-│   ├── model/                           <-- Entidades inmutables: Board, Move, Square, State, Piece, Color...
+│   ├── operations/                      <-- Casos de Uso (Operation<I, O>, board/, game/)
+│   │
+│   ├── model/                           <-- Entidades inmutables: Board, BoardBuilder, StandardBoardSetup, Move, Square, State, GamePosition...
 │   │
 │   └── ports/                           <-- Contratos de interfaz (ISP):
-│       ├── in/                          <-- Entrada: Deserializers (BoardDeserializer, MoveDeserializer...)
-│       └── out/                         <-- Salida: Serializers (BoardSerializer, MoveSerializer...)
+│       ├── in/                          <-- Entrada: Deserializers y ChessBot
+│       └── out/                         <-- Salida: Serializers, GameStore, FamousGamesProvider, GameObservable/Observer
 │
-├── infrastructure/                      <-- EL EXTERIOR (Traducción y librerías)
-│   └── adapters/                        <-- Implementaciones concretas:
-│       ├── in/                          <-- Adaptadores de entrada: Javalin EndPoints y Deserializadores (FEN, UCI, Algebraic)
-│       └── out/                         <-- Adaptadores de salida: Serializadores de formato (FEN, UCI, Algebraic)
+├── infrastructure/                      <-- EL EXTERIOR (Traducción, persistencia y librerías)
+│   ├── adapters/                        <-- Implementaciones concretas:
+│   │   ├── in/                          <-- rest/ (Javalin EndPoints) y deserializers/ (FEN, UCI, Algebraic)
+│   │   └── out/                         <-- persistence/ (SqlGameStore, FileGameStore, JsonFamousGamesProvider), serializers/, ws/
+│   └── service/                         <-- Pure DI y arranque (GameAdapters, GameWiring, GameEndpoints, WebService, ConsulRegistrar)
 │
-└── Main.java                            <-- COMPOSITION ROOT (Une todo con Pure DI y arranca el servidor)
+└── Main.java                            <-- Punto de entrada mínimo
 ```
 
 ---
