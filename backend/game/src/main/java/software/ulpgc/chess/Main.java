@@ -5,6 +5,7 @@ import software.ulpgc.chess.architecture.ports.out.serializers.*;
 import software.ulpgc.chess.architecture.ports.out.persistence.*;
 import software.ulpgc.chess.architecture.ports.out.events.*;
 import software.ulpgc.chess.architecture.operations.game.CreateGameOperation;
+import software.ulpgc.chess.architecture.operations.game.GameEvaluator;
 import software.ulpgc.chess.architecture.operations.game.GetFamousGamesOperation;
 import software.ulpgc.chess.architecture.operations.board.GetAvailableMovesOperation;
 import software.ulpgc.chess.architecture.operations.board.GetGameStatusOperation;
@@ -74,12 +75,12 @@ public class Main {
 
         // 2. Casos de uso (Pure DI)
         GetInitialBoardOperation getInitialBoardOperation = new GetInitialBoardOperation(gamePositionSerializer);
+        GameEvaluator gameEvaluator = new GameEvaluator(
+                gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer
+        );
         GetGameOperation getGameOperation = GetGameOperation.builder()
                 .gameStore(gameStore)
-                .serializer(gamePositionSerializer)
-                .checkDetector(checkDetector)
-                .gameStatusEvaluator(gameStatusEvaluator)
-                .positionSerializer(positionSerializer)
+                .evaluator(gameEvaluator)
                 .build();
         GameWebSocketNotifier wsNotifier = new GameWebSocketNotifier(
                 gson, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer
@@ -111,18 +112,13 @@ public class Main {
                 BotDifficulty.HARD, new MinimaxChessBot(legalMoveGenerator, positionEvaluator, 2),
                 BotDifficulty.VERY_HARD, new MinimaxChessBot(legalMoveGenerator, positionEvaluator, 3)
         );
-        PlayBotMoveOperation playBotMoveOperation = new PlayBotMoveOperation(
-                gameStore, bots, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer, wsNotifier
-        );
+        PlayBotMoveOperation playBotMoveOperation = new PlayBotMoveOperation(gameStore, bots, gameEvaluator, wsNotifier);
         PlayMoveOperation playMoveOperation = PlayMoveOperation.builder()
-                .gameStatusEvaluator(gameStatusEvaluator)
                 .gameStore(gameStore)
                 .moveDeserializer(moveDeserializer)
                 .moveValidator(moveValidator)
-                .gamePositionSerializer(gamePositionSerializer)
-                .checkDetector(checkDetector)
-                .positionSerializer(positionSerializer)
                 .gameListener(gameObservable)
+                .evaluator(gameEvaluator)
                 .build();
         MovePieceOperation movePieceOperation = new MovePieceOperation(gamePositionDeserializer, moveDeserializer, gamePositionSerializer, moveValidator);
         GetAvailableMovesOperation getAvailableMovesOperation = new GetAvailableMovesOperation(

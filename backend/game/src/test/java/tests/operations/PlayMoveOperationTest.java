@@ -9,6 +9,7 @@ import software.ulpgc.chess.architecture.domain.MoveValidator;
 import software.ulpgc.chess.architecture.domain.PseudoLegalMoveValidator;
 import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.ports.out.persistence.GameStore;
+import software.ulpgc.chess.architecture.operations.game.GameEvaluator;
 import software.ulpgc.chess.architecture.operations.game.GetGameOperation;
 import software.ulpgc.chess.architecture.operations.game.PlayMoveOperation;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.UciMoveDeserializer;
@@ -43,14 +44,17 @@ public class PlayMoveOperationTest {
         CheckDetector checkDetector = new CheckDetector(pseudoLegal);
         MoveValidator moveValidator = new ChessMoveValidator(pseudoLegal, checkDetector);
         GameStatusEvaluator statusEvaluator = new GameStatusEvaluator(moveValidator, checkDetector);
+        GameEvaluator evaluator = new GameEvaluator(
+                new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer()),
+                statusEvaluator,
+                checkDetector,
+                new AlgebraicPositionSerializer()
+        );
         return PlayMoveOperation.builder()
-                .gameStatusEvaluator(statusEvaluator)
                 .gameStore(fakeStore)
                 .moveDeserializer(new UciMoveDeserializer())
                 .moveValidator(moveValidator)
-                .gamePositionSerializer(new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer()))
-                .checkDetector(checkDetector)
-                .positionSerializer(new AlgebraicPositionSerializer())
+                .evaluator(evaluator)
                 .gameListener(new software.ulpgc.chess.architecture.ports.out.events.GameObservable() {
                     @Override public void notifyObservers(String idGame, GamePosition position) { fakeStore.save(idGame, position); }
                     @Override public void addObserver(String idGame, software.ulpgc.chess.architecture.ports.out.events.GameObserver observer) {}

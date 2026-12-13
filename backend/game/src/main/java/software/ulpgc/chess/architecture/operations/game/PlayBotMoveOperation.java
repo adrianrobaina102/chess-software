@@ -1,16 +1,12 @@
 package software.ulpgc.chess.architecture.operations.game;
 
-import software.ulpgc.chess.architecture.domain.CheckDetector;
-import software.ulpgc.chess.architecture.domain.GameStatusEvaluator;
 import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.model.board.Move;
 import software.ulpgc.chess.architecture.model.bot.BotDifficulty;
+import software.ulpgc.chess.architecture.operations.Operation;
 import software.ulpgc.chess.architecture.ports.in.ChessBot;
 import software.ulpgc.chess.architecture.ports.out.events.GameObservable;
-import software.ulpgc.chess.architecture.ports.out.serializers.GamePositionSerializer;
 import software.ulpgc.chess.architecture.ports.out.persistence.GameStore;
-import software.ulpgc.chess.architecture.ports.out.serializers.PositionSerializer;
-import software.ulpgc.chess.architecture.operations.Operation;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -21,27 +17,13 @@ public class PlayBotMoveOperation implements Operation<PlayBotMoveOperation.Inpu
 
     private final GameStore store;
     private final Map<BotDifficulty, ChessBot> bots;
-    private final GamePositionSerializer serializer;
-    private final GameStatusEvaluator statusEvaluator;
-    private final CheckDetector checkDetector;
-    private final PositionSerializer positionSerializer;
+    private final GameEvaluator evaluator;
     private final GameObservable observable;
 
-    public PlayBotMoveOperation(
-            GameStore store,
-            Map<BotDifficulty, ChessBot> bots,
-            GamePositionSerializer serializer,
-            GameStatusEvaluator statusEvaluator,
-            CheckDetector checkDetector,
-            PositionSerializer positionSerializer,
-            GameObservable observable
-    ) {
+    public PlayBotMoveOperation(GameStore store, Map<BotDifficulty, ChessBot> bots, GameEvaluator evaluator, GameObservable observable) {
         this.store = store;
         this.bots = bots;
-        this.serializer = serializer;
-        this.statusEvaluator = statusEvaluator;
-        this.checkDetector = checkDetector;
-        this.positionSerializer = positionSerializer;
+        this.evaluator = evaluator;
         this.observable = observable;
     }
 
@@ -61,13 +43,11 @@ public class PlayBotMoveOperation implements Operation<PlayBotMoveOperation.Inpu
         store.save(input.idGame(), next);
         chosenMove.ifPresent(move -> store.appendMove(input.idGame(), toUci(move)));
         observable.notifyObservers(input.idGame(), next);
-        return GetGameOperation.toOutput(
-                input.idGame(), next, serializer, statusEvaluator, checkDetector, positionSerializer, store.loadMoves(input.idGame())
-        );
+        return evaluator.toOutput(input.idGame(), next, store.loadMoves(input.idGame()));
     }
 
     private String toUci(Move move) {
-        String base = positionSerializer.serialize(move.from()) + positionSerializer.serialize(move.to());
+        String base = evaluator.positionSerializer().serialize(move.from()) + evaluator.positionSerializer().serialize(move.to());
         return move.promotion() != null ? base + Character.toLowerCase(move.promotion().symbol()) : base;
     }
 }

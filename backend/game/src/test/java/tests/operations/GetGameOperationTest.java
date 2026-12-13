@@ -9,6 +9,7 @@ import software.ulpgc.chess.architecture.domain.MoveValidator;
 import software.ulpgc.chess.architecture.domain.PseudoLegalMoveValidator;
 import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.ports.out.persistence.GameStore;
+import software.ulpgc.chess.architecture.operations.game.GameEvaluator;
 import software.ulpgc.chess.architecture.operations.game.GetGameOperation;
 import software.ulpgc.chess.infrastructure.adapters.out.serializers.AlgebraicPositionSerializer;
 import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenBoardSerializer;
@@ -41,13 +42,13 @@ public class GetGameOperationTest {
         CheckDetector checkDetector = new CheckDetector(pseudoLegal);
         MoveValidator moveValidator = new ChessMoveValidator(pseudoLegal, checkDetector);
         GameStatusEvaluator statusEvaluator = new GameStatusEvaluator(moveValidator, checkDetector);
-        return new GetGameOperation(
-                fakeStore,
+        GameEvaluator evaluator = new GameEvaluator(
                 new FenGamePositionSerializer(new FenBoardSerializer(), new FenStateSerializer()),
-                checkDetector,
                 statusEvaluator,
+                checkDetector,
                 new AlgebraicPositionSerializer()
         );
+        return GetGameOperation.builder().gameStore(fakeStore).evaluator(evaluator).build();
     }
 
     @Test
