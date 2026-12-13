@@ -5,7 +5,7 @@ import io.javalin.Javalin;
 import software.ulpgc.chess.architecture.operations.CreatePlayerOperation;
 import software.ulpgc.chess.architecture.operations.GetPlayerOperation;
 import software.ulpgc.chess.architecture.operations.UpdatePlayerStatsOperation;
-import software.ulpgc.chess.architecture.ports.PlayerStore;
+import software.ulpgc.chess.architecture.ports.out.PlayerStore;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.CreatePlayerEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.GetPlayerEndPoint;
 import software.ulpgc.chess.infrastructure.adapters.in.rest.UpdatePlayerStatsEndPoint;

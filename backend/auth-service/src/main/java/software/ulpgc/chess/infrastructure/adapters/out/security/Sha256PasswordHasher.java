@@ -1,6 +1,6 @@
 package software.ulpgc.chess.infrastructure.adapters.out.security;
 
-import software.ulpgc.chess.architecture.ports.PasswordHasher;
+import software.ulpgc.chess.architecture.ports.out.PasswordHasher;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

@@ -71,17 +71,17 @@ chess-software/
     │       └── Main.java                       # Punto de entrada mínimo
     ├── auth-service/                           # Microservicio de autenticación
     │   └── src/main/java/software/ulpgc/chess/
-    │       ├── architecture/                   # model/, operations/, ports/
+    │       ├── architecture/                   # model/, operations/, ports/out/
     │       ├── infrastructure/                 # adapters/ (in/rest, out/http, out/persistence + SqlUserMapper, out/security + HmacSigner), service/ (AuthWiring, ConsulRegistrar, WebService)
     │       └── Main.java
     ├── player-service/                         # Microservicio de jugadores y estadísticas
     │   └── src/main/java/software/ulpgc/chess/
-    │       ├── architecture/                   # model/, operations/, ports/
+    │       ├── architecture/                   # model/, operations/, ports/out/
     │       ├── infrastructure/                 # adapters/ (in/rest, out/persistence + SqlPlayerMapper), service/ (PlayerWiring, ConsulRegistrar, WebService)
     │       └── Main.java
     └── match-service/                          # Microservicio de salas y reloj
         └── src/main/java/software/ulpgc/chess/
-            ├── architecture/                   # domain/, model/, operations/ (match/, clock/, draw/), ports/
+            ├── architecture/                   # domain/, model/, operations/ (match/, clock/, draw/), ports/out/
             ├── infrastructure/                 # adapters/ (in/rest, out/http, out/persistence + SqlMatchMapper, out/ws), service/ (MatchWiring, MatchEndpoints, ConsulRegistrar, WebService)
             └── Main.java
 ```

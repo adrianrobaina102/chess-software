@@ -1,7 +1,7 @@
 package software.ulpgc.chess.infrastructure.adapters.out.security;
 
 import software.ulpgc.chess.architecture.model.User;
-import software.ulpgc.chess.architecture.ports.TokenProvider;
+import software.ulpgc.chess.architecture.ports.out.TokenProvider;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;

@@ -1,7 +1,7 @@
 package software.ulpgc.chess.infrastructure.adapters.out.persistence;
 
 import software.ulpgc.chess.architecture.model.Player;
-import software.ulpgc.chess.architecture.ports.PlayerStore;
+import software.ulpgc.chess.architecture.ports.out.PlayerStore;
 
 import java.sql.*;
 import java.util.Optional;

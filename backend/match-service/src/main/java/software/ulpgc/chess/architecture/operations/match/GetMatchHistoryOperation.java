@@ -4,7 +4,7 @@ import software.ulpgc.chess.architecture.operations.Operation;
 import software.ulpgc.chess.architecture.operations.Output;
 
 import software.ulpgc.chess.architecture.model.Match;
-import software.ulpgc.chess.architecture.ports.MatchStore;
+import software.ulpgc.chess.architecture.ports.out.MatchStore;
 
 import java.util.List;
 

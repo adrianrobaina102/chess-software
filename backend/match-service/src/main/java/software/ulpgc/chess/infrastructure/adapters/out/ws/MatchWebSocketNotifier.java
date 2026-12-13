@@ -3,7 +3,7 @@ package software.ulpgc.chess.infrastructure.adapters.out.ws;
 import com.google.gson.Gson;
 import io.javalin.websocket.WsContext;
 import software.ulpgc.chess.architecture.model.Match;
-import software.ulpgc.chess.architecture.ports.MatchListener;
+import software.ulpgc.chess.architecture.ports.out.MatchListener;
 
 import java.util.Map;
 import java.util.Set;

@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.AuthSession;
 import software.ulpgc.chess.architecture.model.Credentials;
 import software.ulpgc.chess.architecture.model.User;
-import software.ulpgc.chess.architecture.ports.UserStore;
+import software.ulpgc.chess.architecture.ports.out.UserStore;
 import software.ulpgc.chess.architecture.operations.Output;
 import software.ulpgc.chess.architecture.operations.RegisterUserOperation;
 import software.ulpgc.chess.infrastructure.adapters.out.security.HmacTokenProvider;

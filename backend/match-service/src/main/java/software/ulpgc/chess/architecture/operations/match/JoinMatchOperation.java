@@ -6,8 +6,8 @@ import software.ulpgc.chess.architecture.model.MatchStatus;
 import software.ulpgc.chess.architecture.model.input.JoinMatchInput;
 import software.ulpgc.chess.architecture.operations.Operation;
 import software.ulpgc.chess.architecture.operations.Output;
-import software.ulpgc.chess.architecture.ports.MatchListener;
-import software.ulpgc.chess.architecture.ports.MatchStore;
+import software.ulpgc.chess.architecture.ports.out.MatchListener;
+import software.ulpgc.chess.architecture.ports.out.MatchStore;
 
 import java.time.Instant;
 import java.util.Optional;

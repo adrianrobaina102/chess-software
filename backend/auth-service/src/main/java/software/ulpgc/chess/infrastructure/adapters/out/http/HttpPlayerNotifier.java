@@ -2,7 +2,7 @@ package software.ulpgc.chess.infrastructure.adapters.out.http;
 
 import com.google.gson.Gson;
 import software.ulpgc.chess.architecture.model.User;
-import software.ulpgc.chess.architecture.ports.UserRegisteredListener;
+import software.ulpgc.chess.architecture.ports.out.UserRegisteredListener;
 
 import java.net.URI;
 import java.net.http.HttpClient;

@@ -3,9 +3,9 @@ package software.ulpgc.chess.architecture.operations;
 import software.ulpgc.chess.architecture.model.AuthSession;
 import software.ulpgc.chess.architecture.model.Credentials;
 import software.ulpgc.chess.architecture.model.User;
-import software.ulpgc.chess.architecture.ports.PasswordHasher;
-import software.ulpgc.chess.architecture.ports.TokenProvider;
-import software.ulpgc.chess.architecture.ports.UserStore;
+import software.ulpgc.chess.architecture.ports.out.PasswordHasher;
+import software.ulpgc.chess.architecture.ports.out.TokenProvider;
+import software.ulpgc.chess.architecture.ports.out.UserStore;
 
 import java.util.Optional;
 

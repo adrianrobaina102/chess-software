@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.model.input.CreateMatchInput;
 import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.model.MatchStatus;
 import software.ulpgc.chess.architecture.model.TimeControl;
-import software.ulpgc.chess.architecture.ports.MatchStore;
+import software.ulpgc.chess.architecture.ports.out.MatchStore;
 import software.ulpgc.chess.architecture.operations.match.CreateMatchOperation;
 import software.ulpgc.chess.architecture.operations.Output;
 

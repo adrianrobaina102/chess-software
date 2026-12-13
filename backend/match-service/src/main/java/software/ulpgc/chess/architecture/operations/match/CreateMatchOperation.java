@@ -6,9 +6,9 @@ import software.ulpgc.chess.architecture.operations.Output;
 import software.ulpgc.chess.architecture.domain.GameCodeGenerator;
 import software.ulpgc.chess.architecture.model.*;
 import software.ulpgc.chess.architecture.model.input.CreateMatchInput;
-import software.ulpgc.chess.architecture.ports.GameServiceClient;
-import software.ulpgc.chess.architecture.ports.MatchListener;
-import software.ulpgc.chess.architecture.ports.MatchStore;
+import software.ulpgc.chess.architecture.ports.out.GameServiceClient;
+import software.ulpgc.chess.architecture.ports.out.MatchListener;
+import software.ulpgc.chess.architecture.ports.out.MatchStore;
 
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;

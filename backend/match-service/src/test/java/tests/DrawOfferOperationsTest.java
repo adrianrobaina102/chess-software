@@ -14,7 +14,7 @@ import software.ulpgc.chess.architecture.operations.clock.TickMatchClockOperatio
 import software.ulpgc.chess.architecture.operations.draw.OfferDrawOperation;
 import software.ulpgc.chess.architecture.operations.draw.RespondDrawOperation;
 import software.ulpgc.chess.architecture.operations.match.FinishMatchOperation;
-import software.ulpgc.chess.architecture.ports.MatchStore;
+import software.ulpgc.chess.architecture.ports.out.MatchStore;
 
 import java.time.Instant;
 import java.util.ArrayList;

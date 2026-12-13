@@ -2,7 +2,7 @@ package software.ulpgc.chess.architecture.operations;
 
 import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.model.MatchStatus;
-import software.ulpgc.chess.architecture.ports.MatchStore;
+import software.ulpgc.chess.architecture.ports.out.MatchStore;
 
 import java.util.function.Function;
 

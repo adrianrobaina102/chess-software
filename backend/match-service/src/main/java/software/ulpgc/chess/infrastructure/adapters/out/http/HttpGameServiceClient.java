@@ -2,7 +2,7 @@ package software.ulpgc.chess.infrastructure.adapters.out.http;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import software.ulpgc.chess.architecture.ports.GameServiceClient;
+import software.ulpgc.chess.architecture.ports.out.GameServiceClient;
 
 import java.io.IOException;
 import java.net.URI;

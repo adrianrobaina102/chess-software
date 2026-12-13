@@ -9,10 +9,10 @@ import software.ulpgc.chess.architecture.operations.clock.TickMatchClockOperatio
 import software.ulpgc.chess.architecture.operations.draw.OfferDrawOperation;
 import software.ulpgc.chess.architecture.operations.draw.RespondDrawOperation;
 import software.ulpgc.chess.architecture.operations.match.*;
-import software.ulpgc.chess.architecture.ports.GameServiceClient;
-import software.ulpgc.chess.architecture.ports.MatchListener;
-import software.ulpgc.chess.architecture.ports.MatchStore;
-import software.ulpgc.chess.architecture.ports.PlayerServiceClient;
+import software.ulpgc.chess.architecture.ports.out.GameServiceClient;
+import software.ulpgc.chess.architecture.ports.out.MatchListener;
+import software.ulpgc.chess.architecture.ports.out.MatchStore;
+import software.ulpgc.chess.architecture.ports.out.PlayerServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.out.http.HttpGameServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.out.http.HttpPlayerServiceClient;
 import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqlMatchStore;

@@ -1,7 +1,7 @@
 package software.ulpgc.chess.architecture.operations;
 
 import software.ulpgc.chess.architecture.model.Player;
-import software.ulpgc.chess.architecture.ports.PlayerStore;
+import software.ulpgc.chess.architecture.ports.out.PlayerStore;
 
 public class GetPlayerOperation implements Operation<String, Output<Player>> {
     private final PlayerStore playerStore;

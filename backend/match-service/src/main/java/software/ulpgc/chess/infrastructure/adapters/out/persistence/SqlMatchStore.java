@@ -1,7 +1,7 @@
 package software.ulpgc.chess.infrastructure.adapters.out.persistence;
 
 import software.ulpgc.chess.architecture.model.Match;
-import software.ulpgc.chess.architecture.ports.MatchStore;
+import software.ulpgc.chess.architecture.ports.out.MatchStore;
 
 import java.sql.*;
 import java.util.ArrayList;

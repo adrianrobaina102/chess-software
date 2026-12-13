@@ -9,7 +9,7 @@ import software.ulpgc.chess.architecture.model.PlayerColor;
 import software.ulpgc.chess.architecture.model.input.TickClockInput;
 import software.ulpgc.chess.architecture.operations.Output;
 import software.ulpgc.chess.architecture.operations.clock.TickMatchClockOperation;
-import software.ulpgc.chess.architecture.ports.MatchStore;
+import software.ulpgc.chess.architecture.ports.out.MatchStore;
 
 import java.time.Instant;
 import java.util.HashMap;
