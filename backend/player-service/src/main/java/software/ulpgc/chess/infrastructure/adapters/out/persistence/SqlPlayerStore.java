@@ -15,9 +15,7 @@ public class SqlPlayerStore implements PlayerStore {
         this.connection = connection;
         this.dialect = dialect;
         this.connection.setAutoCommit(false);
-        try (Statement stmt = connection.createStatement()) {
-            stmt.execute(dialect.createPlayersTable());
-        }
+        try (Statement stmt = connection.createStatement()) { stmt.execute(dialect.createPlayersTable()); }
         this.connection.commit();
     }
 
@@ -32,9 +30,7 @@ public class SqlPlayerStore implements PlayerStore {
             ps.setInt(6, player.stats().draws());
             ps.executeUpdate();
             connection.commit();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        } catch (SQLException e) { throw new RuntimeException(e); }
     }
 
     @Override
@@ -53,31 +49,17 @@ public class SqlPlayerStore implements PlayerStore {
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(toPlayer(rs)) : Optional.empty();
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        } catch (SQLException e) { throw new RuntimeException(e); }
     }
 
     private Player toPlayer(ResultSet rs) throws SQLException {
-        return new Player(
-                rs.getString("id_player"),
-                rs.getString("id_user"),
-                rs.getString("nickname"),
-                new Stats(
-                        rs.getInt("wins"),
-                        rs.getInt("draws"),
-                        rs.getInt("losses")
-                )
-        );
+        Stats stats = new Stats(rs.getInt("wins"), rs.getInt("draws"), rs.getInt("losses"));
+        return new Player(rs.getString("id_player"), rs.getString("id_user"), rs.getString("nickname"), stats);
     }
 
     @Override
     public synchronized void close() throws Exception {
-        try {
-            connection.close();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        try { connection.close(); } catch (SQLException e) { throw new RuntimeException(e); }
     }
 
     public interface SqlDialect {
