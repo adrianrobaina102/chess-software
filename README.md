@@ -17,6 +17,7 @@ El propósito de este proyecto es desarrollar un sistema que permita crear salas
   * `Javalin (6.1.3)`: Framework ligero para el servidor web y la API REST HTTP.
   * `Gson`: Serialización y deserialización JSON en los endpoints REST.
   * `SLF4J Simple (2.0.12)`: Implementación de logging para registrar eventos del servidor web.
+  * `SQLite JDBC (3.49.1.0)`: Persistencia relacional ligera en `game`, `auth-service`, `player-service` y `match-service`.
 
 ## 3. Compilación y ejecución
 
@@ -32,22 +33,21 @@ cd backend/game
 mvn clean test
 ```
 
-### Ejecución del Servidor Backend y Aplicación Web
-Para arrancar el servidor web de ajedrez con Javalin:
+### Estructura de microservicios y puertos
+Además del núcleo `backend/game` (`7070`), el sistema cuenta con `auth-service` (`7071`), `player-service` (`7072`), `match-service` (`7073`) y un balanceador **Nginx + Consul** en `backend/load-balancer/` (`docker-compose.yml` en puerto `80`).
 
-1. Ejecutar la clase principal `software.ulpgc.chess.Main` (desde IntelliJ o mediante Maven).
-2. El servidor arrancará por defecto en el puerto `7070`.
-3. Puntos de acceso:
-   * **Aplicación Web interactiva:** Abrir en el navegador [`http://localhost:7070`](http://localhost:7070)
-   * **API de Partidas persistidas (`/api/games`):**
-     * `POST http://localhost:7070/api/games` — Crea una partida nueva y devuelve `{ idGame, fen, status }`.
-     * `GET http://localhost:7070/api/games?id={idGame}` — Recupera una partida guardada (`200` o `404`).
-     * `PUT http://localhost:7070/api/games?id={idGame}&move={uci}` — Aplica un movimiento válido y persiste la partida (`200`, `400` o `404`).
-   * **API Stateless de Tablero (`/api/board/*`):**
-     * `GET http://localhost:7070/api/board/initial`
-     * `GET http://localhost:7070/api/board/move?board={fen}&move={uci}`
-     * `GET http://localhost:7070/api/board/moves?board={fen}&square={sq}`
-     * `GET http://localhost:7070/api/board/status?board={fen}`
+### Ejecución del Servidor Backend y Aplicación Web
+Para arrancar cada servicio en local (o levantar todo el stack con `docker compose up -d --build` desde `backend/load-balancer/`):
+
+1. Ejecutar `software.ulpgc.chess.Main` en `game`, `auth-service`, `player-service` y `match-service`.
+2. Abrir la interfaz web en `http://localhost` (vía Nginx) o servir `frontend/` en local.
+3. Puntos de acceso principales de `game` (`7070`):
+   * `POST /api/games` — Crea una partida nueva y devuelve `{ idGame, fen, status, kingSquare, moves }`.
+   * `GET /api/games?id={idGame}` — Recupera una partida guardada con su historial `moves` (`200` o `404`).
+   * `PUT /api/games?id={idGame}&move={uci}` — Aplica un movimiento válido y persiste la partida (`200`, `400` o `404`).
+   * `POST /api/games/bot-move?id={idGame}&difficulty={level}` — Calcula y aplica la jugada del bot (5 niveles).
+   * `GET /api/games/famous` — Devuelve el catálogo de partidas famosas desde `famous-games.json`.
+   * `GET /api/board/*` (`/initial`, `/move`, `/moves`, `/status`) — Endpoints stateless sobre un FEN.
 
 ## 4. Estructura del proyecto
 <!-- NOTA: Actualiza este árbol si creas nuevos paquetes (ej. application / operations, persistence, ui, network...) -->
@@ -153,19 +153,23 @@ Implementaciones concretas de los puertos organizadas en entrada (`in`) y salida
      - Casos de uso de interacción del usuario.
      - Puerto de servicio y su adaptador de red (HTTP/WebSocket) para hablar con el backend. -->
 El frontend está implementado como una aplicación web ligera (Single Page Application sin dependencias externas) alojada en la raíz `frontend/`:
-* **Vista (`index.html` y `style.css`):** Renderiza el tablero de ajedrez en una cuadrícula CSS 8x8 con glifos tipográficos Unicode oficiales (♔, ♕, ♖, ♗, ♘, ♙...), junto a controles de reinicio e indicador de estado/FEN.
-* **Controlador (`app.js` - `ChessGameClient`):** Gestiona los clics del usuario, persiste el `idGame` en `localStorage` para recuperar la partida tras recargar (`GET /api/games`), crea nuevas partidas (`POST /api/games`), consulta movimientos disponibles (`GET /api/board/moves`) y envía jugadas (`PUT /api/games`).
+* **Vista (`index.html` y `style.css`):** Interfaz oscura tipo torneo (`#161512` / `#262421`) sin scroll global en partida, tablero `1:1` (`#ebecd0` / `#739552`), panel lateral con relojes (`tabular-nums`), historial de jugadas en 2 columnas, barra de navegación (`|< < > >|` y giro de tablero), modal de coronación y modal de oferta de tablas.
+* **Adaptador HTTP (`api.js` - `ChessApiClient`):** Encapsula las llamadas `fetch` hacia `game`, `auth-service`, `player-service` y `match-service` (con autodetección de gateway Nginx vs puertos locales).
+* **Controlador (`app.js` - `ChessGameClient`):** Gestiona autenticación, salas privadas con elección de color, partidas contra el bot, WebSockets en tiempo real, relojes, tablas/rendición y reproductor stateless de partidas famosas e historial.
 
 ## 8. Modelo de datos y conexión de usuarios
-<!-- NOTA: Explica aquí:
-     1. Cómo se guardan los usuarios, salas y partidas en la base de datos (tablas o estructura JSON).
-     2. Qué mecanismo elegiste para juntar a dos jugadores (ej. crear sala con código compartido, lista de salas disponibles, etc.). -->
-* **Intercambio de estados y jugadas:** Se emplea notación FEN para el estado del tablero y notación UCI para la comunicación de movimientos a través de la API HTTP.
-* **Gestión de salas y persistencia:** *(Pendiente de definición).*
+* **Intercambio de estados y jugadas:** Notación FEN para el estado del tablero, UCI para los movimientos y JSON/WebSocket para salas y sincronización en tiempo real.
+* **Persistencia SQLite (`db/sqlite/`):**
+  * `auth.db`: usuarios registrados (`idUser`, `username`, `passwordHash`).
+  * `player.db`: perfil de jugador (`idPlayer`, `idUser`, `nickname`) y estadísticas (`wins`, `losses`, `draws`).
+  * `match.db`: salas con código único (`code`), jugadores blanco/negro, estado (`WAITING`/`PLAYING`/`FINISHED`), reloj (`MatchClock`) y oferta de tablas (`drawOfferedBy`).
+  * `game.db`: estado FEN actual (`games`) e historial ordenado de jugadas UCI (`game_moves`), además del catálogo `famous-games.json`.
 
 ## 9. Aportación propia
-<!-- NOTA: Describe aquí tu idea propia (15% de la nota). Ejemplos: reloj de partida, chat en la sala, modo espectador, salas privadas con código, reproductor de partidas guardadas. Explica qué aporta y cómo encaja en la arquitectura. -->
-*(Pendiente de documentar e implementar).*
+Sobre la base multijugador se han incorporado funcionalidades propias completas y conectadas al dominio hexagonal:
+* **Reloj de partida en tiempo real** (`TimeControl`, `MatchClock`, `TickMatchClockOperation`) sincronizado por WebSocket.
+* **Modo Un Jugador contra Bot con 5 niveles** (desde movimientos aleatorios hasta `MinimaxChessBot` con poda alfa-beta).
+* **Modo espectador en vivo, ofertas de tablas, rendición, lista de jugadas navegable (`|< < > >|`) y reproductor de historial y partidas famosas**.
 
 ## 10. Capturas del sistema
 <!-- NOTA: Antes de entregar, mete las imágenes en una carpeta (ej. /docs o /screenshots) y enlázalas aquí con ![Descripción](ruta/imagen.png).
@@ -179,14 +183,13 @@ El frontend está implementado como una aplicación web ligera (Single Page Appl
 <!-- NOTA: 
      - Si añades más clases de test en el paquete `tests` (incluyendo pruebas con Mocks / dobles de prueba), añádelas al listado.
      - Documenta también las pruebas manuales que pide la rúbrica (conectar 2 usuarios, probar qué pasa si mandas un movimiento inválido o pides una sala que no existe). -->
-El repositorio incluye **77 pruebas unitarias automatizadas** con JUnit 5 y AssertJ en el módulo `backend/game`, organizadas por paquete:
-* **`tests.in`:** `AlgebraicPositionDeserializerTest`, `FenBoardDeserializerTest`, `FenGamePositionDeserializerTest`, `FenStateDeserializerTest` y `UciMoveDeserializerTest`.
-* **`tests.model`:** `BoardTest`, `StateTest` y `GamePositionTest`.
-* **`tests.out`:** `AlgebraicPositionSerializerTest`, `FenBoardSerializerTest`, `FenGamePositionSerializerTest`, `FenStateSerializerTest`, `FileGameStoreTest` y `UciMoveSerializerTest`.
-* **`tests.process`:** `ChessMoveValidatorTest` y `GameStatusEvaluatorTest`.
-* **`tests.operations`:** `CreateGameOperationTest`, `GetGameOperationTest`, `PlayMoveOperationTest`, `GetInitialBoardOperationTest`, `MovePieceOperationTest`, `GetAvailableMovesOperationTest` y `GetGameStatusOperationTest`.
+El repositorio incluye pruebas unitarias automatizadas con JUnit 5 y AssertJ en todos los microservicios:
+* **`backend/game` (89 tests):** `tests.in`, `tests.model`, `tests.out` (incluidos `SqlGameStoreTest`, `FileGameStoreTest` y `JsonFamousGamesProviderTest`), `tests.process` (`ChessBotTest`, `ChessMoveValidatorTest`, `GameStatusEvaluatorTest`) y `tests.operations`.
+* **`backend/auth-service` (9 tests):** operaciones de registro/login, `SqlUserStore` y adaptadores JWT/hash.
+* **`backend/player-service` (9 tests):** creación/consulta de jugador, actualización de estadísticas y `SqlPlayerStore`.
+* **`backend/match-service` (23 tests):** creación (con elección de color), unión, reconexión, historial, reloj, ofertas de tablas y `SqlMatchStore`.
 
 ## 12. Límites conocidos
-* Validación completa de reglas estándar implementada (turnos, trayectorias, jaques, jaque mate, ahogado y coronación automática a Reina).
-* Enroque: ya están implementados el seguimiento de `CastlingRight` en `State` y el desplazamiento simultáneo rey + torre en `GamePosition`; falta la validación de casillas vacías y no paso por jaque en el validador.
-* Pendiente de implementar: captura al paso (*en passant*), selector de subpromoción (`q/r/b/n`), y módulos de usuarios/salas multijugador.
+* Validación completa de las reglas oficiales del ajedrez (turnos, trayectorias, jaques, jaque mate, ahogado, enroque completo, captura al paso *en passant* y selector de coronación `q/r/b/n`).
+* En modo Un Jugador contra el Bot se juega siempre sin reloj y el jugador local lleva las piezas blancas.
+* La desconexión en mitad de una partida multijugador permite reconectarse con el mismo usuario a la sala activa, sin abandono automático por tiempo de inactividad (solo por reloj o pulsando **Rendirse**).
