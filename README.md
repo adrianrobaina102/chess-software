@@ -1,158 +1,141 @@
 # chess-software
 
-Proyecto de la asignatura Ingeniería del Software 2 (ULPGC). Sistema de salas de ajedrez diseñado bajo arquitectura hexagonal, con separación entre cliente (frontend) y servidor (backend).
+Proyecto de la asignatura Ingeniería del Software 2 (ULPGC). Sistema de salas de ajedrez diseñado bajo arquitectura hexagonal y microservicios, con separación entre cliente (`frontend/`) y servidores (`backend/`).
 
 ## 1. Objetivo de la entrega
-El propósito de este proyecto es desarrollar un sistema que permita crear salas de ajedrez, conectar usuarios para disputar o reproducir partidas y registrar el historial de las mismas. El diseño prioriza el desacoplamiento entre la lógica de negocio, la interfaz de usuario, las comunicaciones de red y la persistencia de datos mediante el patrón de Puertos y Adaptadores (Arquitectura Hexagonal).
+El propósito de este proyecto es desarrollar un sistema que permita autenticar usuarios, gestionar perfiles y estadísticas, crear salas de ajedrez privadas con reloj y control de color, disputar partidas multijugador en tiempo real o contra bots, y reproducir el historial de jugadas y partidas famosas. El diseño prioriza el desacoplamiento entre la lógica de negocio, la interfaz de usuario, las comunicaciones de red y la persistencia de datos mediante el patrón de Puertos y Adaptadores (Arquitectura Hexagonal).
 
 > Para una explicación gráfica paso a paso de los flujos de ejecución, consulta los diagramas en [`docs/architecture.md`](docs/architecture.md) y [`docs/frontend-cycle.md`](docs/frontend-cycle.md).
 
 ## 2. Dependencias y entorno de desarrollo
-<!-- NOTA: Si añades librerías en el pom.xml (ej. SparkJava, Javalin, Jackson, Gson, SQLite...), añádelas a esta lista -->
-* **JDK:** Oracle OpenJDK 27.
+* **JDK:** OpenJDK 27.
 * **Gestor de construcción:** Apache Maven (`pom.xml` autónomo por módulo en `backend/`).
 * **Dependencias actuales:**
-  * `JUnit 5 (Jupiter 6.1.3)`: Para la ejecución de pruebas unitarias automatizadas (`scope: test`).
-  * `AssertJ Core (3.27.7)`: Librería de aserciones fluidas para las pruebas unitarias (`scope: test`).
-  * `Javalin (6.1.3)`: Framework ligero para el servidor web y la API REST HTTP.
-  * `Gson`: Serialización y deserialización JSON en los endpoints REST.
-  * `SLF4J Simple (2.0.12)`: Implementación de logging para registrar eventos del servidor web.
+  * `JUnit 5 (Jupiter)`: Para la ejecución de pruebas unitarias automatizadas (`scope: test`).
+  * `AssertJ Core`: Librería de aserciones fluidas para las pruebas unitarias (`scope: test`).
+  * `Javalin (6.1.3)`: Framework ligero para el servidor web, API REST HTTP y WebSockets.
+  * `Gson`: Serialización y deserialización JSON en los endpoints REST y mensajes WebSocket.
+  * `SLF4J Simple`: Implementación de logging para registrar eventos del servidor web.
   * `SQLite JDBC (3.49.1.0)`: Persistencia relacional ligera en `game`, `auth-service`, `player-service` y `match-service`.
 
 ## 3. Compilación y ejecución
 
-### Compilación del núcleo y ejecución de pruebas
-El núcleo de la lógica del ajedrez se encuentra aislado en el módulo `backend/game`. Para compilar y ejecutar las pruebas:
+### Compilación y pruebas por módulo
+Cada microservicio en `backend/` es autónomo y puede compilarse y probarse de forma independiente:
 
 ```bash
-# Opción 1: Desde la raíz del repositorio indicando el POM del módulo
-mvn -f backend/game/pom.xml clean test
-
-# Opción 2: Entrando al directorio del módulo
-cd backend/game
-mvn clean test
+mvn -f backend/game/pom.xml test
+mvn -f backend/auth-service/pom.xml test
+mvn -f backend/player-service/pom.xml test
+mvn -f backend/match-service/pom.xml test
 ```
 
 ### Estructura de microservicios y puertos
-Además del núcleo `backend/game` (`7070`), el sistema cuenta con `auth-service` (`7071`), `player-service` (`7072`), `match-service` (`7073`) y un balanceador **Nginx + Consul** en `backend/load-balancer/` (`docker-compose.yml` en puerto `80`).
+* `backend/game` (`7070`): núcleo del tablero, reglas legales del ajedrez, bots, partidas persistentes y partidas famosas.
+* `backend/auth-service` (`7071`): registro, login, hash de contraseñas y emisión/verificación de tokens HMAC.
+* `backend/player-service` (`7072`): perfiles de jugador y estadísticas (`wins`, `losses`, `draws`).
+* `backend/match-service` (`7073`): salas multijugador, unión, reconexión, reloj en tiempo real, ofertas de tablas e historial.
+* `backend/load-balancer` (`80`): balanceador **Nginx + Consul** (`docker-compose.yml`).
 
-### Ejecución del Servidor Backend y Aplicación Web
-Para arrancar cada servicio en local (o levantar todo el stack con `docker compose up -d --build` desde `backend/load-balancer/`):
-
-1. Ejecutar `software.ulpgc.chess.Main` en `game`, `auth-service`, `player-service` y `match-service`.
-2. Abrir la interfaz web en `http://localhost` (vía Nginx) o servir `frontend/` en local.
-3. Puntos de acceso principales de `game` (`7070`):
-   * `POST /api/games` — Crea una partida nueva y devuelve `{ idGame, fen, status, kingSquare, moves }`.
-   * `GET /api/games?id={idGame}` — Recupera una partida guardada con su historial `moves` (`200` o `404`).
-   * `PUT /api/games?id={idGame}&move={uci}` — Aplica un movimiento válido y persiste la partida (`200`, `400` o `404`).
-   * `POST /api/games/bot-move?id={idGame}&difficulty={level}` — Calcula y aplica la jugada del bot (5 niveles).
-   * `GET /api/games/famous` — Devuelve el catálogo de partidas famosas desde `famous-games.json`.
-   * `GET /api/board/*` (`/initial`, `/move`, `/moves`, `/status`) — Endpoints stateless sobre un FEN.
+### Ejecución del Sistema
+1. Ejecutar `software.ulpgc.chess.Main` en `game`, `auth-service`, `player-service` y `match-service` (o levantar todo el stack con `docker compose up -d --build` desde `backend/load-balancer/`).
+2. Abrir la interfaz web en `http://localhost` (vía Nginx) o `http://localhost:7070`.
 
 ## 4. Estructura del proyecto
-<!-- NOTA: Actualiza este árbol si creas nuevos paquetes (ej. application / operations, persistence, ui, network...) -->
-El proyecto se organiza en dos grandes áreas: `backend/` (con módulos autónomos) y `frontend/` (para artefactos de cliente):
 
 ```text
 chess-software/
-├── docs/                                       # Documentación técnica, reglas y diagramas
-│   ├── agent.md                                # Reglas del agente, convención de nombres y estilo
+├── docs/                                       # Documentación técnica y diagramas UML (.drawio)
+│   ├── agent.md                                # Reglas y convenciones del proyecto
 │   ├── architecture.md                         # Diagramas de flujo y arquitectura hexagonal
-│   └── frontend-cycle.md                       # Diagrama de secuencia del cliente web
-├── frontend/                                   # Frontend web estático servido por Javalin
-│   ├── index.html                              # Estructura del tablero y controles
-│   ├── style.css                               # Estilos y cuadrícula de casillas
-│   └── app.js                                  # Cliente de ajedrez (interacción y fetch)
-└── backend/                                    # Módulos y servicios del servidor
-    └── game/                                   # Módulo del núcleo y reglas de juego
-        ├── pom.xml                             # Descriptor de construcción del módulo
-        └── src/
-            ├── main/
-            │   └── java/software/ulpgc/chess/
-            │       ├── architecture/           # El Core (Puro, sin dependencias externas)
-            │       │   ├── domain/             # Reglas puras y validadores (MoveValidator, CheckDetector, GameStatusEvaluator, rules/)
-            │       │   ├── model/              # Entidades y objetos de valor inmutables (GamePosition, CastlingRight, GameStatus, board/)
-            │       │   ├── ports/              # Interfaces de entrada (in/) y salida/persistencia (out/ incl. GameStore)
-            │       │   └── operations/           # Casos de uso (board/ y game/)
-            │       ├── infrastructure/         # El Exterior (Traducción, HTTP y persistencia)
-            │       │   └── adapters/
-            │       │       ├── in/
-            │       │       │   ├── rest/       # EndPoints Javalin (/api/games y /api/board/*)
-            │       │       │   └── deserializers/ # Deserializadores FEN, UCI y algebraico
-            │       │       └── out/            # Serializadores FEN/UCI/algebraico y FileGameStore
-            │       └── Main.java               # Composition Root / cableado y servidor
-            └── test/java/tests/                # Pruebas unitarias automatizadas
-                ├── in/                         # Tests de deserializadores
-                ├── model/                      # Tests de Board, State y GamePosition
-                ├── out/                        # Tests de serializadores y FileGameStore
-                ├── process/                    # Tests de ChessMoveValidator y GameStatusEvaluator
-                └── operations/                   # Tests unitarios de casos de uso (incl. mocks de GameStore)
+│   ├── frontend-cycle.md                       # Diagrama de secuencia del cliente web
+│   └── diagrams/                               # Diagramas de clases de cada microservicio
+├── frontend/                                   # SPA estática sin dependencias externas
+│   ├── index.html                              # Estructura principal, tableros y modales
+│   ├── style.css                               # Tema oscuro de torneo y tablero 1:1
+│   ├── api.js                                  # Adaptador HTTP/REST hacia los microservicios
+│   └── app.js                                  # Controlador de partidas, salas, bot y reloj
+└── backend/
+    ├── load-balancer/                          # Nginx + Consul + docker-compose.yml
+    ├── game/                                   # Microservicio de reglas, tablero, bots y partidas
+    │   └── src/main/java/software/ulpgc/chess/
+    │       ├── architecture/
+    │       │   ├── domain/                     # MoveValidator, CheckDetector, GameStatusEvaluator, bot/, rules/
+    │       │   ├── model/                      # GamePosition, FamousGame, GameStatus, board/ (Board, BoardBuilder, StandardBoardSetup...)
+    │       │   ├── operations/                 # Operation, board/, game/ (incluido GameEvaluator)
+    │       │   └── ports/                      # in/ y out/ (events/, persistence/, serializers/)
+    │       ├── infrastructure/
+    │       │   ├── adapters/in/                # rest/ (EndPoints Javalin) y deserializers/ (FEN, UCI, algebraico)
+    │       │   ├── adapters/out/               # persistence/ (SqlGameStore, FileGameStore, JsonFamousGamesProvider), serializers/, ws/
+    │       │   └── service/                    # WebService, ConsulRegistrar, GameAdapters, GameWiring, GameEndpoints
+    │       └── Main.java                       # Punto de entrada mínimo
+    ├── auth-service/                           # Microservicio de autenticación
+    │   └── src/main/java/software/ulpgc/chess/
+    │       ├── architecture/                   # model/, operations/, ports/
+    │       ├── infrastructure/                 # adapters/ (in/rest, out/http, out/persistence + SqlUserMapper, out/security + HmacSigner), service/ (AuthWiring, ConsulRegistrar, WebService)
+    │       └── Main.java
+    ├── player-service/                         # Microservicio de jugadores y estadísticas
+    │   └── src/main/java/software/ulpgc/chess/
+    │       ├── architecture/                   # model/, operations/, ports/
+    │       ├── infrastructure/                 # adapters/ (in/rest, out/persistence + SqlPlayerMapper), service/ (PlayerWiring, ConsulRegistrar, WebService)
+    │       └── Main.java
+    └── match-service/                          # Microservicio de salas y reloj
+        └── src/main/java/software/ulpgc/chess/
+            ├── architecture/                   # domain/, model/, operations/ (match/, clock/, draw/), ports/
+            ├── infrastructure/                 # adapters/ (in/rest, out/http, out/persistence + SqlMatchMapper, out/ws), service/ (MatchWiring, MatchEndpoints, ConsulRegistrar, WebService)
+            └── Main.java
 ```
 
-## 5. Arquitectura de sistemas
-<!-- NOTA: Aquí debes explicar cómo se comunican Frontend, Backend y Base de Datos. 
-     - Incluye un esquema o diagrama simple.
-     - Documenta el contrato de comunicación: rutas HTTP (GET/POST), mensajes WebSocket o JSON que se envían. -->
-El backend expone su funcionalidad a través de una API HTTP implementada con Javalin bajo el patrón Inversión de Dependencias (Pure DI):
+## 5. Arquitectura de sistemas y API
 
-* **Contrato de comunicación HTTP:**
-  * `GET /`: Entrega la aplicación SPA web (`index.html`, `style.css`, `app.js`).
-  * `POST /api/games`: Crea una nueva partida inicial, la persiste en `FileGameStore` y responde `201` con JSON `{ idGame, fen, status }`.
-  * `GET /api/games?id={idGame}`: Consulta una partida persistida y responde `200` con `{ idGame, fen, status, kingSquare }` (o `400`/`404` en JSON).
-  * `PUT /api/games?id={idGame}&move={uci}`: Valida turno y legalidad del movimiento, actualiza y guarda la partida y devuelve `200` con el nuevo estado (o `400`/`404`).
-  * `GET /api/board/initial`, `/api/board/move`, `/api/board/moves`, `/api/board/status`: Endpoints stateless sobre un FEN recibido por query param.
+Cada microservicio expone una API REST con Javalin (y WebSockets donde aplica), registrándose automáticamente en Consul mediante `ConsulRegistrar`:
+
+* **`game` (`7070`):**
+  * `GET /`: Entrega la aplicación SPA web (`frontend/`).
+  * `POST /api/games`: Crea una partida inicial persistida en `SqlGameStore` (`{ idGame, fen, status, kingSquare, moves }`).
+  * `GET /api/games?id={idGame}`: Consulta una partida guardada con su historial de jugadas `moves` (`200` o `404`).
+  * `PUT /api/games?id={idGame}&move={uci}`: Valida turno y legalidad, aplica y persiste la jugada (`200`, `400` o `404`).
+  * `POST /api/games/bot-move?id={idGame}&difficulty={level}`: Calcula y aplica la jugada del bot (5 niveles).
+  * `GET /api/games/famous`: Devuelve el catálogo de partidas famosas desde `famous-games.json`.
+  * `GET /api/board/*` (`/initial`, `/move`, `/moves`, `/status`): Endpoints stateless sobre FEN.
+  * `WS /ws/games/{id}`: Notificación en tiempo real de cambios de tablero (`GameWebSocketNotifier` + `GameEventPayloadSerializer`).
+* **`auth-service` (`7071`):**
+  * `POST /api/register` y `POST /api/auth/login`.
+* **`player-service` (`7072`):**
+  * `POST /api/players`, `GET /api/players?id={id}` y `PUT /api/players/stats?id={id}&outcome={outcome}`.
+* **`match-service` (`7073`):**
+  * `POST /api/matches`, `POST /api/matches/join`, `GET /api/matches/{code}`, `GET /api/matches/history?playerId={id}`, `POST /api/matches/finish`, `POST /api/matches/tick`, `POST /api/matches/draw/offer`, `POST /api/matches/draw/respond`.
+  * `WS /ws/matches/{id}`: Sincronización de sala, reloj y ofertas de tablas (`MatchWebSocketNotifier`).
 
 ## 6. Arquitectura hexagonal del Backend
 
 > [!NOTE]
-> Para una visión visual exhaustiva de todo el diseño, consulta el **[Diagrama de Clases UML en docs/diagrams/](docs/diagrams/README.md)** con el modelado detallado de todas las clases, atributos, métodos, puertos y adaptadores.
+> Para una visión visual exhaustiva de todo el diseño, consulta los **[Diagramas de Clases UML en docs/diagrams/](docs/diagrams/README.md)** con el modelado detallado de los 4 servicios.
 
 ![Diagrama de Clases UML del Backend](docs/diagrams/chess-backend-class-diagram.jpg)
 
 ### Modelo (`software.ulpgc.chess.architecture.model`)
-<!-- NOTA: Si añades nuevas clases al modelo (ej. Room, User, Game, Rules...) o casos de uso, documéntalos aquí -->
-Contiene las estructuras de datos inmutables y la representación lógica del ajedrez, sin dependencias hacia librerías externas ni formatos de transporte:
-* `Board`: Gestiona la disposición de las piezas en el tablero mediante una estructura inmutable (`Map<Square, Piece>`). Proporciona la configuración inicial y la transición de estado al aplicar movimientos (`move()`).
-* `Square`: Record que representa una casilla del tablero a partir de su columna (`File`) y fila (`Rank`).
-* `Move`: Record que modela un desplazamiento entre una casilla de origen (`from`) y una de destino (`to`).
-* `Piece`, `Color`, `File`, `Rank`: Enumerados que definen las piezas, bandos y límites geométricos del tablero (`a-h`, `1-8`).
-* `State`: Encapsula el estado global de la partida (turnos, derechos de enroque, captura al paso y contadores).
+Estructuras de datos inmutables y representación lógica del ajedrez sin dependencias externas:
+* `Board`, `BoardBuilder` y `StandardBoardSetup`: Tablero inmutable (`Map<Square, Piece>`), construcción fluida y configuración inicial estándar desacoplada.
+* `Square`, `Move`, `Piece`, `Color`, `File`, `Rank`: Casillas, desplazamientos y enumerados del tablero.
+* `State`, `CastlingRight`, `GamePosition`, `GameStatus`, `FamousGame`, `BotDifficulty`: Estado completo de partida, derechos de enroque, evaluación y catálogo.
 
-### Casos de Uso (`software.ulpgc.chess.architecture.domain`)
-Orquestan la lógica pura apoyándose en los puertos y el dominio, totalmente aislados de la web:
-* `GetInitialBoardOperation`: Consulta el tablero inicial en el dominio y lo serializa a texto.
-* `MovePieceOperation`: Recibe un `Input(board, move)`, deserializa ambos elementos mediante los puertos correspondientes, ejecuta `Board.move(move)` y serializa el tablero resultante mediante una tubería de métodos privados `process(...)`.
+### Dominio y Casos de Uso (`architecture.domain` y `architecture.operations`)
+* **Dominio (`domain`):** `PseudoLegalMoveValidator`, `PawnMoveFilter`, `ChessMoveValidator`, `CheckDetector`, `GameStatusEvaluator`, `rules/` (`PieceRule` y reglas por pieza) y `bot/` (`RandomChessBot`, `CaptureFirstChessBot`, `GreedyChessBot`, `MinimaxChessBot`).
+* **Casos de Uso (`operations`):** Implementan `Operation<I, O>` desacoplados de HTTP y persistencia: `board/` (`GetInitialBoardOperation`, `MovePieceOperation`, `GetAvailableMovesOperation`, `GetGameStatusOperation`) y `game/` (`CreateGameOperation`, `GetGameOperation`, `PlayMoveOperation`, `PlayBotMoveOperation`, `GetFamousGamesOperation`, `GameEvaluator`).
 
 ### Puertos (`software.ulpgc.chess.architecture.ports`)
-<!-- NOTA: Cuando crees puertos para guardar partidas en base de datos (ej. GameRepository) o gestionar salas, añádelos a esta lista -->
-Interfaces segregadas (ISP extremo) que establecen los contratos para transformar objetos del dominio a representaciones externas y viceversa:
+Interfaces segregadas (ISP) que definen los contratos entre el núcleo y el exterior:
+* **Puertos de entrada (`ports.in`):** `PositionDeserializer`, `BoardDeserializer`, `MoveDeserializer`, `StateDeserializer`, `GamePositionDeserializer`, `ChessBot`.
+* **Puertos de salida (`ports.out`):** `PositionSerializer`, `BoardSerializer`, `MoveSerializer`, `StateSerializer`, `GamePositionSerializer`, `GameStore`, `FamousGamesProvider`, `GameObservable`, `GameObserver`.
 
-* **Puertos de entrada (`ports.in`):**
-  * `PositionDeserializer`: Deserialización de coordenadas (`Square`).
-  * `BoardDeserializer`: Deserialización del tablero (`Board`).
-  * `MoveDeserializer`: Deserialización de desplazamientos (`Move`).
-  * `StateDeserializer`: Lectura y deserialización del estado global de partida (`State`).
-
-* **Puertos de salida (`ports.out`):**
-  * `PositionSerializer`: Serialización de coordenadas (`Square`).
-  * `BoardSerializer`: Serialización de la disposición del tablero (`Board`).
-  * `MoveSerializer`: Serialización de desplazamientos (`Move`).
-
-### Adaptadores (`software.ulpgc.chess.infrastructure.adapters`)
-<!-- NOTA: Cuando implementes los adaptadores web (controladores HTTP/WebSocket) o de base de datos (SQLite, memoria...), añádelos aquí -->
-Implementaciones concretas de los puertos organizadas en entrada (`in`) y salida (`out`):
-* **Adaptadores de entrada (`adapters.in`):**
-  * Adaptadores Web Javalin: Clases que implementan `EndPoint` y traducen las peticiones Javalin (`Context`) hacia llamadas a los casos de uso (`GetInitialBoardEndPoint`, `MovePieceEndPoint`).
-  * Deserializadores: `AlgebraicPositionDeserializer` (casillas), `FenBoardDeserializer`, `FenStateDeserializer` (tablero/estado FEN) y `UciMoveDeserializer` (movimientos UCI).
-* **Adaptadores de salida (`adapters.out`):**
-  * Serializadores: `AlgebraicPositionSerializer`, `FenBoardSerializer` y `UciMoveSerializer`.
+### Adaptadores y Ensamblaje (`software.ulpgc.chess.infrastructure`)
+* **Adaptadores de entrada (`adapters.in`):** Endpoints Javalin (`rest/`, todos implementando `EndPoint`) y deserializadores FEN/UCI/algebraico (`deserializers/`).
+* **Adaptadores de salida (`adapters.out`):** Persistencia SQLite (`SqlGameStore`, `SqliteDialect`) y archivo (`FileGameStore`, `JsonFamousGamesProvider`), serializadores FEN/UCI/algebraico (`serializers/`), y notificaciones WebSocket (`GameWebSocketNotifier` + `GameEventPayloadSerializer`).
+* **Ensamblaje (`service`):** Pure DI mediante `GameAdapters`, `GameWiring`, `GameEndpoints`, `WebService` y `ConsulRegistrar` (y equivalentes `*Wiring` / `*Endpoints` en `auth-service`, `player-service` y `match-service`).
 
 ## 7. Arquitectura hexagonal ligera del Frontend
-<!-- NOTA: Documenta aquí las clases/módulos del frontend:
-     - Vista / UI del tablero (adaptador de entrada).
-     - Casos de uso de interacción del usuario.
-     - Puerto de servicio y su adaptador de red (HTTP/WebSocket) para hablar con el backend. -->
-El frontend está implementado como una aplicación web ligera (Single Page Application sin dependencias externas) alojada en la raíz `frontend/`:
+El frontend está implementado como una SPA ligera sin dependencias externas en `frontend/`:
 * **Vista (`index.html` y `style.css`):** Interfaz oscura tipo torneo (`#161512` / `#262421`) sin scroll global en partida, tablero `1:1` (`#ebecd0` / `#739552`), panel lateral con relojes (`tabular-nums`), historial de jugadas en 2 columnas, barra de navegación (`|< < > >|` y giro de tablero), modal de coronación y modal de oferta de tablas.
 * **Adaptador HTTP (`api.js` - `ChessApiClient`):** Encapsula las llamadas `fetch` hacia `game`, `auth-service`, `player-service` y `match-service` (con autodetección de gateway Nginx vs puertos locales).
 * **Controlador (`app.js` - `ChessGameClient`):** Gestiona autenticación, salas privadas con elección de color, partidas contra el bot, WebSockets en tiempo real, relojes, tablas/rendición y reproductor stateless de partidas famosas e historial.
@@ -171,25 +154,14 @@ Sobre la base multijugador se han incorporado funcionalidades propias completas 
 * **Modo Un Jugador contra Bot con 5 niveles** (desde movimientos aleatorios hasta `MinimaxChessBot` con poda alfa-beta).
 * **Modo espectador en vivo, ofertas de tablas, rendición, lista de jugadas navegable (`|< < > >|`) y reproductor de historial y partidas famosas**.
 
-## 10. Capturas del sistema
-<!-- NOTA: Antes de entregar, mete las imágenes en una carpeta (ej. /docs o /screenshots) y enlázalas aquí con ![Descripción](ruta/imagen.png).
-     Obligatorio según rúbrica:
-     1. Captura del tablero funcionando.
-     2. Captura creando o uniéndose a una sala.
-     3. Captura consultando una partida o el histórico registrado. -->
-*(Espacio reservado para las capturas de pantalla obligatorias: tablero, gestión de salas y registro de partidas).*
-
-## 11. Verificación
-<!-- NOTA: 
-     - Si añades más clases de test en el paquete `tests` (incluyendo pruebas con Mocks / dobles de prueba), añádelas al listado.
-     - Documenta también las pruebas manuales que pide la rúbrica (conectar 2 usuarios, probar qué pasa si mandas un movimiento inválido o pides una sala que no existe). -->
+## 10. Verificación
 El repositorio incluye pruebas unitarias automatizadas con JUnit 5 y AssertJ en todos los microservicios:
-* **`backend/game` (89 tests):** `tests.in`, `tests.model`, `tests.out` (incluidos `SqlGameStoreTest`, `FileGameStoreTest` y `JsonFamousGamesProviderTest`), `tests.process` (`ChessBotTest`, `ChessMoveValidatorTest`, `GameStatusEvaluatorTest`) y `tests.operations`.
-* **`backend/auth-service` (9 tests):** operaciones de registro/login, `SqlUserStore` y adaptadores JWT/hash.
-* **`backend/player-service` (9 tests):** creación/consulta de jugador, actualización de estadísticas y `SqlPlayerStore`.
-* **`backend/match-service` (23 tests):** creación (con elección de color), unión, reconexión, historial, reloj, ofertas de tablas y `SqlMatchStore`.
+* **`backend/game`:** `tests.in`, `tests.model`, `tests.out` (incluidos `SqlGameStoreTest`, `FileGameStoreTest` y `JsonFamousGamesProviderTest`), `tests.process` (`ChessBotTest`, `ChessMoveValidatorTest`, `GameStatusEvaluatorTest`) y `tests.operations`.
+* **`backend/auth-service`:** operaciones de registro/login, `SqlUserStore` y adaptadores HMAC/hash.
+* **`backend/player-service`:** creación/consulta de jugador, actualización de estadísticas y `SqlPlayerStore`.
+* **`backend/match-service`:** creación (con elección de color), unión, reconexión, historial, reloj, ofertas de tablas y `SqlMatchStore`.
 
-## 12. Límites conocidos
+## 11. Límites conocidos
 * Validación completa de las reglas oficiales del ajedrez (turnos, trayectorias, jaques, jaque mate, ahogado, enroque completo, captura al paso *en passant* y selector de coronación `q/r/b/n`).
 * En modo Un Jugador contra el Bot se juega siempre sin reloj y el jugador local lleva las piezas blancas.
 * La desconexión en mitad de una partida multijugador permite reconectarse con el mismo usuario a la sala activa, sin abandono automático por tiempo de inactividad (solo por reloj o pulsando **Rendirse**).
