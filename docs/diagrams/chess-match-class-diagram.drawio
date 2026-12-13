@@ -290,6 +290,14 @@
         <mxCell id="e-r-ml" edge="1" parent="1" source="m-resp-uc" style="endArrow=open;endFill=1;html=1;" target="port-ml"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-r-fin" edge="1" parent="1" source="m-resp-uc" style="endArrow=open;endFill=1;html=1;" target="m-fin-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ep-r" edge="1" parent="1" source="ep-resp" style="endArrow=open;endFill=1;html=1;" target="m-resp-uc"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="adp-sqlmm" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SqlMatchMapper" vertex="1">
+          <mxGeometry height="74" width="190" x="150" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="adp-sqlmm-m" parent="adp-sqlmm" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ bindMatch / toMatch" vertex="1">
+          <mxGeometry height="38" width="190" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="e-sqlm-mm" edge="1" parent="1" source="adp-sqlm" style="endArrow=open;endFill=1;html=1;" target="adp-sqlmm"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
