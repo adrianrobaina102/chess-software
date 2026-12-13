@@ -291,6 +291,13 @@
           <mxGeometry height="38" width="260" y="36" as="geometry" />
         </mxCell>
 
+        <mxCell id="adp-ws-payload" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GameEventPayloadSerializer" vertex="1">
+          <mxGeometry height="74" width="280" x="1360" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="adp-ws-payload-m" parent="adp-ws-payload" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ serialize(idGame: String, pos: GamePosition): String" vertex="1">
+          <mxGeometry height="38" width="280" y="36" as="geometry" />
+        </mxCell>
+
         <!-- ==================== USECASES ==================== -->
         <mxCell id="uc-gib" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="GetInitialBoardOperation" vertex="1">
           <mxGeometry height="56" width="200" x="350" y="630" as="geometry" />
@@ -601,6 +608,7 @@
         </mxCell>
 
         <!-- ==================== RELATIONS ==================== -->
+        <mxCell id="e-ws-payload" edge="1" parent="1" source="adp-ws" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;endSize=10;" target="adp-ws-payload"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-board-builder" edge="1" parent="1" source="cls-board" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;" target="cls-board-builder"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-plv-pmf" edge="1" parent="1" source="dom-plv" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;" target="dom-pmf"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-move-sq" edge="1" parent="1" source="cls-move" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;endSize=10;" target="cls-square"><mxGeometry relative="1" as="geometry" /></mxCell>

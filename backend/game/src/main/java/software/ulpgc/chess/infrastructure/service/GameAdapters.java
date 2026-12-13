@@ -12,6 +12,7 @@ import software.ulpgc.chess.architecture.ports.out.serializers.*;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.*;
 import software.ulpgc.chess.infrastructure.adapters.out.persistence.*;
 import software.ulpgc.chess.infrastructure.adapters.out.serializers.*;
+import software.ulpgc.chess.infrastructure.adapters.out.ws.GameEventPayloadSerializer;
 import software.ulpgc.chess.infrastructure.adapters.out.ws.GameWebSocketNotifier;
 
 import java.io.File;
@@ -31,7 +32,7 @@ public class GameAdapters {
     public final MoveValidator moveValidator = new ChessMoveValidator(pseudoLegalValidator, checkDetector);
     public final GameStatusEvaluator gameStatusEvaluator = new GameStatusEvaluator(moveValidator, checkDetector);
     public final GameStore gameStore = new SqlGameStore(openConnection(), new SqliteDialect(), gamePositionSerializer, gamePositionDeserializer);
-    public final GameWebSocketNotifier wsNotifier = new GameWebSocketNotifier(gson, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer);
+    public final GameWebSocketNotifier wsNotifier = new GameWebSocketNotifier(new GameEventPayloadSerializer(gson, gamePositionSerializer, gameStatusEvaluator, checkDetector, positionSerializer));
     public final FamousGamesProvider famousGamesProvider = new JsonFamousGamesProvider(gson, "/famous-games.json");
     public final GameObservable gameObservable = new GameObservable() {
         @Override public void notifyObservers(String idGame, GamePosition pos) { gameStore.save(idGame, pos); wsNotifier.notifyObservers(idGame, pos); }
