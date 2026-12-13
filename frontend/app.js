@@ -342,30 +342,33 @@ class ChessGameClient {
     }
 
     async buildReplayFrames(moves) {
-        const game = await this.apiClient.createGame();
+        let fen = await this.apiClient.getInitialBoard();
+        const initialInfo = await this.apiClient.getBoardStatus(fen);
         const frames = [{
-            fen: game.fen,
+            fen,
             uci: '',
-            status: game.status || 'Playing',
-            kingSquare: game.kingSquare || null,
+            status: initialInfo.status || 'Playing',
+            kingSquare: initialInfo.kingSquare || null,
             lastMove: null
         }];
         for (const uci of (moves || [])) {
-            const res = await this.apiClient.playMove(game.idGame, uci);
-            if (!res.ok) break;
+            const nextFen = await this.apiClient.moveBoardPiece(fen, uci);
+            if (!nextFen || nextFen === fen) break;
+            fen = nextFen;
+            const info = await this.apiClient.getBoardStatus(fen);
             frames.push({
-                fen: res.data.fen,
+                fen,
                 uci,
-                status: res.data.status || 'Playing',
-                kingSquare: res.data.kingSquare || null,
+                status: info.status || 'Playing',
+                kingSquare: info.kingSquare || null,
                 lastMove: [uci.slice(0, 2), uci.slice(2, 4)]
             });
         }
-        return { idGame: game.idGame, frames };
+        return { idGame: null, frames };
     }
 
     async openReplay({ title, white, black, moves }) {
-        const { idGame, frames } = await this.buildReplayFrames(moves);
+        const { frames } = await this.buildReplayFrames(moves);
         this.currentMatch = null;
         this.isSpectator = false;
         this.opponentNickname = null;
@@ -376,7 +379,7 @@ class ChessGameClient {
         this.matchId = 'replay';
         this.myColor = null;
         this.boardOrientation = 'white';
-        this.gameId = idGame;
+        this.gameId = null;
         this.replayPlayers = { white: white || 'Blancas', black: black || 'Negras' };
         this.frames = frames;
         this.viewIndex = 0;

@@ -183,6 +183,32 @@ class ChessApiClient {
         return response.json();
     }
 
+    async getInitialBoard() {
+        const response = await fetch(`${this.gameBaseUrl}/api/board/initial`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        return response.text();
+    }
+
+    async moveBoardPiece(fen, uciMove) {
+        const url = `${this.gameBaseUrl}/api/board/move?board=${encodeURIComponent(fen)}&move=${encodeURIComponent(uciMove)}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            return null;
+        }
+        return response.text();
+    }
+
+    async getBoardStatus(fen) {
+        const url = `${this.gameBaseUrl}/api/board/status?board=${encodeURIComponent(fen)}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            return { status: 'Playing', kingSquare: null };
+        }
+        return response.json();
+    }
+
     async getAvailableMoves(fen, squareName) {
         const url = `${this.gameBaseUrl}/api/board/moves?board=${encodeURIComponent(fen)}&square=${encodeURIComponent(squareName)}`;
         const response = await fetch(url);
