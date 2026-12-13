@@ -37,4 +37,18 @@ public record Match(
                 && !playerId.isBlank()
                 && (Objects.equals(playerId, whitePlayerId) || Objects.equals(playerId, blackPlayerId));
     }
+
+    public Match assignPlayer(String playerId, MatchClock startedClock) {
+        boolean whiteOpen = whitePlayerId == null || whitePlayerId.isBlank();
+        return new Match(
+                idMatch,
+                code,
+                idGame,
+                whiteOpen ? playerId : whitePlayerId,
+                whiteOpen ? blackPlayerId : playerId,
+                MatchStatus.PLAYING,
+                startedClock,
+                null
+        );
+    }
 }

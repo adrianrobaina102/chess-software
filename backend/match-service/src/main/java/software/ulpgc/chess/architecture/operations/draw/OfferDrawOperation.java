@@ -1,7 +1,6 @@
 package software.ulpgc.chess.architecture.operations.draw;
 
 import software.ulpgc.chess.architecture.model.Match;
-import software.ulpgc.chess.architecture.model.MatchStatus;
 import software.ulpgc.chess.architecture.model.input.OfferDrawInput;
 import software.ulpgc.chess.architecture.operations.Operation;
 import software.ulpgc.chess.architecture.operations.Output;
@@ -21,31 +20,17 @@ public class OfferDrawOperation implements Operation<OfferDrawInput, Output<Matc
 
     @Override
     public Output<Match> execute(OfferDrawInput input) {
-        if (isInvalid(input)) {
+        if (input == null || isBlank(input.playerId())) {
             return Output.badRequest("Match ID and player ID are required");
         }
-        return store.findById(input.idMatch())
-                .map(match -> processOffer(match, input))
-                .orElseGet(() -> Output.notFound("Match not found"));
+        return withPlayingMatch(store, input.idMatch(), match -> processOffer(match, input.playerId()));
     }
 
-    private boolean isInvalid(OfferDrawInput input) {
-        return input == null
-                || input.idMatch() == null || input.idMatch().isBlank()
-                || input.playerId() == null || input.playerId().isBlank();
-    }
+    private Output<Match> processOffer(Match match, String playerId) {
+        if (!match.hasPlayer(playerId)) return Output.badRequest("Player does not belong to this match");
+        if (Objects.equals(match.drawOfferedBy(), playerId)) return Output.conflict("Draw already offered");
 
-    private Output<Match> processOffer(Match match, OfferDrawInput input) {
-        if (match.status() != MatchStatus.PLAYING) {
-            return Output.conflict("Match is not playing");
-        }
-        if (!match.hasPlayer(input.playerId())) {
-            return Output.badRequest("Player does not belong to this match");
-        }
-        if (Objects.equals(match.drawOfferedBy(), input.playerId())) {
-            return Output.conflict("Draw already offered");
-        }
-        Match updated = match.withDrawOfferedBy(input.playerId());
+        Match updated = match.withDrawOfferedBy(playerId);
         store.save(updated);
         listener.onMatchUpdated(updated);
         return Output.ok(updated);

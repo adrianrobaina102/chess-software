@@ -1,17 +1,15 @@
 package software.ulpgc.chess.architecture.operations.match;
 
-import software.ulpgc.chess.architecture.operations.Operation;
-import software.ulpgc.chess.architecture.operations.Output;
-
-import software.ulpgc.chess.architecture.model.input.JoinMatchInput;
 import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.model.MatchClock;
 import software.ulpgc.chess.architecture.model.MatchStatus;
+import software.ulpgc.chess.architecture.model.input.JoinMatchInput;
+import software.ulpgc.chess.architecture.operations.Operation;
+import software.ulpgc.chess.architecture.operations.Output;
 import software.ulpgc.chess.architecture.ports.MatchListener;
 import software.ulpgc.chess.architecture.ports.MatchStore;
 
 import java.time.Instant;
-import java.util.Objects;
 import java.util.Optional;
 
 public class JoinMatchOperation implements Operation<JoinMatchInput, Output<Match>> {
@@ -25,57 +23,25 @@ public class JoinMatchOperation implements Operation<JoinMatchInput, Output<Matc
 
     @Override
     public Output<Match> execute(JoinMatchInput input) {
-        if (input == null || input.code() == null || input.blackPlayerId() == null) {
+        if (input == null || isBlank(input.code()) || isBlank(input.blackPlayerId())) {
             return Output.badRequest("Invalid input data");
         }
+        Optional<Match> found = store.findByCode(input.code().toUpperCase().trim());
+        if (found.isEmpty()) return Output.notFound("Match not found");
 
-        Optional<Match> optionalMatch = store.findByCode(input.code().toUpperCase().trim());
-        if (optionalMatch.isEmpty()) {
-            return Output.notFound("Match not found");
-        }
-
-        Match match = optionalMatch.get();
-        if (isParticipantReconnecting(match, input.blackPlayerId())) {
+        Match match = found.get();
+        if (match.status() == MatchStatus.PLAYING && match.hasPlayer(input.blackPlayerId())) {
             return Output.ok(match);
         }
-
-        Optional<Output<Match>> validationError = validateJoin(match, input.blackPlayerId());
-        if (validationError.isPresent()) {
-            return validationError.get();
-        }
+        if (match.status() != MatchStatus.WAITING) return Output.conflict("Match is already full or finished");
+        if (match.hasPlayer(input.blackPlayerId())) return Output.conflict("You cannot join your own match");
 
         MatchClock startedClock = match.clock() != null
                 ? new MatchClock(match.clock().whiteRemainingMs(), match.clock().blackRemainingMs(), Instant.now())
                 : null;
-        boolean whiteSlotOpen = match.whitePlayerId() == null || match.whitePlayerId().isBlank();
-        String whiteId = whiteSlotOpen ? input.blackPlayerId() : match.whitePlayerId();
-        String blackId = whiteSlotOpen ? match.blackPlayerId() : input.blackPlayerId();
-        Match updatedMatch = new Match(
-                match.idMatch(),
-                match.code(),
-                match.idGame(),
-                whiteId,
-                blackId,
-                MatchStatus.PLAYING,
-                startedClock
-        );
-        store.save(updatedMatch);
-        listener.onMatchUpdated(updatedMatch);
-
-        return Output.ok(updatedMatch);
-    }
-
-    private boolean isParticipantReconnecting(Match match, String playerId) {
-        return match.status() == MatchStatus.PLAYING && match.hasPlayer(playerId);
-    }
-
-    private Optional<Output<Match>> validateJoin(Match match, String joiningPlayerId) {
-        if (match.status() != MatchStatus.WAITING) {
-            return Optional.of(Output.conflict("Match is already full or finished"));
-        }
-        if (match.hasPlayer(joiningPlayerId)) {
-            return Optional.of(Output.conflict("You cannot join your own match"));
-        }
-        return Optional.empty();
+        Match updated = match.assignPlayer(input.blackPlayerId(), startedClock);
+        store.save(updated);
+        listener.onMatchUpdated(updated);
+        return Output.ok(updated);
     }
 }

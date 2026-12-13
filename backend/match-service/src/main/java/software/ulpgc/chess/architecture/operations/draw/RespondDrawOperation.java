@@ -1,7 +1,6 @@
 package software.ulpgc.chess.architecture.operations.draw;
 
 import software.ulpgc.chess.architecture.model.Match;
-import software.ulpgc.chess.architecture.model.MatchStatus;
 import software.ulpgc.chess.architecture.model.input.FinishMatchInput;
 import software.ulpgc.chess.architecture.model.input.RespondDrawInput;
 import software.ulpgc.chess.architecture.operations.Operation;
@@ -25,27 +24,15 @@ public class RespondDrawOperation implements Operation<RespondDrawInput, Output<
 
     @Override
     public Output<Match> execute(RespondDrawInput input) {
-        if (isInvalid(input)) {
+        if (input == null || isBlank(input.playerId())) {
             return Output.badRequest("Match ID and player ID are required");
         }
-        return store.findById(input.idMatch())
-                .map(match -> processResponse(match, input))
-                .orElseGet(() -> Output.notFound("Match not found"));
-    }
-
-    private boolean isInvalid(RespondDrawInput input) {
-        return input == null
-                || input.idMatch() == null || input.idMatch().isBlank()
-                || input.playerId() == null || input.playerId().isBlank();
+        return withPlayingMatch(store, input.idMatch(), match -> processResponse(match, input));
     }
 
     private Output<Match> processResponse(Match match, RespondDrawInput input) {
-        if (match.status() != MatchStatus.PLAYING || match.drawOfferedBy() == null) {
-            return Output.conflict("No pending draw offer");
-        }
-        if (!match.hasPlayer(input.playerId())) {
-            return Output.badRequest("Player does not belong to this match");
-        }
+        if (match.drawOfferedBy() == null) return Output.conflict("No pending draw offer");
+        if (!match.hasPlayer(input.playerId())) return Output.badRequest("Player does not belong to this match");
         if (Objects.equals(match.drawOfferedBy(), input.playerId())) {
             return Output.conflict("Cannot respond to your own draw offer");
         }

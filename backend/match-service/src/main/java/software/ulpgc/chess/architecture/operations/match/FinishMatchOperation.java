@@ -1,17 +1,15 @@
 package software.ulpgc.chess.architecture.operations.match;
 
-import software.ulpgc.chess.architecture.operations.Operation;
-import software.ulpgc.chess.architecture.operations.Output;
-
-import software.ulpgc.chess.architecture.model.input.FinishMatchInput;
 import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.model.MatchStatus;
+import software.ulpgc.chess.architecture.model.input.FinishMatchInput;
+import software.ulpgc.chess.architecture.operations.Operation;
+import software.ulpgc.chess.architecture.operations.Output;
 import software.ulpgc.chess.architecture.ports.MatchListener;
 import software.ulpgc.chess.architecture.ports.MatchStore;
 import software.ulpgc.chess.architecture.ports.PlayerServiceClient;
 
 import java.util.Objects;
-import java.util.Optional;
 
 public class FinishMatchOperation implements Operation<FinishMatchInput, Output<Match>> {
     private final MatchStore store;
@@ -26,46 +24,34 @@ public class FinishMatchOperation implements Operation<FinishMatchInput, Output<
 
     @Override
     public Output<Match> execute(FinishMatchInput input) {
-        if (input == null || input.idMatch() == null || input.idMatch().isBlank()) {
-            return Output.badRequest("Match ID is required");
-        }
+        if (input == null) return Output.badRequest("Match ID is required");
+        return withMatch(store, input.idMatch(), match -> finish(match, input.winner()));
+    }
 
-        Optional<Match> found = store.findById(input.idMatch());
-        if (found.isEmpty()) {
-            return Output.notFound("Match not found");
-        }
-
-        Match match = found.get();
-        if (match.status() == MatchStatus.FINISHED) {
-            return Output.conflict("Match is already finished");
-        }
-
-        String winner = input.winner();
-        boolean isDraw = winner == null || winner.isBlank();
-        if (!isDraw && !Objects.equals(winner, match.whitePlayerId()) && !Objects.equals(winner, match.blackPlayerId())) {
-            return Output.badRequest("Winner does not belong to this match");
-        }
+    private Output<Match> finish(Match match, String winner) {
+        if (match.status() == MatchStatus.FINISHED) return Output.conflict("Match is already finished");
+        boolean isDraw = isBlank(winner);
+        if (!isDraw && !match.hasPlayer(winner)) return Output.badRequest("Winner does not belong to this match");
 
         updatePlayerStats(match, isDraw ? null : winner);
-
-        Match finishedMatch = match.withStatus(MatchStatus.FINISHED);
-        store.save(finishedMatch);
-        listener.onMatchUpdated(finishedMatch);
-        return Output.ok(finishedMatch);
+        Match finished = match.withStatus(MatchStatus.FINISHED);
+        store.save(finished);
+        listener.onMatchUpdated(finished);
+        return Output.ok(finished);
     }
 
     private void updatePlayerStats(Match match, String winner) {
         if (winner == null) {
-            if (match.whitePlayerId() != null) serviceClient.updateStats(match.whitePlayerId(), "DRAW");
-            if (match.blackPlayerId() != null) serviceClient.updateStats(match.blackPlayerId(), "DRAW");
+            notifyStat(match.whitePlayerId(), "DRAW");
+            notifyStat(match.blackPlayerId(), "DRAW");
             return;
         }
         boolean whiteWon = Objects.equals(winner, match.whitePlayerId());
-        if (match.whitePlayerId() != null) {
-            serviceClient.updateStats(match.whitePlayerId(), whiteWon ? "WIN" : "LOSS");
-        }
-        if (match.blackPlayerId() != null) {
-            serviceClient.updateStats(match.blackPlayerId(), whiteWon ? "LOSS" : "WIN");
-        }
+        notifyStat(match.whitePlayerId(), whiteWon ? "WIN" : "LOSS");
+        notifyStat(match.blackPlayerId(), whiteWon ? "LOSS" : "WIN");
+    }
+
+    private void notifyStat(String playerId, String outcome) {
+        if (playerId != null) serviceClient.updateStats(playerId, outcome);
     }
 }
