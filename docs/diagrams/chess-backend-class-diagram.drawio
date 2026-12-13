@@ -96,8 +96,15 @@
         <mxCell id="cls-board-sep" parent="cls-board" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;labelPerimeter=1;" value="" vertex="1">
           <mxGeometry height="8" width="250" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="cls-board-methods" parent="cls-board" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;u&gt;+ initial(): Board&lt;/u&gt;&lt;div&gt;&lt;u&gt;+ builder(): BoardBuilder&lt;/u&gt;&lt;/div&gt;&lt;div&gt;&lt;u&gt;- initialMap(): Map&amp;lt;Square, Piece&amp;gt;&lt;/u&gt;&lt;/div&gt;&lt;div&gt;+ move(from: Square, to: Square): Board&lt;/div&gt;&lt;div&gt;+ move(from: Square, to: Square, promote: Piece): Board&lt;/div&gt;&lt;div&gt;+ move(move: Move): Board&lt;/div&gt;&lt;div&gt;+ remove(square: Square): Board&lt;/div&gt;&lt;div&gt;+ pieceAt(file: File, rank: Rank): Piece&lt;/div&gt;&lt;div&gt;+ pieceAt(notation: String): Piece&lt;/div&gt;&lt;div&gt;+ pieceAt(square: Square): Piece&lt;/div&gt;&lt;div&gt;+ pieces(): Map&amp;lt;Square, Piece&amp;gt;&lt;/div&gt;" vertex="1">
+        <mxCell id="cls-board-methods" parent="cls-board" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;u&gt;+ initial(): Board&lt;/u&gt;&lt;div&gt;&lt;u&gt;+ builder(): BoardBuilder&lt;/u&gt;&lt;/div&gt;&lt;div&gt;+ move(from: Square, to: Square): Board&lt;/div&gt;&lt;div&gt;+ move(from: Square, to: Square, promote: Piece): Board&lt;/div&gt;&lt;div&gt;+ move(move: Move): Board&lt;/div&gt;&lt;div&gt;+ remove(square: Square): Board&lt;/div&gt;&lt;div&gt;+ pieceAt(file: File, rank: Rank): Piece&lt;/div&gt;&lt;div&gt;+ pieceAt(notation: String): Piece&lt;/div&gt;&lt;div&gt;+ pieceAt(square: Square): Piece&lt;/div&gt;&lt;div&gt;+ pieces(): Map&amp;lt;Square, Piece&amp;gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="158" width="250" y="48" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls-board-setup" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="StandardBoardSetup" vertex="1">
+          <mxGeometry height="74" width="250" x="620" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-board-setup-m" parent="cls-board-setup" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;u&gt;+ initialPieces(): Map&amp;lt;Square, Piece&amp;gt;&lt;/u&gt;" vertex="1">
+          <mxGeometry height="38" width="250" y="36" as="geometry" />
         </mxCell>
 
         <mxCell id="cls-board-builder" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="BoardBuilder" vertex="1">
@@ -608,6 +615,7 @@
         </mxCell>
 
         <!-- ==================== RELATIONS ==================== -->
+        <mxCell id="e-board-setup" edge="1" parent="1" source="cls-board" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;" target="cls-board-setup"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-ws-payload" edge="1" parent="1" source="adp-ws" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;endSize=10;" target="adp-ws-payload"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-board-builder" edge="1" parent="1" source="cls-board" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;" target="cls-board-builder"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-plv-pmf" edge="1" parent="1" source="dom-plv" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;" target="dom-pmf"><mxGeometry relative="1" as="geometry" /></mxCell>

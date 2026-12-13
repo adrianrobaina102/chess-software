@@ -115,6 +115,10 @@
           <mxGeometry height="64" width="190" x="625" y="730" as="geometry" />
         </mxCell>
 
+        <mxCell id="adp-hmac-signer" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="HmacSigner" vertex="1">
+          <mxGeometry height="64" width="190" x="625" y="820" as="geometry" />
+        </mxCell>
+
         <!-- ==================== INFRASTRUCTURE (IN / REST ENDPOINTS) ==================== -->
         <mxCell id="ep-iface" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;div&gt;EndPoint&lt;/div&gt;" vertex="1">
           <mxGeometry height="76" width="180" x="1180" y="240" as="geometry" />
@@ -153,6 +157,7 @@
         <mxCell id="e-sqlite-dial" edge="1" parent="1" source="adp-sqlite" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="adp-dialect-if"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-sha-ph" edge="1" parent="1" source="adp-sha" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-ph"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-hmac-tp" edge="1" parent="1" source="adp-hmac" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="port-tp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-hmac-signer" edge="1" parent="1" source="adp-hmac" style="endArrow=open;endFill=1;html=1;" target="adp-hmac-signer"><mxGeometry relative="1" as="geometry" /></mxCell>
 
         <mxCell id="e-epreg-if" edge="1" parent="1" source="ep-reg" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="ep-iface"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e-eplog-if" edge="1" parent="1" source="ep-log" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;" target="ep-iface"><mxGeometry relative="1" as="geometry" /></mxCell>
