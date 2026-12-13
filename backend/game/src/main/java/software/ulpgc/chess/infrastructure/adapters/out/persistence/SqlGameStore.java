@@ -90,7 +90,7 @@ public class SqlGameStore implements GameStore {
     }
 
     @Override
-    public void close()  {
+    public synchronized void close()  {
         try {
             connection.close();
         } catch (SQLException e) {
