@@ -58,7 +58,7 @@ public class PseudoLegalMoveValidator implements MoveValidator {
         if (rule == null) return List.of();
         List<List<Square>> paths = rule.possibleMoves(from);
         return piece.isPawn()
-                ? filterPawnMoves(board, from, paths, enPassantSquare)
+                ? new software.ulpgc.chess.architecture.domain.rules.PawnMoveFilter().filter(board, from, paths, enPassantSquare)
                 : filterStandardMoves(board, from, paths);
     }
 
@@ -74,9 +74,6 @@ public class PseudoLegalMoveValidator implements MoveValidator {
                 .toList();
     }
 
-    private List<Square> filterPawnMoves(Board board, Square from, List<List<Square>> paths, Square enPassantSquare) {
-        return filterPawnPath(paths.stream().flatMap(List::stream).toList(), board, from, enPassantSquare);
-    }
 
     private List<Square> filterStandardPath(List<Square> path, Board board, Square from) {
         List<Square> emptySquares = path.stream()
@@ -90,36 +87,7 @@ public class PseudoLegalMoveValidator implements MoveValidator {
         return mergeMoves(emptySquares, captureSquares);
     }
 
-    private List<Square> filterPawnPath(List<Square> path, Board board, Square from, Square enPassantSquare) {
-        Color myColor = board.pieceAt(from).color();
-        int maxForward = isInitialPawnRank(board, from) ? 2 : 1;
-
-        List<Square> forward = path.stream()
-                .filter(s -> s.file() == from.file())
-                .limit(maxForward)
-                .takeWhile(s -> board.pieceAt(s) == null)
-                .toList();
-
-        List<Square> captures = path.stream()
-                .filter(s -> s.file() != from.file())
-                .filter(s -> isEnemyAt(board, s, myColor) || s.equals(enPassantSquare))
-                .toList();
-
-        return mergeMoves(forward, captures);
-    }
-
-    private boolean isEnemyAt(Board board, Square square, Color myColor) {
-        Piece target = board.pieceAt(square);
-        return target != null && target.color() != myColor;
-    }
-
     private List<Square> mergeMoves(List<Square> emptySquares, List<Square> captureSquares) {
         return Stream.concat(emptySquares.stream(), captureSquares.stream()).toList();
-    }
-
-    private boolean isInitialPawnRank(Board board, Square from) {
-        Color color = board.pieceAt(from).color();
-        return (from.rank() == Rank.R2 && color == Color.White)
-                || (from.rank() == Rank.R7 && color == Color.Black);
     }
 }

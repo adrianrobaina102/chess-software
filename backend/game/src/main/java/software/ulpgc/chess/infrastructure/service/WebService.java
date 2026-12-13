@@ -1,38 +1,25 @@
 package software.ulpgc.chess.infrastructure.service;
 
-import software.ulpgc.chess.infrastructure.adapters.in.rest.EndPoint;
-
-import com.google.gson.Gson;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import io.javalin.http.staticfiles.Location;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
-import java.util.Map;
 import java.util.function.Consumer;
 
 public class WebService {
-    private final String serviceName;
-    private final String id;
     private final String host;
     private final int port;
-    private final String consul;
     private final Consumer<Javalin> endpointSetup;
+    private final ConsulRegistrar registrar;
 
     public WebService(String serviceName, String id, String host, int port, String consul, Consumer<Javalin> endpointSetup) {
-        this.serviceName = serviceName;
-        this.id = id;
         this.host = host;
         this.port = port;
-        this.consul = consul;
         this.endpointSetup = endpointSetup;
+        this.registrar = new ConsulRegistrar(serviceName, id, host, port, consul);
     }
 
     public void start() {
@@ -40,12 +27,7 @@ public class WebService {
         app.get("/health", this::health);
         endpointSetup.accept(app);
         app.start(host, port);
-        try {
-            register();
-            System.out.println("Registered: " + id + " (" + serviceName + ") as " + host() + ":" + port);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        registrar.register();
     }
 
     private void init(JavalinConfig config) {
@@ -65,48 +47,4 @@ public class WebService {
     private void health(Context context) {
         context.result("OK");
     }
-
-    private void register() {
-        try (HttpClient client = HttpClient.newHttpClient()) {
-            client.sendAsync(requestWith(json()), HttpResponse.BodyHandlers.ofString());
-        }
-    }
-
-    private HttpRequest requestWith(String json) {
-        return HttpRequest
-                .newBuilder(URI.create(consul).resolve("/v1/agent/service/register"))
-                .timeout(Duration.ofSeconds(5))
-                .header("Content-Type", "application/json")
-                .PUT(HttpRequest.BodyPublishers.ofString(json))
-                .build();
-    }
-
-    private String host() {
-        return isLocalHost() ? "host.docker.internal" : host;
-    }
-
-    private boolean isLocalHost() {
-        return "localhost".equals(host) || "127.0.0.1".equals(host) || "0.0.0.0".equals(host);
-    }
-
-    private String healthUrl() {
-        return "http://" + host() + ":" + port + "/health";
-    }
-
-    private String json() {
-        return new Gson().toJson(Map.of(
-                "ID", id,
-                "Name", serviceName,
-                "Address", host(),
-                "Port", port,
-                "Check", Map.of(
-                        "HTTP", healthUrl(),
-                        "Interval", "5s",
-                        "Timeout", "2s",
-                        "DeregisterCriticalServiceAfter", "10m"
-                )
-        ));
-    }
 }
-
-
