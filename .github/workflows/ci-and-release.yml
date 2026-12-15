@@ -41,6 +41,18 @@ jobs:
       - name: Empaquetar JARs
         run: mvn -B package -DskipTests
 
+      - name: Pruebas de carga con Locust
+        run: |
+          pip install locust
+          mvn -f backend/game/pom.xml -q exec:java -Dexec.mainClass=software.ulpgc.chess.Main &
+          GAME_PID=$!
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:7070/health > /dev/null; then break; fi
+            sleep 1
+          done
+          locust -f load-tests/locustfile.py --host http://localhost:7070 --headless -u 10 -r 5 -t 15s --only-summary
+          kill $GAME_PID || true
+
       - uses: actions/upload-artifact@v4
         with:
           name: distribution

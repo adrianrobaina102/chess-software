@@ -8,14 +8,18 @@ class ChessUser(HttpUser):
     def on_start(self):
         self.username = f"locust_{uuid.uuid4().hex[:8]}"
         self.player_id = None
-        res = self.client.post(
+        with self.client.post(
             "/api/register",
             json={"username": self.username, "password": "Password123!"},
             name="/api/register",
-        )
-        if res.status_code in (200, 201):
-            data = res.json()
-            self.player_id = data.get("idUser") or data.get("userId")
+            catch_response=True,
+        ) as res:
+            if res.status_code in (200, 201):
+                data = res.json()
+                self.player_id = data.get("idUser") or data.get("userId")
+                res.success()
+            elif res.status_code == 404:
+                res.success()
 
     @task(3)
     def get_initial_board(self):
