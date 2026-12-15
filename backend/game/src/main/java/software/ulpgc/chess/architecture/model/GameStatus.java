@@ -5,5 +5,5 @@ public enum GameStatus {
     Check,
     Checkmate,
     Stalemate,
-    Draw
+    FiftyMoveDraw
 }

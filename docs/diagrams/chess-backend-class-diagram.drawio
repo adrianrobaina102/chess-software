@@ -159,7 +159,7 @@
         <mxCell id="cls-gamestatus" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="&amp;lt;&amp;lt;Enumeration&amp;gt;&amp;gt;&lt;div&gt;GameStatus&lt;/div&gt;" vertex="1">
           <mxGeometry height="114" width="180" x="1500" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="cls-gamestatus-vals" parent="cls-gamestatus" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="Playing&lt;div&gt;Check&lt;/div&gt;&lt;div&gt;Checkmate&lt;/div&gt;&lt;div&gt;Stalemate&lt;/div&gt;&lt;div&gt;Draw&lt;/div&gt;" vertex="1">
+        <mxCell id="cls-gamestatus-vals" parent="cls-gamestatus" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="Playing&lt;div&gt;Check&lt;/div&gt;&lt;div&gt;Checkmate&lt;/div&gt;&lt;div&gt;Stalemate&lt;/div&gt;&lt;div&gt;FiftyMoveDraw&lt;/div&gt;" vertex="1">
           <mxGeometry height="74" width="180" y="40" as="geometry" />
         </mxCell>
 

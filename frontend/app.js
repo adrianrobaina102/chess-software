@@ -1371,7 +1371,7 @@ class ChessGameClient {
 
     isGameOver() {
         const status = (this.matchId !== 'replay' && this.liveFrame()) ? this.liveFrame().status : this.gameStatus;
-        return status === 'Checkmate' || status === 'Stalemate' || status === 'Draw';
+        return status === 'Checkmate' || status === 'Stalemate' || status === 'FiftyMoveDraw';
     }
 
     updateStatusMessage(moved, uciMove) {
@@ -1388,7 +1388,7 @@ class ChessGameClient {
             this.finishCurrentMatch(winnerId);
             return;
         }
-        if (this.gameStatus === 'Stalemate' || this.gameStatus === 'Draw') {
+        if (this.gameStatus === 'Stalemate' || this.gameStatus === 'FiftyMoveDraw') {
             this.turnIndicator.textContent = 'Tablas por ahogado';
             this.finishCurrentMatch(null);
             return;

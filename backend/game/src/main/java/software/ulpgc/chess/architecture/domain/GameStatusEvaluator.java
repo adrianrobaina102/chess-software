@@ -17,7 +17,7 @@ public class GameStatusEvaluator {
     public GameStatus evaluate(GamePosition position) {
         if (!hasAnyLegalMove(position))
             return isInCheck(position) ? GameStatus.Checkmate : GameStatus.Stalemate;
-        return isFiftyMoveDraw(position) ? GameStatus.Draw : activeStatus(position);
+        return isFiftyMoveDraw(position) ? GameStatus.FiftyMoveDraw : activeStatus(position);
     }
 
     private boolean isFiftyMoveDraw(GamePosition position) {
