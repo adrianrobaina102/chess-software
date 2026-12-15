@@ -26,7 +26,7 @@ public class FenGamePositionSerializerTest {
     void shouldSerializeInitialGamePosition() {
         String fen = serializer.serialize(GamePosition.initial());
 
-        assertThat(fen).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq");
+        assertThat(fen).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     }
 
     @Test
@@ -35,6 +35,6 @@ public class FenGamePositionSerializerTest {
         GamePosition afterE4 = GamePosition.initial().move(new Move(at("e2"), at("e4")));
 
         assertThat(serializer.serialize(afterE4))
-                .isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3");
+                .isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
     }
 }

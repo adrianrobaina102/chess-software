@@ -61,7 +61,7 @@ public class GetGameOperationTest {
         GetGameOperation.Output output = operation.execute("game-1");
 
         assertThat(output.idGame()).isEqualTo("game-1");
-        assertThat(output.fen()).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq");
+        assertThat(output.fen()).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
         assertThat(output.status()).isEqualTo("Playing");
         assertThat(output.kingSquare()).isEqualTo("e1");
     }

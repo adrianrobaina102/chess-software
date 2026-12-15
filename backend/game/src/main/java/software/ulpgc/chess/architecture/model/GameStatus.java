@@ -4,5 +4,6 @@ public enum GameStatus {
     Playing,
     Check,
     Checkmate,
-    Stalemate
+    Stalemate,
+    Draw
 }

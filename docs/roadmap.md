@@ -31,8 +31,15 @@ Resumen del estado actual y de las tareas finales de cierre antes de la entrega.
 | Tarea | Qué aporta |
 | :--- | :--- |
 | **Capturas del sistema en `README.md`** ✅ | Tablero funcionando, creación/unión a sala e histórico/reproductor en `docs/screenshots/`. |
-| **FEN completo (campos 5 y 6)** | Serializar `halfmoveClock` y `fullmoveNumber` en `FenStateSerializer` y actualizarlos en `GamePosition`. |
-| **Regla de los 50 movimientos** | Evaluar `halfmoveClock >= 100` como tablas en `GameStatusEvaluator`. |
-| **Formato PGN para partidas jugadas** | Exportar/importar partidas finalizadas e historial en notación PGN estándar (además del UCI actual). |
+| **FEN completo (campos 5 y 6)** ✅ | Serializar `halfmoveClock` y `fullmoveNumber` en `FenStateSerializer` y actualizarlos en `GamePosition`. |
+| **Regla de los 50 movimientos** ✅ | Evaluar `halfmoveClock >= 100` como `GameStatus.Draw` en `GameStatusEvaluator`. |
 | **Re-exportar `chess-backend-class-diagram.jpg`** | Actualizar la imagen `.jpg` a partir de `chess-backend-class-diagram.drawio`. |
 | **Merge `develop` $\to$ `master` y Tag** | Publicar la versión estable final según GitFlow en el momento de entregar. |
+
+---
+
+## 🔮 Implementaciones futuras
+
+| Tarea | Qué aporta |
+| :--- | :--- |
+| **Formato PGN para partidas jugadas** | Exportar/importar partidas finalizadas e historial en notación PGN estándar (además del UCI actual). |

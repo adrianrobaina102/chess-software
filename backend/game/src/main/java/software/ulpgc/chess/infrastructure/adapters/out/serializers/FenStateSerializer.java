@@ -1,7 +1,5 @@
 package software.ulpgc.chess.infrastructure.adapters.out.serializers;
 
-import software.ulpgc.chess.architecture.ports.out.serializers.StateSerializer;
-
 import software.ulpgc.chess.architecture.model.CastlingRight;
 import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.State;
@@ -17,11 +15,10 @@ public class FenStateSerializer implements StateSerializer {
     public String serialize(State state) {
         String side = (state.side() == Color.White) ? "w" : "b";
         String castling = serializeCastlingRights(state.castlingRights());
-        if (state.enPassantSquare() == null) {
-            return side + " " + castling;
-        }
-        String enPassant = new AlgebraicPositionSerializer().serialize(state.enPassantSquare());
-        return side + " " + castling + " " + enPassant;
+        String enPassant = state.enPassantSquare() == null
+                ? "-"
+                : new AlgebraicPositionSerializer().serialize(state.enPassantSquare());
+        return side + " " + castling + " " + enPassant + " " + state.halfmoveClock() + " " + state.fullmoveNumber();
     }
 
     private String serializeCastlingRights(Set<CastlingRight> castlingRights) {

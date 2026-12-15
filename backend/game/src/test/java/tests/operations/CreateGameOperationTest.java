@@ -44,7 +44,7 @@ public class CreateGameOperationTest {
         CreateGameOperation.Output output = operation.execute();
 
         assertThat(output.idGame()).isNotBlank();
-        assertThat(output.fen()).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq");
+        assertThat(output.fen()).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
         assertThat(output.status()).isEqualTo("Playing");
         assertThat(fakeStore.load(output.idGame())).contains(GamePosition.initial());
     }

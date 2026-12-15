@@ -26,8 +26,13 @@ public record GamePosition (Board board, State state) {
     }
 
     private State nextStateFor(Move move) {
-        State baseNext = state.nextTurn(move);
-        return new State(baseNext.side(), baseNext.castlingRights(), computeEnPassantTarget(move));
+        State baseNext = state.nextTurn(move, isPawnMoveOrCapture(move));
+        return new State(baseNext.side(), baseNext.castlingRights(), computeEnPassantTarget(move), baseNext.halfmoveClock(), baseNext.fullmoveNumber());
+    }
+
+    private boolean isPawnMoveOrCapture(Move move) {
+        Piece moving = board.pieceAt(move.from());
+        return (moving != null && moving.isPawn()) || board.pieceAt(move.to()) != null || isEnPassantCapture(move);
     }
 
     private boolean isEnPassantCapture(Move move) {

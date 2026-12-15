@@ -20,6 +20,6 @@ public class GetInitialBoardOperationTest {
 
         String initialFen = operation.execute();
 
-        assertThat(initialFen).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq");
+        assertThat(initialFen).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     }
 }

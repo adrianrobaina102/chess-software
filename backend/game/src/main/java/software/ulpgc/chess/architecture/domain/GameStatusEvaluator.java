@@ -14,10 +14,17 @@ public class GameStatusEvaluator {
         this.moveValidator = moveValidator;
         this.checkDetector = checkDetector;
     }
-    public GameStatus evaluate(GamePosition position)
-    {
+    public GameStatus evaluate(GamePosition position) {
         if (!hasAnyLegalMove(position))
-            return isInCheck(position) ? GameStatus.Checkmate :  GameStatus.Stalemate;
+            return isInCheck(position) ? GameStatus.Checkmate : GameStatus.Stalemate;
+        return isFiftyMoveDraw(position) ? GameStatus.Draw : activeStatus(position);
+    }
+
+    private boolean isFiftyMoveDraw(GamePosition position) {
+        return position.state().halfmoveClock() >= 100;
+    }
+
+    private GameStatus activeStatus(GamePosition position) {
         return isInCheck(position) ? GameStatus.Check : GameStatus.Playing;
     }
     public boolean isInCheck(GamePosition position)
