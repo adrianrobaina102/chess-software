@@ -33,6 +33,7 @@ Resumen del estado actual y de las tareas finales de cierre antes de la entrega.
 | **Capturas del sistema en `README.md`** ✅ | Tablero funcionando, creación/unión a sala e histórico/reproductor en `docs/screenshots/`. |
 | **FEN completo (campos 5 y 6)** ✅ | Serializar `halfmoveClock` y `fullmoveNumber` en `FenStateSerializer` y actualizarlos en `GamePosition`. |
 | **Regla de los 50 movimientos** ✅ | Evaluar `halfmoveClock >= 100` como `GameStatus.FiftyMoveDraw` en `GameStatusEvaluator`. |
+| **Revisar resultados de SonarCloud / SonarQube** | Analizar *code smells*, incidencias y detalles reportados por SonarQube antes del cierre. |
 | **Re-exportar `chess-backend-class-diagram.jpg`** | Actualizar la imagen `.jpg` a partir de `chess-backend-class-diagram.drawio`. |
 | **Merge `develop` $\to$ `master` y Tag** | Publicar la versión estable final según GitFlow en el momento de entregar. |
 
