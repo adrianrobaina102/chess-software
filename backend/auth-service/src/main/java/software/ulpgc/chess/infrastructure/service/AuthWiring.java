@@ -47,7 +47,12 @@ public class AuthWiring {
         String dbPath = System.getenv().getOrDefault("AUTH_DB_PATH", "db/sqlite/auth.db");
         File dbFile = new File(dbPath);
         if (dbFile.getParentFile() != null) dbFile.getParentFile().mkdirs();
-        return DriverManager.getConnection("jdbc:sqlite:" + dbPath);
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:" + dbPath);
+        try (var stmt = conn.createStatement()) {
+            stmt.execute("PRAGMA journal_mode=WAL");
+            stmt.execute("PRAGMA busy_timeout=5000");
+        }
+        return conn;
     }
 
     private UserRegisteredListener createListener(UserStore store, UserRegisteredListener notifier) {
