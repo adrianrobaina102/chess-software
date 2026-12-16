@@ -16,22 +16,24 @@ import java.util.Optional;
 public class JsonFamousGamesProvider implements FamousGamesProvider {
     private static final Type LIST_TYPE = new TypeToken<List<FamousGame>>() {}.getType();
 
-    private final Gson gson;
-    private final String resourcePath;
+    private final List<FamousGame> cachedGames;
 
     public JsonFamousGamesProvider(Gson gson, String resourcePath) {
-        this.gson = gson;
-        this.resourcePath = resourcePath;
+        this.cachedGames = loadFromResource(gson, resourcePath);
     }
 
     @Override
     public List<FamousGame> loadAll() {
+        return cachedGames;
+    }
+
+    private List<FamousGame> loadFromResource(Gson gson, String resourcePath) {
         return Optional.ofNullable(getClass().getResourceAsStream(resourcePath))
-                .map(this::parseGames)
+                .map(stream -> parseGames(gson, resourcePath, stream))
                 .orElse(List.of());
     }
 
-    private List<FamousGame> parseGames(InputStream stream) {
+    private List<FamousGame> parseGames(Gson gson, String resourcePath, InputStream stream) {
         try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             return Optional.ofNullable(gson.<List<FamousGame>>fromJson(reader, LIST_TYPE))
                     .map(List::copyOf)
