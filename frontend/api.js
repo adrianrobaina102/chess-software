@@ -230,4 +230,10 @@ class ChessApiClient {
         }
         return { ok: true, data: await response.json() };
     }
+
+    async updatePlayerStats(playerId, outcome) {
+        const url = `${this.playerBaseUrl}/api/players/stats?id=${encodeURIComponent(playerId)}&outcome=${encodeURIComponent(outcome)}`;
+        const response = await fetch(url, { method: 'PUT' });
+        return response.ok;
+    }
 }

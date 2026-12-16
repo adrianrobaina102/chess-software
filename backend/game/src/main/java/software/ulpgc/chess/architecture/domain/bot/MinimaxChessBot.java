@@ -5,6 +5,8 @@ import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.Move;
 import software.ulpgc.chess.architecture.ports.in.ChessBot;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,26 +27,31 @@ public class MinimaxChessBot implements ChessBot {
 
     @Override
     public Optional<Move> chooseMove(GamePosition position) {
-        List<Move> moves = moveGenerator.generate(position);
+        List<Move> moves = orderedMoves(position);
         if (moves.isEmpty()) return Optional.empty();
 
         boolean maximizing = position.state().side() == Color.White;
         Move bestMove = null;
+        int alpha = Integer.MIN_VALUE;
+        int beta = Integer.MAX_VALUE;
         int bestScore = maximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (Move move : moves) {
-            int score = minimax(position.move(move), maxDepth - 1, Integer.MIN_VALUE, Integer.MAX_VALUE, !maximizing);
+            int score = minimax(position.move(move), maxDepth - 1, alpha, beta, !maximizing);
             if ((maximizing && score > bestScore) || (!maximizing && score < bestScore)) {
                 bestScore = score;
                 bestMove = move;
             }
+            if (maximizing) alpha = Math.max(alpha, bestScore);
+            else beta = Math.min(beta, bestScore);
         }
         return Optional.ofNullable(bestMove);
     }
 
     private int minimax(GamePosition position, int depth, int alpha, int beta, boolean maximizing) {
-        List<Move> moves = moveGenerator.generate(position);
-        if (depth == 0 || moves.isEmpty()) return evaluator.evaluate(position, moves.isEmpty());
+        if (depth == 0) return evaluator.evaluate(position, false);
+        List<Move> moves = orderedMoves(position);
+        if (moves.isEmpty()) return evaluator.evaluate(position, true);
 
         int best = maximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
         for (Move move : moves) {
@@ -55,5 +62,11 @@ public class MinimaxChessBot implements ChessBot {
             if (beta <= alpha) break;
         }
         return best;
+    }
+
+    private List<Move> orderedMoves(GamePosition position) {
+        List<Move> moves = new ArrayList<>(moveGenerator.generate(position));
+        moves.sort(Comparator.comparing((Move m) -> position.board().pieceAt(m.to()) == null));
+        return moves;
     }
 }

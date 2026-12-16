@@ -904,7 +904,18 @@ class ChessGameClient {
 
     async resignMatch() {
         const playerId = this.playerId || this.getSessionUserId();
-        if (!this.currentMatch || !playerId || this.matchFinished) return;
+        if (this.matchFinished || !playerId) return;
+        if (!this.currentMatch && this.botDifficulty) {
+            if (!window.confirm('¿Seguro que quieres rendirte contra el Bot? Perderás la partida.')) return;
+            this.matchFinished = true;
+            this.turnIndicator.textContent = 'Te has rendido';
+            this.gameOverTitle.textContent = 'Has perdido por rendición';
+            this.gameOverDetail.textContent = 'Actualizando estadísticas...';
+            this.gameOverBanner.hidden = false;
+            await this.recordBotStats('LOSS');
+            return;
+        }
+        if (!this.currentMatch) return;
         if (!window.confirm('¿Seguro que quieres rendirte? Perderás la partida.')) return;
         const opponentId = this.myColor === 'w'
             ? this.currentMatch.blackPlayerId
@@ -1408,12 +1419,15 @@ class ChessGameClient {
             if (this.botDifficulty) {
                 this.matchFinished = true;
                 const winnerColor = this.currentTurnSide() === 'w' ? 'b' : 'w';
-                this.gameOverTitle.textContent = this.gameStatus === 'Stalemate'
-                    ? 'Tablas por ahogado'
+                const isDraw = this.gameStatus === 'Stalemate' || this.gameStatus === 'FiftyMoveDraw';
+                this.gameOverTitle.textContent = isDraw
+                    ? 'Tablas'
                     : (winnerColor === 'w' ? '¡Has ganado al Bot!' : 'Ha ganado el Bot');
                 const botLabel = BOT_DIFFICULTY_LABELS[this.botDifficulty] || this.botDifficulty;
-                this.gameOverDetail.textContent = `Nivel: ${botLabel}`;
+                this.gameOverDetail.textContent = `Nivel: ${botLabel} · Actualizando estadísticas...`;
                 this.gameOverBanner.hidden = false;
+                const outcome = isDraw ? 'DRAW' : (winnerColor === 'w' ? 'WIN' : 'LOSS');
+                await this.recordBotStats(outcome, `Nivel: ${botLabel}`);
             }
             return;
         }
@@ -1448,6 +1462,21 @@ class ChessGameClient {
             console.error('Error finishing match:', err);
             await this.loadPlayerProfile();
             this.gameOverDetail.textContent = this.authUserLabel.textContent || 'Partida finalizada.';
+        }
+    }
+
+    async recordBotStats(outcome, prefix = '') {
+        const playerId = this.playerId || this.getSessionUserId();
+        if (!playerId) return;
+        try {
+            await this.apiClient.updatePlayerStats(playerId, outcome);
+            await this.loadPlayerProfile();
+            this.gameOverDetail.textContent = prefix
+                ? `${prefix} · ${this.authUserLabel.textContent || ''}`
+                : (this.authUserLabel.textContent || 'Partida finalizada.');
+        } catch (err) {
+            console.error('Error updating bot stats:', err);
+            this.gameOverDetail.textContent = prefix || 'Partida finalizada.';
         }
     }
 
