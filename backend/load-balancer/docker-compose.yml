@@ -16,51 +16,51 @@ services:
     image: maven:3.9-eclipse-temurin-25
     working_dir: /app
     volumes:
-      - ./:/app
+      - ../../:/app
       - ./db/sqlite:/app/db/sqlite
     environment:
       - GAME_DB_PATH=/app/db/sqlite/game.db
     ports:
       - "7070:7070"
-    command: mvn -f backend/game/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+    command: mvn -f backend/game/pom.xml clean compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
 
   auth-service:
     image: maven:3.9-eclipse-temurin-25
     working_dir: /app
     volumes:
-      - ./:/app
+      - ../../:/app
       - ./db/sqlite:/app/db/sqlite
     environment:
       - AUTH_DB_PATH=/app/db/sqlite/auth.db
       - PLAYER_SERVICE_URL=http://player-service:7072
     ports:
       - "7071:7071"
-    command: mvn -f backend/auth-service/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+    command: mvn -f backend/auth-service/pom.xml clean compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
 
   player-service:
     image: maven:3.9-eclipse-temurin-25
     working_dir: /app
     volumes:
-      - ./:/app
+      - ../../:/app
       - ./db/sqlite:/app/db/sqlite
     environment:
       - PLAYER_DB_PATH=/app/db/sqlite/player.db
     ports:
       - "7072:7072"
-    command: mvn -f backend/player-service/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+    command: mvn -f backend/player-service/pom.xml clean compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
 
   match-service:
     image: maven:3.9-eclipse-temurin-25
     working_dir: /app
     volumes:
-      - ./:/app
+      - ../../:/app
       - ./db/sqlite:/app/db/sqlite
     environment:
       - MATCH_DB_PATH=/app/db/sqlite/match.db
       - GAME_SERVICE_URL=http://game-service:7070
     ports:
       - "7073:7073"
-    command: mvn -f backend/match-service/pom.xml compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
+    command: mvn -f backend/match-service/pom.xml clean compile exec:java -Dexec.mainClass="software.ulpgc.chess.Main"
   nginx:
     image: nginx:stable
     depends_on:

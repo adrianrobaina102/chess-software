@@ -182,7 +182,9 @@ El repositorio incluye pruebas unitarias automatizadas con JUnit 5 y AssertJ en 
 * **`backend/game`:** `tests.in`, `tests.model`, `tests.out` (incluidos `SqlGameStoreTest`, `FileGameStoreTest` y `JsonFamousGamesProviderTest`), `tests.process` (`ChessBotTest`, `ChessMoveValidatorTest`, `GameStatusEvaluatorTest`) y `tests.operations`.
 * **`backend/auth-service`:** operaciones de registro/login, `SqlUserStore` y adaptadores HMAC/hash.
 * **`backend/player-service`:** creación/consulta de jugador, actualización de estadísticas y `SqlPlayerStore`.
-* **`backend/match-service`:** creación (con elección de color), unión, reconexión, historial, reloj, ofertas de tablas y `SqlMatchStore`.
+* **`backend/match-service`:** creación (con elección de color), unión, reconexión, historial, reloj, ofertas de tablas, `SqlMatchStore` y pruebas E2E ([`AcceptanceTests.java`](backend/match-service/src/test/java/tests/AcceptanceTests.java)) contra Nginx.
+
+> Para ver el detalle completo de cobertura JaCoCo (>80%), análisis SonarCloud (`A/A/A`) y pruebas de carga con Locust, consulta [`docs/quality-report.md`](docs/quality-report.md) y [`docs/load-testing.md`](docs/load-testing.md).
 
 ## 12. Límites conocidos
 * Validación completa de las reglas oficiales del ajedrez (turnos, trayectorias, jaques, jaque mate, ahogado, enroque completo, captura al paso *en passant* y selector de coronación `q/r/b/n`).
