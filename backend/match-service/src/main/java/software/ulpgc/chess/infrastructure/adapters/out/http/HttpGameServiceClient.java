@@ -31,7 +31,10 @@ public class HttpGameServiceClient implements GameServiceClient {
             }
             JsonObject jsonResponse = gson.fromJson(response.body(), JsonObject.class);
             return jsonResponse.get("idGame").getAsString();
-        } catch (IOException | InterruptedException e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }

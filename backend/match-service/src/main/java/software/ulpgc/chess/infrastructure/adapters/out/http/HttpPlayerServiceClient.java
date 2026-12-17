@@ -34,7 +34,10 @@ public class HttpPlayerServiceClient implements PlayerServiceClient {
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new RuntimeException("Error updating player stats. Status code: " + response.statusCode());
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
