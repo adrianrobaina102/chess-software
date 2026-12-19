@@ -131,3 +131,21 @@ classDiagram
     GetPlayerEndPoint --> GetPlayerOperation
     UpdatePlayerStatsEndPoint --> UpdatePlayerStatsOperation
 ```
+
+*(Archivo fuente editable: [`chess-player-class-diagram.drawio`](chess-player-class-diagram.drawio).)*
+
+---
+
+## 3. Módulo `backend/auth-service` (Autenticación y Tokens HMAC)
+
+Diagrama de clases del servicio de autenticación (`RegisterOperation`, `LoginOperation`, `ValidateTokenOperation`, `Sha256PasswordHasher`, `HmacTokenProvider`, `HmacSigner`, `SqlUserStore`, `SqlUserMapper` y endpoints REST):
+
+- Archivo fuente: [`chess-auth-class-diagram.drawio`](chess-auth-class-diagram.drawio)
+
+---
+
+## 4. Módulo `backend/match-service` (Salas, Relojes, Tablas e Historial)
+
+Diagrama de clases del servicio de salas y emparejamiento (`CreateMatchOperation`, `JoinMatchOperation`, `ReconnectMatchOperation`, `TickMatchClockOperation`, `OfferDrawOperation`, `RespondDrawOperation`, `FinishMatchOperation`, `MatchWebSocketNotifier`, `SqlMatchStore`, `SqlMatchMapper` y clientes HTTP hacia `game` y `player-service`):
+
+- Archivo fuente: [`chess-match-class-diagram.drawio`](chess-match-class-diagram.drawio)
