@@ -20,9 +20,17 @@ public class FenStateDeserializer implements StateDeserializer {
     }
 
     private State deserialize(String[] values) {
-        Color side = values[1].equals("w") ? Color.White : Color.Black;
-        Set<CastlingRight> castlingRights = parseCastlingRights(values[2]);
-        return new State(side, castlingRights, values.length > 3 ? parseEnPassant(values[3]) : null);
+        return new State(
+                values[1].equals("w") ? Color.White : Color.Black,
+                parseCastlingRights(values[2]),
+                values.length > 3 ? parseEnPassant(values[3]) : null,
+                parseInt(values, 4, 0),
+                parseInt(values, 5, 1)
+        );
+    }
+
+    private int parseInt(String[] values, int index, int fallback) {
+        return values.length > index ? Integer.parseInt(values[index]) : fallback;
     }
 
     private Set<CastlingRight> parseCastlingRights(String value) {

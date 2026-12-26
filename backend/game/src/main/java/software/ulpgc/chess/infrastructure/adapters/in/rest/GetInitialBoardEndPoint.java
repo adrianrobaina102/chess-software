@@ -1,17 +1,22 @@
 package software.ulpgc.chess.infrastructure.adapters.in.rest;
 
+import io.javalin.Javalin;
 import io.javalin.http.Context;
-import software.ulpgc.chess.architecture.usecases.board.GetInitialBoardUseCase;
+import software.ulpgc.chess.architecture.operations.board.GetInitialBoardOperation;
 
 public class GetInitialBoardEndPoint implements EndPoint {
-    private final GetInitialBoardUseCase useCase;
-    private final Context context;
-    public GetInitialBoardEndPoint(GetInitialBoardUseCase useCase, Context context) {
-        this.useCase = useCase;
-        this.context = context;
+    private final GetInitialBoardOperation operation;
+
+    public GetInitialBoardEndPoint(GetInitialBoardOperation operation) {
+        this.operation = operation;
     }
+
     @Override
-    public void execute() {
-        this.context.result(useCase.execute());
+    public void execute(Javalin app) {
+        app.get("/api/board/initial", this::handle);
+    }
+
+    private void handle(Context context) {
+        context.result(operation.execute());
     }
 }

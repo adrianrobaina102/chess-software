@@ -9,10 +9,10 @@ import software.ulpgc.chess.architecture.model.board.Move;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.FenBoardDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.FenGamePositionDeserializer;
 import software.ulpgc.chess.infrastructure.adapters.in.deserializers.FenStateDeserializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenBoardSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenGamePositionSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FileGameStore;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenBoardSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenGamePositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.FileGameStore;
 
 import java.nio.file.Path;
 import java.util.Optional;

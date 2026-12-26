@@ -1,25 +1,25 @@
 package software.ulpgc.chess.infrastructure.adapters.in.rest;
 
+import io.javalin.Javalin;
 import io.javalin.http.Context;
-import software.ulpgc.chess.architecture.usecases.board.MovePieceUseCase;
-import software.ulpgc.chess.architecture.usecases.board.MovePieceUseCase.Input;
+import software.ulpgc.chess.architecture.operations.board.MovePieceOperation;
+import software.ulpgc.chess.architecture.operations.board.MovePieceOperation.Input;
 
 public class MovePieceEndPoint implements EndPoint {
-    private final MovePieceUseCase useCase;
-    private final Context context;
+    private final MovePieceOperation operation;
 
-    public MovePieceEndPoint(MovePieceUseCase useCase, Context context) {
-        this.useCase = useCase;
-        this.context = context;
+    public MovePieceEndPoint(MovePieceOperation operation) {
+        this.operation = operation;
     }
 
     @Override
-    public void execute() {
+    public void execute(Javalin app) {
+        app.get("/api/board/move", this::handle);
+    }
+
+    private void handle(Context context) {
         String board = context.queryParam("board");
         String move = context.queryParam("move");
-
-        String result = useCase.execute(new Input(board, move));
-
-        context.result(result);
+        context.result(operation.execute(new Input(board, move)));
     }
 }

@@ -7,11 +7,11 @@ class ChessApiClient {
         this.matchBaseUrl = viaGateway ? '/api/v1/match_service' : 'http://localhost:7073';
     }
 
-    async createMatch(whitePlayerId, timeControl = 'FIVE_MINUTES') {
+    async createMatch(whitePlayerId, timeControl = 'FIVE_MINUTES', hostColor = 'WHITE') {
         const response = await fetch(`${this.matchBaseUrl}/api/matches`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ whitePlayerId, timeControl })
+            body: JSON.stringify({ whitePlayerId, timeControl, hostColor })
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -40,6 +40,21 @@ class ChessApiClient {
         return response.json();
     }
 
+    async getMatchHistory(playerId) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches/history/${encodeURIComponent(playerId)}`);
+        if (!response.ok) return [];
+        return response.json();
+    }
+
+    async tickMatchClock(idMatch, side) {
+        const response = await fetch(
+            `${this.matchBaseUrl}/api/matches/${encodeURIComponent(idMatch)}/tick?side=${encodeURIComponent(side)}`,
+            { method: 'POST' }
+        );
+        if (!response.ok) return null;
+        return response.json();
+    }
+
     async finishMatch(idMatch, winner) {
         const response = await fetch(`${this.matchBaseUrl}/api/matches/finish`, {
             method: 'POST',
@@ -51,6 +66,38 @@ class ChessApiClient {
             return { ok: false, error: payload.error || `HTTP ${response.status}` };
         }
         return { ok: true, data: payload };
+    }
+
+    async offerDraw(idMatch, playerId) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches/${encodeURIComponent(idMatch)}/draw/offer`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playerId })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            return { ok: false, error: payload.error || `HTTP ${response.status}` };
+        }
+        return { ok: true, data: payload };
+    }
+
+    async respondDraw(idMatch, playerId, accept) {
+        const response = await fetch(`${this.matchBaseUrl}/api/matches/${encodeURIComponent(idMatch)}/draw/respond`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playerId, accept })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            return { ok: false, error: payload.error || `HTTP ${response.status}` };
+        }
+        return { ok: true, data: payload };
+    }
+
+    async getPlayerById(idPlayer) {
+        const response = await fetch(`${this.playerBaseUrl}/api/players?id=${encodeURIComponent(idPlayer)}`);
+        if (response.status === 404 || !response.ok) return null;
+        return response.json();
     }
 
     async getPlayerByUserId(idUser) {
@@ -74,6 +121,18 @@ class ChessApiClient {
             throw new Error(`HTTP ${response.status}`);
         }
         return response.json();
+    }
+
+    async playBotMove(idGame, difficulty = 'MEDIUM') {
+        const response = await fetch(
+            `${this.gameBaseUrl}/api/games/bot-move?id=${encodeURIComponent(idGame)}&difficulty=${encodeURIComponent(difficulty)}`,
+            { method: 'POST' }
+        );
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            return { ok: false, error: payload.error || `HTTP ${response.status}` };
+        }
+        return { ok: true, data: payload };
     }
 
     async register(username, password) {
@@ -108,10 +167,44 @@ class ChessApiClient {
         return response.json();
     }
 
+    async getFamousGames() {
+        const response = await fetch(`${this.gameBaseUrl}/api/games/famous`);
+        if (!response.ok) {
+            return [];
+        }
+        return response.json();
+    }
+
     async createGame() {
         const response = await fetch(`${this.gameBaseUrl}/api/games`, { method: 'POST' });
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json();
+    }
+
+    async getInitialBoard() {
+        const response = await fetch(`${this.gameBaseUrl}/api/board/initial`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        return response.text();
+    }
+
+    async moveBoardPiece(fen, uciMove) {
+        const url = `${this.gameBaseUrl}/api/board/move?board=${encodeURIComponent(fen)}&move=${encodeURIComponent(uciMove)}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            return null;
+        }
+        return response.text();
+    }
+
+    async getBoardStatus(fen) {
+        const url = `${this.gameBaseUrl}/api/board/status?board=${encodeURIComponent(fen)}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            return { status: 'Playing', kingSquare: null };
         }
         return response.json();
     }
@@ -136,5 +229,11 @@ class ChessApiClient {
             throw new Error(`HTTP ${response.status}`);
         }
         return { ok: true, data: await response.json() };
+    }
+
+    async updatePlayerStats(playerId, outcome) {
+        const url = `${this.playerBaseUrl}/api/players/stats?id=${encodeURIComponent(playerId)}&outcome=${encodeURIComponent(outcome)}`;
+        const response = await fetch(url, { method: 'PUT' });
+        return response.ok;
     }
 }

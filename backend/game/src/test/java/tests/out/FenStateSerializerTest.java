@@ -5,7 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.State;
-import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
 
 import java.util.Set;
 
@@ -24,7 +24,7 @@ public class FenStateSerializerTest {
     @Test
     @DisplayName("Debe serializar el estado inicial como 'w KQkq'")
     void shouldSerializeInitialState() {
-        assertThat(serializer.serialize(State.init())).isEqualTo("w KQkq");
+        assertThat(serializer.serialize(State.init())).isEqualTo("w KQkq - 0 1");
     }
 
     @Test
@@ -33,7 +33,7 @@ public class FenStateSerializerTest {
         State partial = new State(Color.Black, Set.of(BlackQueenSide, WhiteKingSide));
         State none = new State(Color.Black, Set.of());
 
-        assertThat(serializer.serialize(partial)).isEqualTo("b Kq");
-        assertThat(serializer.serialize(none)).isEqualTo("b -");
+        assertThat(serializer.serialize(partial)).isEqualTo("b Kq - 0 1");
+        assertThat(serializer.serialize(none)).isEqualTo("b - - 0 1");
     }
 }

@@ -3,8 +3,8 @@ package tests;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.User;
-import software.ulpgc.chess.infrastructure.Dialect.SqliteDialect;
-import software.ulpgc.chess.infrastructure.adapters.SqlUserStore;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqliteDialect;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqlUserStore;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

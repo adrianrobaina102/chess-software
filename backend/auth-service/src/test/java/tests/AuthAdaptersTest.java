@@ -3,10 +3,10 @@ package tests;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.User;
-import software.ulpgc.chess.architecture.ports.PasswordHasher;
-import software.ulpgc.chess.architecture.ports.TokenProvider;
-import software.ulpgc.chess.infrastructure.adapters.HmacTokenProvider;
-import software.ulpgc.chess.infrastructure.adapters.Sha256PasswordHasher;
+import software.ulpgc.chess.architecture.ports.out.PasswordHasher;
+import software.ulpgc.chess.architecture.ports.out.TokenProvider;
+import software.ulpgc.chess.infrastructure.adapters.out.security.HmacTokenProvider;
+import software.ulpgc.chess.infrastructure.adapters.out.security.Sha256PasswordHasher;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.board.File;
 import software.ulpgc.chess.architecture.model.board.Rank;
 import software.ulpgc.chess.architecture.model.board.Square;
-import software.ulpgc.chess.infrastructure.adapters.out.AlgebraicPositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.AlgebraicPositionSerializer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

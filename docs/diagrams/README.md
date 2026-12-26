@@ -12,41 +12,29 @@ Diagrama de clases integral del módulo del backend encargado del modelado puro 
 
 ### Puntos Clave de Diseño:
 
-### A. Core de Dominio Inmutable (`architecture.domain.model`)
+### A. Core de Dominio Inmutable (`architecture.model` y `architecture.domain`)
 - **Entidades y Modelos:**
-  - `Board`: Representa el estado del tablero mediante una estructura inmutable `Map<Square, Piece>`. Provee métodos factoría (`initial()`, `initialMap()`) y transiciones de estado inmutables (`move(Move): Board`).
-  - `Square` (Record): Coordenada bidimensional inmutable formada por columna `File` y fila `Rank`.
-  - `Move` (Record): Desplazamiento compuesto por casilla origen `from` y destino `to`.
-  - `Piece` (Enum): Catálogo completo de las 12 piezas (blancas y negras) con métodos de inspección (`getSymbol()`, `color()`, `isPawn()`, etc.).
-  - `Color`, `File`, `Rank` (Enums): Tipado fuerte para bandos y geometría del tablero de 8x8.
-  - `State`: Encapsula el estado global de la partida (turnos, derechos de enroque, peón al paso, contadores).
+  - `Board`, `BoardBuilder` y `StandardBoardSetup`: Tablero inmutable (`Map<Square, Piece>`), construcción fluida y configuración inicial estándar desacoplada.
+  - `Square`, `Move`, `Piece`, `Color`, `File`, `Rank`: Coordenadas, movimientos y enumerados tipados del tablero 8x8.
+  - `State`, `CastlingRight`, `GamePosition`, `GameStatus`, `FamousGame`, `BotDifficulty`: Estado completo de partida, derechos de enroque, evaluación y catálogo.
+- **Dominio (`architecture.domain`):** `PseudoLegalMoveValidator`, `PawnMoveFilter`, `ChessMoveValidator`, `CheckDetector`, `GameStatusEvaluator`, `rules/` y `bot/` (5 niveles de dificultad).
 
-### B. Casos de Uso y Orquestación (`architecture.usecases`)
-- **Contrato genérico:** `UseCase<I, O>` desacopla la firma de ejecución (`execute(input): O`).
-- **`GetInitialBoardUseCase`:** Obtiene el tablero inicial del dominio (`Board.initial()`) y delega su transformación en el puerto `BoardSerializer`.
-- **`MovePieceUseCase`:** Recibe el record inmutable `Input(board: String, move: String)`, ejecuta la cadena de transformación limpia (`process`), deserializa FEN y movimiento UCI, aplica el movimiento en el dominio (`board.move(move)`) y serializa el resultado final.
+### B. Casos de Uso y Orquestación (`architecture.operations`)
+- **Contrato genérico:** `Operation<I, O>` desacopla la firma de ejecución (`execute(input): O`).
+- **`operations/board/`:** `GetInitialBoardOperation`, `MovePieceOperation`, `GetAvailableMovesOperation`, `GetGameStatusOperation`.
+- **`operations/game/`:** `CreateGameOperation`, `GetGameOperation`, `PlayMoveOperation`, `PlayBotMoveOperation`, `GetFamousGamesOperation` y `GameEvaluator`.
 
-### C. Puertos Segregados (ISP Extremo — `architecture.ports`)
-- **Puertos de Entrada (`ports.in`):**
-  - `BoardDeserializer`: Lectura y parsing de cadenas de tablero (ej. FEN).
-  - `MoveDeserializer`: Lectura y parsing de movimientos serializados (ej. UCI `"e2e4"`).
-  - `PositionDeserializer`: Conversión de cadenas de posición (ej. `"e4"`) a `Square`.
-  - `StateDeserializer`: Deserialización del estado completo de la partida.
-- **Puertos de Salida (`ports.out`):**
-  - `BoardSerializer`: Serialización del tablero a formato textual/almacenable.
-  - `MoveSerializer`: Serialización de objetos `Move` a formato textual.
-  - `PositionSerializer`: Serialización de coordenadas `Square` a texto.
+### C. Puertos Segregados (ISP — `architecture.ports`)
+- **Puertos de Entrada (`ports.in`):** `BoardDeserializer`, `GamePositionDeserializer`, `MoveDeserializer`, `PositionDeserializer`, `StateDeserializer`, `ChessBot`.
+- **Puertos de Salida (`ports.out`):** `BoardSerializer`, `GamePositionSerializer`, `MoveSerializer`, `PositionSerializer`, `StateSerializer`, `GameStore`, `FamousGamesProvider`, `GameObservable`, `GameObserver`.
 
 ### D. Adaptadores de Infraestructura (`infrastructure.adapters`)
-- **Adaptadores de Entrada (`adapters.in`):**
-  - Web Javalin: `GetInitialBoardEndPoint` y `MovePieceEndPoint` (implementando `EndPoint`), actuando como traductores bilingües entre peticiones HTTP y los casos de uso.
-  - Formatos: `FenBoardDeserializer`, `FenStateDeserializer`, `UciMoveDeserializer` y `AlgebraicPositionDeserializer`.
-- **Adaptadores de Salida (`adapters.out`):**
-  - Formatos: `FenBoardSerializer`, `UciMoveSerializer` y `AlgebraicPositionSerializer`.
+- **Adaptadores de Entrada (`adapters.in`):** `rest/` (10 `EndPoint`s Javalin) y `deserializers/` (`Fen*Deserializer`, `UciMoveDeserializer`, `AlgebraicPositionDeserializer`).
+- **Adaptadores de Salida (`adapters.out`):** `persistence/` (`SqlGameStore`, `SqliteDialect`, `FileGameStore`, `JsonFamousGamesProvider`), `serializers/` (`Fen*Serializer`, `UciMoveSerializer`, `AlgebraicPositionSerializer`) y `ws/` (`GameWebSocketNotifier`, `GameEventPayloadSerializer`).
 
-### E. Inversión de Dependencias (Pure DI)
+### E. Inversión de Dependencias (Pure DI — `infrastructure.service`)
 - Ninguna clase de negocio o adaptador crea instancias acopladas de sus colaboradores.
-- En `Main.java` (*Composition Root*), se crean los adaptadores y se inyectan por constructor a los casos de uso y endpoints.
+- `GameAdapters`, `GameWiring` y `GameEndpoints` ensamblan el grafo de dependencias y rutas Javalin, dejando `Main.java` como punto de entrada mínimo.
 
 ---
 
@@ -98,20 +86,20 @@ classDiagram
         +findByUserId(String idUser) Optional~Player~
     }
 
-    class UseCase~I, O~ {
+    class Operation~I, O~ {
         <<interface>>
         +execute(I input) O
     }
 
-    class CreatePlayerUseCase {
+    class CreatePlayerOperation {
         +execute(CreatePlayerInput input) Output~Player~
     }
 
-    class GetPlayerUseCase {
+    class GetPlayerOperation {
         +execute(String id) Output~Player~
     }
 
-    class UpdatePlayerStatsUseCase {
+    class UpdatePlayerStatsOperation {
         +execute(UpdateStatsInput input) Output~Player~
     }
 
@@ -130,16 +118,38 @@ classDiagram
     Stats ..> MatchOutcome : apply
     UpdateStatsInput --> MatchOutcome : outcome
 
-    CreatePlayerUseCase ..|> UseCase
-    GetPlayerUseCase ..|> UseCase
-    UpdatePlayerStatsUseCase ..|> UseCase
+    CreatePlayerOperation ..|> Operation
+    GetPlayerOperation ..|> Operation
+    UpdatePlayerStatsOperation ..|> Operation
 
-    CreatePlayerUseCase --> PlayerStore
-    GetPlayerUseCase --> PlayerStore
-    UpdatePlayerStatsUseCase --> PlayerStore
+    CreatePlayerOperation --> PlayerStore
+    GetPlayerOperation --> PlayerStore
+    UpdatePlayerStatsOperation --> PlayerStore
     SqlPlayerStore ..|> PlayerStore
 
-    CreatePlayerEndPoint --> CreatePlayerUseCase
-    GetPlayerEndPoint --> GetPlayerUseCase
-    UpdatePlayerStatsEndPoint --> UpdatePlayerStatsUseCase
+    CreatePlayerEndPoint --> CreatePlayerOperation
+    GetPlayerEndPoint --> GetPlayerOperation
+    UpdatePlayerStatsEndPoint --> UpdatePlayerStatsOperation
 ```
+
+*(Archivo fuente editable: [`chess-player-class-diagram.drawio`](chess-player-class-diagram.drawio).)*
+
+---
+
+## 3. Módulo `backend/auth-service` (Autenticación y Tokens HMAC)
+
+Diagrama de clases del servicio de autenticación (`RegisterOperation`, `LoginOperation`, `ValidateTokenOperation`, `Sha256PasswordHasher`, `HmacTokenProvider`, `HmacSigner`, `SqlUserStore`, `SqlUserMapper` y endpoints REST):
+
+![Diagrama de Clases - Auth Service](chess-auth-class-diagram.jpg)
+
+*(Archivo fuente editable: [`chess-auth-class-diagram.drawio`](chess-auth-class-diagram.drawio).)*
+
+---
+
+## 4. Módulo `backend/match-service` (Salas, Relojes, Tablas e Historial)
+
+Diagrama de clases del servicio de salas y emparejamiento (`CreateMatchOperation`, `JoinMatchOperation`, `ReconnectMatchOperation`, `TickMatchClockOperation`, `OfferDrawOperation`, `RespondDrawOperation`, `FinishMatchOperation`, `MatchWebSocketNotifier`, `SqlMatchStore`, `SqlMatchMapper` y clientes HTTP hacia `game` y `player-service`):
+
+![Diagrama de Clases - Match Service](chess-match-class-diagram.jpg)
+
+*(Archivo fuente editable: [`chess-match-class-diagram.drawio`](chess-match-class-diagram.drawio).)*

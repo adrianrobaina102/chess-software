@@ -1,22 +1,26 @@
 package software.ulpgc.chess.infrastructure.adapters.in.rest;
 
 import com.google.gson.Gson;
+import io.javalin.Javalin;
 import io.javalin.http.Context;
-import software.ulpgc.chess.architecture.usecases.board.GetGameStatusUseCase;
+import software.ulpgc.chess.architecture.operations.board.GetGameStatusOperation;
 
-public class GetGameStatusEndPoint implements EndPoint{
+public class GetGameStatusEndPoint implements EndPoint {
     private final Gson gson;
-    private final GetGameStatusUseCase useCase;
-    private final Context context;
-    public GetGameStatusEndPoint(Gson gson, GetGameStatusUseCase useCase, Context context) {
+    private final GetGameStatusOperation operation;
+
+    public GetGameStatusEndPoint(Gson gson, GetGameStatusOperation operation) {
         this.gson = gson;
-        this.useCase = useCase;
-        this.context = context;
+        this.operation = operation;
     }
 
     @Override
-    public void execute() {
-        String input = this.context.queryParam("board");
-        this.context.contentType("application/json").result(gson.toJson(useCase.execute(input)));
+    public void execute(Javalin app) {
+        app.get("/api/board/status", this::handle);
+    }
+
+    private void handle(Context context) {
+        String input = context.queryParam("board");
+        context.contentType("application/json").result(gson.toJson(operation.execute(input)));
     }
 }

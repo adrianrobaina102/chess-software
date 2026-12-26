@@ -5,9 +5,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.GamePosition;
 import software.ulpgc.chess.architecture.model.board.Move;
-import software.ulpgc.chess.infrastructure.adapters.out.FenBoardSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenGamePositionSerializer;
-import software.ulpgc.chess.infrastructure.adapters.out.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenBoardSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenGamePositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.out.serializers.FenStateSerializer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static software.ulpgc.chess.architecture.model.board.Square.at;
@@ -26,7 +26,7 @@ public class FenGamePositionSerializerTest {
     void shouldSerializeInitialGamePosition() {
         String fen = serializer.serialize(GamePosition.initial());
 
-        assertThat(fen).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq");
+        assertThat(fen).isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     }
 
     @Test
@@ -35,6 +35,6 @@ public class FenGamePositionSerializerTest {
         GamePosition afterE4 = GamePosition.initial().move(new Move(at("e2"), at("e4")));
 
         assertThat(serializer.serialize(afterE4))
-                .isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3");
+                .isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
     }
 }

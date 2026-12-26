@@ -7,10 +7,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public record State (Color side, Set<CastlingRight> castlingRights, Square enPassantSquare) {
-    public State (Color side, Set<CastlingRight> castlingRights)
-    {
-        this(side, castlingRights, null);
+public record State (Color side, Set<CastlingRight> castlingRights, Square enPassantSquare, int halfmoveClock, int fullmoveNumber) {
+    public State(Color side, Set<CastlingRight> castlingRights) {
+        this(side, castlingRights, null, 0, 1);
+    }
+
+    public State(Color side, Set<CastlingRight> castlingRights, Square enPassantSquare) {
+        this(side, castlingRights, enPassantSquare, 0, 1);
     }
     private static final Map<Square, Set<CastlingRight>> RIGHTS_LOST = Map.of(
             Square.at("e1"), Set.of(CastlingRight.WhiteKingSide, CastlingRight.WhiteQueenSide),
@@ -22,15 +25,21 @@ public record State (Color side, Set<CastlingRight> castlingRights, Square enPas
     );
 
     public static State init(){
-        return new State(Color.White, EnumSet.allOf(CastlingRight.class), null);
+        return new State(Color.White, EnumSet.allOf(CastlingRight.class), null, 0, 1);
     }
     public boolean canCastle(CastlingRight right) {
         return castlingRights.contains(right);
     }
 
     public State nextTurn(Move move) {
+        return nextTurn(move, false);
+    }
+
+    public State nextTurn(Move move, boolean resetHalfmove) {
         Color next = (side == Color.White) ? Color.Black : Color.White;
-        return new State(next, updateCastlingRights(move), null);
+        int nextHalfmove = resetHalfmove ? 0 : halfmoveClock + 1;
+        int nextFullmove = (side == Color.Black) ? fullmoveNumber + 1 : fullmoveNumber;
+        return new State(next, updateCastlingRights(move), null, nextHalfmove, nextFullmove);
     }
     private Set<CastlingRight> updateCastlingRights(Move move) {
         return castlingRights.stream()

@@ -72,4 +72,15 @@ public class GameStatusEvaluatorTest {
 
         assertThat(evaluator.evaluate(position)).isEqualTo(GameStatus.Stalemate);
     }
+
+    @Test
+    @DisplayName("Debe devolver FiftyMoveDraw cuando halfmoveClock alcanza 100")
+    void shouldReturnFiftyMoveDrawAtHundredHalfmoves() {
+        Board board = new Board(Map.of(at("e1"), WhiteKing, at("e8"), BlackKing));
+        GamePosition at99 = new GamePosition(board, new State(Color.White, Set.of(), null, 99, 50));
+        GamePosition at100 = new GamePosition(board, new State(Color.White, Set.of(), null, 100, 51));
+
+        assertThat(evaluator.evaluate(at99)).isEqualTo(GameStatus.Playing);
+        assertThat(evaluator.evaluate(at100)).isEqualTo(GameStatus.FiftyMoveDraw);
+    }
 }

@@ -4,8 +4,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Match;
 import software.ulpgc.chess.architecture.model.MatchStatus;
-import software.ulpgc.chess.infrastructure.adapters.SqlMatchStore;
-import software.ulpgc.chess.infrastructure.dialect.SqliteDialect;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqlMatchStore;
+import software.ulpgc.chess.infrastructure.adapters.out.persistence.SqliteDialect;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -31,6 +31,11 @@ public class SqlMatchStoreTest {
 
             assertThat(store.findById("m-1")).contains(playing);
             assertThat(store.findByCode("ABC123")).contains(playing);
+
+            Match offered = playing.withDrawOfferedBy("p-white");
+            store.save(offered);
+            assertThat(store.findById("m-1")).contains(offered);
+            assertThat(store.findByCode("ABC123")).contains(offered);
         }
     }
 }
