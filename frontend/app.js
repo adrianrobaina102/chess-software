@@ -908,6 +908,7 @@ class ChessGameClient {
         if (!this.currentMatch && this.botDifficulty) {
             if (!window.confirm('¿Seguro que quieres rendirte contra el Bot? Perderás la partida.')) return;
             this.matchFinished = true;
+            this.renderDrawOfferState();
             this.turnIndicator.textContent = 'Te has rendido';
             this.gameOverTitle.textContent = 'Has perdido por rendición';
             this.gameOverDetail.textContent = 'Actualizando estadísticas...';
@@ -1010,8 +1011,14 @@ class ChessGameClient {
             !this.botDifficulty &&
             !this.matchFinished
         );
+        const canResign = Boolean(
+            !this.isSpectator &&
+            !this.matchFinished &&
+            !this.isGameOver() &&
+            (this.botDifficulty || (this.currentMatch && this.currentMatch.status === 'PLAYING'))
+        );
         if (this.resignButton) {
-            this.resignButton.hidden = !canDraw;
+            this.resignButton.hidden = !canResign;
         }
         if (!canDraw) {
             this.drawButton.hidden = true;
@@ -1154,7 +1161,7 @@ class ChessGameClient {
         if (this.whiteRemainingMs === 0 || this.blackRemainingMs === 0) {
             const winnerId = this.whiteRemainingMs === 0 ? this.currentMatch.blackPlayerId : this.currentMatch.whitePlayerId;
             this.turnIndicator.textContent = `¡Tiempo agotado! Ganan ${this.whiteRemainingMs === 0 ? 'Negras' : 'Blancas'}`;
-            this.finishCurrentMatch(winnerId);
+            this.finishCurrentMatch(winnerId, true);
         }
     }
 
@@ -1399,8 +1406,13 @@ class ChessGameClient {
             this.finishCurrentMatch(winnerId);
             return;
         }
-        if (this.gameStatus === 'Stalemate' || this.gameStatus === 'FiftyMoveDraw') {
+        if (this.gameStatus === 'Stalemate') {
             this.turnIndicator.textContent = 'Tablas por ahogado';
+            this.finishCurrentMatch(null);
+            return;
+        }
+        if (this.gameStatus === 'FiftyMoveDraw') {
+            this.turnIndicator.textContent = 'Tablas por regla de los 50 movimientos';
             this.finishCurrentMatch(null);
             return;
         }
@@ -1413,7 +1425,7 @@ class ChessGameClient {
             : `Turno: ${this.currentTurnLabel()}`;
     }
 
-    async finishCurrentMatch(winnerId) {
+    async finishCurrentMatch(winnerId, isTimeout = false) {
         if (this.matchFinished) return;
         if (!this.currentMatch) {
             if (this.botDifficulty) {
@@ -1438,17 +1450,24 @@ class ChessGameClient {
         }
         this.renderClocks();
         const winnerColor = this.currentTurnSide() === 'w' ? 'b' : 'w';
+        const drawTitle = this.gameStatus === 'FiftyMoveDraw'
+            ? 'Tablas por 50 movimientos'
+            : (this.gameStatus === 'Stalemate' ? 'Tablas por ahogado' : null);
         if (this.isSpectator) {
-            this.gameOverTitle.textContent = this.gameStatus === 'Stalemate'
-                ? 'Tablas por ahogado'
-                : `¡Jaque mate! Ganan ${winnerColor === 'w' ? 'Blancas' : 'Negras'}`;
+            const timeoutWinner = winnerId === this.currentMatch.whitePlayerId ? 'Blancas' : 'Negras';
+            this.gameOverTitle.textContent = drawTitle
+                || (isTimeout
+                    ? `¡Tiempo agotado! Ganan ${timeoutWinner}`
+                    : `¡Jaque mate! Ganan ${winnerColor === 'w' ? 'Blancas' : 'Negras'}`);
             this.gameOverDetail.textContent = 'Partida finalizada.';
             this.gameOverBanner.hidden = false;
             return;
         }
-        this.gameOverTitle.textContent = this.gameStatus === 'Stalemate'
-            ? 'Tablas por ahogado'
-            : (winnerColor === this.myColor ? '¡Has ganado!' : 'Has perdido');
+        const localPlayerId = this.playerId || this.getSessionUserId();
+        this.gameOverTitle.textContent = drawTitle
+            || (isTimeout
+                ? (winnerId === localPlayerId ? '¡Has ganado por tiempo!' : 'Has perdido por tiempo')
+                : (winnerColor === this.myColor ? '¡Has ganado!' : 'Has perdido'));
         this.gameOverDetail.textContent = 'Actualizando estadísticas...';
         this.gameOverBanner.hidden = false;
         try {

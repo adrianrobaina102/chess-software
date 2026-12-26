@@ -20,11 +20,13 @@ public class SqlUserStore implements UserStore {
     }
 
     @Override
-    public synchronized void save(User user) throws SQLException {
+    public synchronized void save(User user) {
         try (PreparedStatement ps = connection.prepareStatement(dialect.addPerson())) {
             mapper.bindUser(ps, user);
             ps.executeUpdate();
             connection.commit();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
     }
 

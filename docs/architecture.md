@@ -23,10 +23,10 @@ Muestra cómo el navegador solicita el estado inicial del ajedrez y el backend l
        ▼ (Llamada limpia sin parámetros)
 [ GetInitialBoardOperation.execute() ]
        │
-       ├──> [ Board.initial() ] ──────────> Construye piezas en posición inicial (Dominio)
+       ├──> [ Board.initial() + State.init() ] ──> Posición inicial (Dominio)
        │
-       ▼ (Pasa el Board al puerto)
-[ FenBoardSerializer.serialize(board) ] ──> Genera "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
+       ▼ (Pasa GamePosition al puerto)
+[ FenGamePositionSerializer.serialize(position) ] ──> "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
        │
        ▼
 [ context.result(fen) ] ──────────────────> Respuesta HTTP 200 (text/plain)
@@ -65,14 +65,14 @@ Muestra el ciclo completo desde que el usuario hace clic en dos casillas hasta q
        ▼
 [ MovePieceOperation.execute(input) ] ── (Tubería de transformación limpia: process)
        │
-       ├──> [ FenBoardDeserializer ] ──> Convierte FEN a Board (Dominio)
-       ├──> [ UciMoveDeserializer ]  ──> Convierte "e2e4" a Move (from: e2, to: e4)
+       ├──> [ FenGamePositionDeserializer ] ──> Convierte FEN a GamePosition (Dominio)
+       ├──> [ UciMoveDeserializer ]          ──> Convierte "e2e4" a Move (from: e2, to: e4)
        │
        ▼
-[ Board.move(move) ] ──────────────────> Produce un nuevo Board inmutable con la pieza desplazada
+[ MoveValidator + GamePosition.move(move) ] ──> Produce nuevo GamePosition inmutable
        │
        ▼
-[ FenBoardSerializer.serialize(newBoard) ] ──> Convierte a "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR"
+[ FenGamePositionSerializer.serialize(next) ] ──> Convierte a FEN completo (6 campos)
        │
        ▼
 [ context.result(newFen) ] ────────────> Respuesta HTTP 200 con el nuevo FEN

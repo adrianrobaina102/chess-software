@@ -96,7 +96,7 @@ Cada microservicio expone una API REST con Javalin (y WebSockets donde aplica), 
 
 * **`game` (`7070`):**
   * `GET /`: Entrega la aplicación SPA web (`frontend/`).
-  * `POST /api/games`: Crea una partida inicial persistida en `SqlGameStore` (`{ idGame, fen, status, kingSquare, moves }`).
+  * `POST /api/games`: Crea una partida inicial persistida en `SqlGameStore` (`{ idGame, fen, status }`).
   * `GET /api/games?id={idGame}`: Consulta una partida guardada con su historial de jugadas `moves` (`200` o `404`).
   * `PUT /api/games?id={idGame}&move={uci}`: Valida turno y legalidad, aplica y persiste la jugada (`200`, `400` o `404`).
   * `POST /api/games/bot-move?id={idGame}&difficulty={level}`: Calcula y aplica la jugada del bot (5 niveles).
@@ -108,7 +108,7 @@ Cada microservicio expone una API REST con Javalin (y WebSockets donde aplica), 
 * **`player-service` (`7072`):**
   * `POST /api/players`, `GET /api/players?id={id}` y `PUT /api/players/stats?id={id}&outcome={outcome}`.
 * **`match-service` (`7073`):**
-  * `POST /api/matches`, `POST /api/matches/join`, `GET /api/matches/{code}`, `GET /api/matches/history?playerId={id}`, `POST /api/matches/finish`, `POST /api/matches/tick`, `POST /api/matches/draw/offer`, `POST /api/matches/draw/respond`.
+  * `POST /api/matches`, `POST /api/matches/join`, `GET /api/matches/{code}`, `GET /api/matches/history/{playerId}`, `POST /api/matches/finish`, `POST /api/matches/{id}/tick`, `POST /api/matches/{id}/draw/offer`, `POST /api/matches/{id}/draw/respond`.
   * `WS /ws/matches/{id}`: Sincronización de sala, reloj y ofertas de tablas (`MatchWebSocketNotifier`).
 
 ## 6. Arquitectura hexagonal del Backend

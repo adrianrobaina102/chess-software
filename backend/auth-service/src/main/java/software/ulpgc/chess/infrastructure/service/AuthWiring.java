@@ -57,7 +57,7 @@ public class AuthWiring {
 
     private UserRegisteredListener createListener(UserStore store, UserRegisteredListener notifier) {
         return user -> {
-            try { store.save(user); } catch (SQLException e) { throw new RuntimeException(e); }
+            store.save(user);
             notifier.onUserRegistered(user);
             System.out.println("Usuario registrado: " + user.username());
         };
