@@ -140,7 +140,9 @@ classDiagram
 
 Diagrama de clases del servicio de autenticación (`RegisterOperation`, `LoginOperation`, `ValidateTokenOperation`, `Sha256PasswordHasher`, `HmacTokenProvider`, `HmacSigner`, `SqlUserStore`, `SqlUserMapper` y endpoints REST):
 
-- Archivo fuente: [`chess-auth-class-diagram.drawio`](chess-auth-class-diagram.drawio)
+![Diagrama de Clases - Auth Service](chess-auth-class-diagram.jpg)
+
+*(Archivo fuente editable: [`chess-auth-class-diagram.drawio`](chess-auth-class-diagram.drawio).)*
 
 ---
 
@@ -148,4 +150,6 @@ Diagrama de clases del servicio de autenticación (`RegisterOperation`, `LoginOp
 
 Diagrama de clases del servicio de salas y emparejamiento (`CreateMatchOperation`, `JoinMatchOperation`, `ReconnectMatchOperation`, `TickMatchClockOperation`, `OfferDrawOperation`, `RespondDrawOperation`, `FinishMatchOperation`, `MatchWebSocketNotifier`, `SqlMatchStore`, `SqlMatchMapper` y clientes HTTP hacia `game` y `player-service`):
 
-- Archivo fuente: [`chess-match-class-diagram.drawio`](chess-match-class-diagram.drawio)
+![Diagrama de Clases - Match Service](chess-match-class-diagram.jpg)
+
+*(Archivo fuente editable: [`chess-match-class-diagram.drawio`](chess-match-class-diagram.drawio).)*
