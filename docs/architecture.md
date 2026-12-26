@@ -11,8 +11,8 @@ Muestra cómo el navegador solicita el estado inicial del ajedrez y el backend l
 ```text
 [ Pantalla del Tablero (Navegador: http://localhost:7070) ]
        │
-       ▼ (Al cargar la página: window.DOMContentLoaded)
-[ ChessGameClient.fetchInitialBoard() ]
+       ▼ (Al cargar la vista de tablero)
+[ ChessApiClient.getInitialBoard() ]
        │
        ▼ (fetch GET /api/board/initial)
 [ Javalin Router (GameEndpoints: puerto 7070) ]
