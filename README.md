@@ -45,11 +45,15 @@ mvn -f backend/match-service/pom.xml test
 
 ```text
 chess-software/
-├── docs/                                       # Documentación técnica y diagramas UML (.drawio)
+├── docs/                                       # Documentación técnica, informes y diagramas UML
 │   ├── agent.md                                # Reglas y convenciones del proyecto
 │   ├── architecture.md                         # Diagramas de flujo y arquitectura hexagonal
 │   ├── frontend-cycle.md                       # Diagrama de secuencia del cliente web
-│   └── diagrams/                               # Diagramas de clases de cada microservicio
+│   ├── load-testing.md                         # Pruebas de carga y estrés con Locust
+│   ├── quality-report.md                       # Informe de cobertura JaCoCo y SonarCloud
+│   ├── roadmap.md                              # Estado del proyecto y tareas de cierre
+│   ├── screenshots/                            # Capturas de la interfaz y flujos principales
+│   └── diagrams/                               # Diagramas de clases (.drawio y .jpg) de los 4 servicios
 ├── frontend/                                   # SPA estática sin dependencias externas
 │   ├── index.html                              # Estructura principal, tableros y modales
 │   ├── style.css                               # Tema oscuro de torneo y tablero 1:1
@@ -187,6 +191,6 @@ El repositorio incluye pruebas unitarias automatizadas con JUnit 5 y AssertJ en 
 > Para ver el detalle completo de cobertura JaCoCo (>80%), análisis SonarCloud (`A/A/A`) y pruebas de carga con Locust, consulta [`docs/quality-report.md`](docs/quality-report.md) y [`docs/load-testing.md`](docs/load-testing.md).
 
 ## 12. Límites conocidos
-* Validación completa de las reglas oficiales del ajedrez (turnos, trayectorias, jaques, jaque mate, ahogado, enroque completo, captura al paso *en passant* y selector de coronación `q/r/b/n`).
+* Las tablas automáticas cubren ahogado y la regla de los 50 movimientos (`FiftyMoveDraw`); la triple repetición o la insuficiencia de material se resuelven mediante oferta de tablas entre jugadores.
 * En modo Un Jugador contra el Bot se juega siempre sin reloj y el jugador local lleva las piezas blancas.
 * La desconexión en mitad de una partida multijugador permite reconectarse con el mismo usuario a la sala activa, sin abandono automático por tiempo de inactividad (solo por reloj o pulsando **Rendirse**).
