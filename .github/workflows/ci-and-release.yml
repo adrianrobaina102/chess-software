@@ -40,7 +40,7 @@ jobs:
           fi
 
       - name: Empaquetar JARs
-        run: mvn -B package -DskipTests
+        run: mvn -B package -DskipTests -Dmaven.compiler.source=25 -Dmaven.compiler.target=25
 
       - name: Pruebas de carga con Locust
         run: |

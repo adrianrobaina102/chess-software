@@ -29,7 +29,7 @@ Diagrama de clases integral del módulo del backend encargado del modelado puro 
 - **Puertos de Salida (`ports.out`):** `BoardSerializer`, `GamePositionSerializer`, `MoveSerializer`, `PositionSerializer`, `StateSerializer`, `GameStore`, `FamousGamesProvider`, `GameObservable`, `GameObserver`.
 
 ### D. Adaptadores de Infraestructura (`infrastructure.adapters`)
-- **Adaptadores de Entrada (`adapters.in`):** `rest/` (10 `EndPoint`s Javalin) y `deserializers/` (`Fen*Deserializer`, `UciMoveDeserializer`, `AlgebraicPositionDeserializer`).
+- **Adaptadores de Entrada (`adapters.in`):** `rest/` (9 `EndPoint`s Javalin) y `deserializers/` (`Fen*Deserializer`, `UciMoveDeserializer`, `AlgebraicPositionDeserializer`).
 - **Adaptadores de Salida (`adapters.out`):** `persistence/` (`SqlGameStore`, `SqliteDialect`, `FileGameStore`, `JsonFamousGamesProvider`), `serializers/` (`Fen*Serializer`, `UciMoveSerializer`, `AlgebraicPositionSerializer`) y `ws/` (`GameWebSocketNotifier`, `GameEventPayloadSerializer`).
 
 ### E. Inversión de Dependencias (Pure DI — `infrastructure.service`)
@@ -138,7 +138,7 @@ classDiagram
 
 ## 3. Módulo `backend/auth-service` (Autenticación y Tokens HMAC)
 
-Diagrama de clases del servicio de autenticación (`RegisterOperation`, `LoginOperation`, `ValidateTokenOperation`, `Sha256PasswordHasher`, `HmacTokenProvider`, `HmacSigner`, `SqlUserStore`, `SqlUserMapper` y endpoints REST):
+Diagrama de clases del servicio de autenticación (`RegisterUserOperation`, `AuthenticateUserOperation`, `Sha256PasswordHasher`, `HmacTokenProvider`, `HmacSigner`, `SqlUserStore`, `SqlUserMapper` y endpoints REST):
 
 ![Diagrama de Clases - Auth Service](chess-auth-class-diagram.jpg)
 
@@ -148,7 +148,7 @@ Diagrama de clases del servicio de autenticación (`RegisterOperation`, `LoginOp
 
 ## 4. Módulo `backend/match-service` (Salas, Relojes, Tablas e Historial)
 
-Diagrama de clases del servicio de salas y emparejamiento (`CreateMatchOperation`, `JoinMatchOperation`, `ReconnectMatchOperation`, `TickMatchClockOperation`, `OfferDrawOperation`, `RespondDrawOperation`, `FinishMatchOperation`, `MatchWebSocketNotifier`, `SqlMatchStore`, `SqlMatchMapper` y clientes HTTP hacia `game` y `player-service`):
+Diagrama de clases del servicio de salas y emparejamiento (`CreateMatchOperation`, `JoinMatchOperation`, `TickMatchClockOperation`, `OfferDrawOperation`, `RespondDrawOperation`, `FinishMatchOperation`, `MatchWebSocketNotifier`, `SqlMatchStore`, `SqlMatchMapper` y clientes HTTP hacia `game` y `player-service`):
 
 ![Diagrama de Clases - Match Service](chess-match-class-diagram.jpg)
 
