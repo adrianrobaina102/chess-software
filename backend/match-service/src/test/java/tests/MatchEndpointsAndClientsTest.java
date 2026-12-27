@@ -21,6 +21,7 @@ import java.net.http.HttpResponse;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MatchEndpointsAndClientsTest {
 
@@ -43,6 +44,51 @@ class MatchEndpointsAndClientsTest {
             notifier.onMatchUpdated(m);
         } finally {
             mock.stop();
+        }
+    }
+
+    @Test
+    void shouldHandleHttpClientErrorAndInterruptCases() {
+        Javalin errServer = Javalin.create()
+                .post("/api/games", ctx -> ctx.status(500).result("boom"))
+                .put("/api/players/stats", ctx -> {
+                    String id = ctx.queryParam("id");
+                    ctx.status("missing".equals(id) ? 404 : 500);
+                })
+                .start(0);
+        try {
+            String base = "http://localhost:" + errServer.port();
+            Gson gson = new Gson();
+            HttpClient http = HttpClient.newHttpClient();
+            HttpGameServiceClient gameClient = new HttpGameServiceClient(http, gson, base);
+            HttpPlayerServiceClient playerClient = new HttpPlayerServiceClient(http, gson, base);
+
+            assertThatThrownBy(gameClient::createGame).isInstanceOf(RuntimeException.class);
+            playerClient.updateStats("missing", "LOSS");
+            assertThatThrownBy(() -> playerClient.updateStats("p1", "WIN")).isInstanceOf(RuntimeException.class);
+
+            HttpGameServiceClient unreachableGame = new HttpGameServiceClient(http, gson, "http://127.0.0.1:1");
+            HttpPlayerServiceClient unreachablePlayer = new HttpPlayerServiceClient(http, gson, "http://127.0.0.1:1");
+            assertThatThrownBy(unreachableGame::createGame).isInstanceOf(RuntimeException.class);
+            assertThatThrownBy(() -> unreachablePlayer.updateStats("p1", "DRAW")).isInstanceOf(RuntimeException.class);
+
+            Thread.currentThread().interrupt();
+            try {
+                assertThatThrownBy(gameClient::createGame).isInstanceOf(RuntimeException.class);
+                assertThat(Thread.interrupted()).isTrue();
+            } finally {
+                Thread.interrupted();
+            }
+
+            Thread.currentThread().interrupt();
+            try {
+                assertThatThrownBy(() -> playerClient.updateStats("p1", "WIN")).isInstanceOf(RuntimeException.class);
+                assertThat(Thread.interrupted()).isTrue();
+            } finally {
+                Thread.interrupted();
+            }
+        } finally {
+            errServer.stop();
         }
     }
 

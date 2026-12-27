@@ -77,5 +77,16 @@ public class ChessBotTest {
         GamePosition after = position.move(move.get());
         assertThat(moveGenerator.generate(after)).isEmpty();
         assertThat(checkDetector.isKingInCheck(after.board(), after.state().side())).isTrue();
+        assertThat(bot.chooseMove(after)).isEmpty();
+
+        MinimaxChessBot blackBot = new MinimaxChessBot(moveGenerator, evaluator, 2);
+        Board blackBoard = Board.builder()
+                .put("e1", Piece.WhiteKing)
+                .put("e8", Piece.BlackKing)
+                .put("d5", Piece.BlackQueen)
+                .put("d2", Piece.WhiteRook)
+                .build();
+        GamePosition blackTurn = new GamePosition(blackBoard, State.init().nextTurn(new Move(Square.at("e2"), Square.at("e4"))));
+        assertThat(blackBot.chooseMove(blackTurn)).isPresent();
     }
 }

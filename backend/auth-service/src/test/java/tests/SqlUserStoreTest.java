@@ -11,6 +11,7 @@ import java.sql.DriverManager;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class SqlUserStoreTest {
 
@@ -26,6 +27,7 @@ public class SqlUserStoreTest {
 
             assertThat(loaded).contains(user);
             assertThat(store.findByUsername("desconocido")).isEmpty();
+            assertThatThrownBy(() -> store.save(user)).isInstanceOf(RuntimeException.class);
         }
     }
 }
