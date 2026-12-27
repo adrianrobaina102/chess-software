@@ -1,4 +1,4 @@
-# 📐 Diagramas de Clases y Arquitectura Hexagonal — Chess Software
+# Diagramas de Clases y Arquitectura Hexagonal — Chess Software
 
 Este directorio contiene los diagramas de clases UML correspondientes al sistema de **Ajedrez (Chess Software)**, modelados siguiendo los principios de la **Arquitectura Hexagonal (Puertos y Adaptadores)**, Inversión de Dependencias (**Pure DI**), **Domain-Driven Design (DDD)** y principios **SOLID**.
 
@@ -46,97 +46,7 @@ Diagrama de clases integral del módulo del backend encargado del modelado puro 
 
 ## 2. Módulo `backend/player-service` (Perfiles de Jugador y Estadísticas)
 
-```mermaid
-classDiagram
-    class Player {
-        <<record>>
-        +String idPlayer
-        +String idUser
-        +String nickname
-        +Stats stats
-        +withOutcome(MatchOutcome outcome) Player
-    }
-
-    class Stats {
-        <<record>>
-        +int wins
-        +int draws
-        +int losses
-        +empty()$ Stats
-        +apply(MatchOutcome outcome) Stats
-    }
-
-    class MatchOutcome {
-        <<enumeration>>
-        WIN
-        DRAW
-        LOSS
-    }
-
-    class CreatePlayerInput {
-        <<record>>
-        +String idUser
-        +String nickname
-    }
-
-    class UpdateStatsInput {
-        <<record>>
-        +String idPlayer
-        +MatchOutcome outcome
-    }
-
-    class PlayerStore {
-        <<interface>>
-        +save(Player player) void
-        +findById(String idPlayer) Optional~Player~
-        +findByUserId(String idUser) Optional~Player~
-    }
-
-    class Operation~I, O~ {
-        <<interface>>
-        +execute(I input) O
-    }
-
-    class CreatePlayerOperation {
-        +execute(CreatePlayerInput input) Output~Player~
-    }
-
-    class GetPlayerOperation {
-        +execute(String id) Output~Player~
-    }
-
-    class UpdatePlayerStatsOperation {
-        +execute(UpdateStatsInput input) Output~Player~
-    }
-
-    class SqlPlayerStore {
-        +save(Player player) void
-        +findById(String idPlayer) Optional~Player~
-        +findByUserId(String idUser) Optional~Player~
-    }
-
-    class CreatePlayerEndPoint
-    class GetPlayerEndPoint
-    class UpdatePlayerStatsEndPoint
-
-    Player --> Stats : stats
-    Player ..> MatchOutcome : withOutcome
-    Stats ..> MatchOutcome : apply
-    UpdateStatsInput --> MatchOutcome : outcome
-
-    CreatePlayerOperation ..|> Operation
-    GetPlayerOperation ..|> Operation
-    UpdatePlayerStatsOperation ..|> Operation
-
-    CreatePlayerOperation --> PlayerStore
-    GetPlayerOperation --> PlayerStore
-    UpdatePlayerStatsOperation --> PlayerStore
-    SqlPlayerStore ..|> PlayerStore
-
-    CreatePlayerEndPoint --> CreatePlayerOperation
-    GetPlayerEndPoint --> GetPlayerOperation
-    UpdatePlayerStatsEndPoint --> UpdatePlayerStatsOperation
-```
+Diagrama de clases del servicio de jugadores (`CreatePlayerOperation`, `GetPlayerOperation`, `UpdatePlayerStatsOperation`, `PlayerStore`, `SqlPlayerStore`, `SqlPlayerMapper`, `SqliteDialect` y endpoints REST):
 
 ![Diagrama de Clases - Player Service](player-service/chess-player-class-diagram.jpg)
 

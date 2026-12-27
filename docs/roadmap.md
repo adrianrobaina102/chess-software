@@ -4,7 +4,7 @@ Resumen del estado actual y de las tareas finales de cierre antes de la entrega.
 
 ---
 
-## ✅ Ya completado
+## Ya completado
 
 ### Núcleo y Reglas (`backend/game`)
 - Modelo de dominio inmutable (`GamePosition`, `Board`, `BoardBuilder`, `StandardBoardSetup`, `Square`, `Move`, `Piece`, `Color`, `File`, `Rank`, `State`, `CastlingRight`, `GameStatus`, `FamousGame`).
@@ -26,7 +26,7 @@ Resumen del estado actual y de las tareas finales de cierre antes de la entrega.
 
 ---
 
-## 📋 Pendiente únicamente para cierre de entrega
+## Pendiente únicamente para cierre de entrega
 
 | Tarea | Qué aporta |
 | :--- | :--- |
@@ -39,7 +39,7 @@ Resumen del estado actual y de las tareas finales de cierre antes de la entrega.
 
 ---
 
-## 🔮 Implementaciones futuras
+## Implementaciones futuras
 
 | Tarea | Qué aporta |
 | :--- | :--- |
