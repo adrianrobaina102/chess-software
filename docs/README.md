@@ -1,10 +1,10 @@
-# 📚 Documentación Técnica — Chess Software (ULPGC)
+# Documentación Técnica — Chess Software (ULPGC)
 
 Bienvenido al centro de documentación técnica del sistema de **Salas para Jugar al Ajedrez**, proyecto de la asignatura **Ingeniería del Software 2** en la Escuela de Ingeniería Informática de la ULPGC.
 
 ---
 
-## 🗂️ Índice de Secciones
+## Índice de Secciones
 
 | Documento | Descripción |
 | :--- | :--- |
@@ -18,7 +18,7 @@ Bienvenido al centro de documentación técnica del sistema de **Salas para Juga
 
 ---
 
-## 🏛️ Principios Arquitectónicos Fundamentales
+## Principios Arquitectónicos Fundamentales
 
 1. **Arquitectura Hexagonal (Puertos y Adaptadores):**  
    El Core (`architecture`) está completamente aislado del exterior. No contiene dependencias de Javalin (`Context`), frameworks HTTP, sockets ni persistencia directa.
