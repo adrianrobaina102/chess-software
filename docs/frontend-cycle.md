@@ -7,7 +7,7 @@ Este documento describe de forma simple y visual cómo el cliente web interactú
 ## 1. Esquema del Ciclo Web
 
 ```text
-[ Usuario ] ── Clic en el navegador (http://localhost / http://localhost:7070)
+[ Usuario ] ── Clic en el navegador (http://localhost:7070)
     │
     ├─> Al entrar / iniciar partida:
     │   [ app.js ] ──> [ api.js (ChessApiClient) ] ── HTTP/REST ──> [ Microservicios ]
