@@ -53,7 +53,7 @@ chess-software/
 │   ├── quality-report.md                       # Informe de cobertura JaCoCo y SonarCloud
 │   ├── roadmap.md                              # Estado del proyecto y tareas de cierre
 │   ├── screenshots/                            # Capturas de la interfaz y flujos principales
-│   └── diagrams/                               # Diagramas de clases (.drawio y .jpg) de los 4 servicios
+│   └── diagrams/                               # Diagramas de clases (.jpg) de los 4 servicios
 ├── frontend/                                   # SPA estática sin dependencias externas
 │   ├── index.html                              # Estructura principal, tableros y modales
 │   ├── style.css                               # Tema oscuro de torneo y tablero 1:1
@@ -116,7 +116,9 @@ Cada microservicio expone una API REST con Javalin (y WebSockets donde aplica), 
 > [!NOTE]
 > Para una visión visual exhaustiva de todo el diseño, consulta los **[Diagramas de Clases UML en docs/diagrams/](docs/diagrams/README.md)** con el modelado detallado de los 4 servicios.
 
-![Diagrama de Clases UML del Backend](docs/diagrams/chess-backend-class-diagram.jpg)
+![Diagrama de Clases UML - Dominio y Bots](docs/diagrams/chess-game-domain-diagram.jpg)
+
+![Diagrama de Clases UML - Aplicación y Adaptadores](docs/diagrams/chess-game-application-diagram.jpg)
 
 ### Modelo (`software.ulpgc.chess.architecture.model`)
 Estructuras de datos inmutables y representación lógica del ajedrez sin dependencias externas:
