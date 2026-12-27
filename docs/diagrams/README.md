@@ -10,11 +10,7 @@ Diagrama de clases integral del módulo del backend encargado del modelado puro 
 
 ![Diagrama de Clases - Modelo de Dominio](game/chess-game-model-diagram.jpg)
 
-![Diagrama de Clases - Reglas y Bots](game/chess-game-rules-bots-diagram.jpg)
-
-![Diagrama de Clases - Operaciones de Tablero y Puertos](game/chess-game-operations-diagram.jpg)
-
-![Diagrama de Clases - Persistencia, Bots y WebSockets](game/chess-game-persistence-diagram.jpg)
+Otros diagramas de `backend/game`: [Reglas y Bots](game/chess-game-rules-bots-diagram.jpg) · [Operaciones de Tablero y Puertos](game/chess-game-operations-diagram.jpg) · [Persistencia, Bots y WebSockets](game/chess-game-persistence-diagram.jpg).
 
 ### Puntos Clave de Diseño:
 
@@ -66,4 +62,4 @@ Diagrama de clases del servicio de salas y emparejamiento (`CreateMatchOperation
 
 ![Diagrama de Clases - Match Service (Core y Persistencia)](match-service/chess-match-core-diagram.jpg)
 
-![Diagrama de Clases - Match Service (Tiempo Real, Tablas y Endpoints)](match-service/chess-match-realtime-diagram.jpg)
+Diagrama complementario de `match-service`: [Tiempo Real, Relojes, Tablas y Endpoints](match-service/chess-match-realtime-diagram.jpg).
