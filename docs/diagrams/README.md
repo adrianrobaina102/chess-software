@@ -8,13 +8,13 @@ Este directorio contiene los diagramas de clases UML correspondientes al sistema
 
 Diagrama de clases integral del módulo del backend encargado del modelado puro del ajedrez, orquestación mediante casos de uso, abstracción de puertos de entrada/salida y adaptadores técnicos (HTTP Javalin, FEN, UCI y Algebraico).
 
-![Diagrama de Clases - Modelo de Dominio](chess-game-model-diagram.jpg)
+![Diagrama de Clases - Modelo de Dominio](game/chess-game-model-diagram.jpg)
 
-![Diagrama de Clases - Reglas y Bots](chess-game-rules-bots-diagram.jpg)
+![Diagrama de Clases - Reglas y Bots](game/chess-game-rules-bots-diagram.jpg)
 
-![Diagrama de Clases - Operaciones de Tablero y Puertos](chess-game-operations-diagram.jpg)
+![Diagrama de Clases - Operaciones de Tablero y Puertos](game/chess-game-operations-diagram.jpg)
 
-![Diagrama de Clases - Persistencia, Bots y WebSockets](chess-game-persistence-diagram.jpg)
+![Diagrama de Clases - Persistencia, Bots y WebSockets](game/chess-game-persistence-diagram.jpg)
 
 ### Puntos Clave de Diseño:
 
@@ -138,7 +138,7 @@ classDiagram
     UpdatePlayerStatsEndPoint --> UpdatePlayerStatsOperation
 ```
 
-![Diagrama de Clases - Player Service](chess-player-class-diagram.jpg)
+![Diagrama de Clases - Player Service](player-service/chess-player-class-diagram.jpg)
 
 ---
 
@@ -146,7 +146,7 @@ classDiagram
 
 Diagrama de clases del servicio de autenticación (`RegisterUserOperation`, `AuthenticateUserOperation`, `Sha256PasswordHasher`, `HmacTokenProvider`, `HmacSigner`, `SqlUserStore`, `SqlUserMapper` y endpoints REST):
 
-![Diagrama de Clases - Auth Service](chess-auth-class-diagram.jpg)
+![Diagrama de Clases - Auth Service](auth-service/chess-auth-class-diagram.jpg)
 
 ---
 
@@ -154,6 +154,6 @@ Diagrama de clases del servicio de autenticación (`RegisterUserOperation`, `Aut
 
 Diagrama de clases del servicio de salas y emparejamiento (`CreateMatchOperation`, `JoinMatchOperation`, `TickMatchClockOperation`, `OfferDrawOperation`, `RespondDrawOperation`, `FinishMatchOperation`, `MatchWebSocketNotifier`, `SqlMatchStore`, `SqlMatchMapper` y clientes HTTP hacia `game` y `player-service`):
 
-![Diagrama de Clases - Match Service (Core y Persistencia)](chess-match-core-diagram.jpg)
+![Diagrama de Clases - Match Service (Core y Persistencia)](match-service/chess-match-core-diagram.jpg)
 
-![Diagrama de Clases - Match Service (Tiempo Real, Tablas y Endpoints)](chess-match-realtime-diagram.jpg)
+![Diagrama de Clases - Match Service (Tiempo Real, Tablas y Endpoints)](match-service/chess-match-realtime-diagram.jpg)
