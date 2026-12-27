@@ -8,7 +8,9 @@ Este directorio contiene los diagramas de clases UML correspondientes al sistema
 
 Diagrama de clases integral del módulo del backend encargado del modelado puro del ajedrez, orquestación mediante casos de uso, abstracción de puertos de entrada/salida y adaptadores técnicos (HTTP Javalin, FEN, UCI y Algebraico).
 
-![Diagrama de Clases - Chess Backend](chess-backend-class-diagram.jpg)
+![Diagrama de Clases - Dominio y Bots](chess-game-domain-diagram.jpg)
+
+![Diagrama de Clases - Aplicación y Adaptadores](chess-game-application-diagram.jpg)
 
 ### Puntos Clave de Diseño:
 
@@ -132,7 +134,7 @@ classDiagram
     UpdatePlayerStatsEndPoint --> UpdatePlayerStatsOperation
 ```
 
-*(Archivo fuente editable: [`chess-player-class-diagram.drawio`](chess-player-class-diagram.drawio).)*
+![Diagrama de Clases - Player Service](chess-player-class-diagram.jpg)
 
 ---
 
@@ -142,8 +144,6 @@ Diagrama de clases del servicio de autenticación (`RegisterUserOperation`, `Aut
 
 ![Diagrama de Clases - Auth Service](chess-auth-class-diagram.jpg)
 
-*(Archivo fuente editable: [`chess-auth-class-diagram.drawio`](chess-auth-class-diagram.drawio).)*
-
 ---
 
 ## 4. Módulo `backend/match-service` (Salas, Relojes, Tablas e Historial)
@@ -151,5 +151,3 @@ Diagrama de clases del servicio de autenticación (`RegisterUserOperation`, `Aut
 Diagrama de clases del servicio de salas y emparejamiento (`CreateMatchOperation`, `JoinMatchOperation`, `TickMatchClockOperation`, `OfferDrawOperation`, `RespondDrawOperation`, `FinishMatchOperation`, `MatchWebSocketNotifier`, `SqlMatchStore`, `SqlMatchMapper` y clientes HTTP hacia `game` y `player-service`):
 
 ![Diagrama de Clases - Match Service](chess-match-class-diagram.jpg)
-
-*(Archivo fuente editable: [`chess-match-class-diagram.drawio`](chess-match-class-diagram.drawio).)*

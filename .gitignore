@@ -47,3 +47,6 @@ build/
 games/
 *.db
 *.db-journal
+
+### Local editable diagrams ###
+*.drawio

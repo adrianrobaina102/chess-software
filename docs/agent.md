@@ -217,7 +217,7 @@ Para descargar al desarrollador de la fatiga mental y asegurar el cumplimiento d
 - **Hito Funcional Completado:** Al terminar un subsistema completo (ej. sistema de salas, multiusuario, persistencia, reloj) con tests en verde $\to$ *"¡Ojo, jefe! Hemos completado este hito funcional, toca hacer merge a master y clavar el tag vX.X.0"*.
 
 ### F. Reglas de Diagramas UML (`.drawio` en el repositorio)
-- **Diagrama editable en el repositorio:** El diagrama de clases del backend se mantiene directamente en [`docs/diagrams/chess-backend-class-diagram.drawio`](diagrams/chess-backend-class-diagram.drawio) para que el asistente pueda actualizarlo automáticamente sin copiar XML por el chat. *(Para las capturas finales de entrega o `README.md`, se exportará a `.jpg` cuando corresponda.)*
+- **Diagrama editable en el repositorio:** Los diagramas de clases se mantienen en local en formato `.drawio` (ignorados por Git) y se exportan a `.jpg` en `docs/diagrams/` para `README.md` y documentación pública.
 - **Sincronización Obligatoria al Crear o Modificar Clases:** Cada vez que se cree una nueva clase/interfaz/enum/record o se ajuste una clase existente (métodos, atributos o relaciones), el asistente **DEBE actualizar directamente el `.drawio`** en el repositorio.
 - **Criterio de Limpieza del Diagrama (Estilo UML del Core):**
   - No incluir los `adapters` de `infrastructure/` en el diagrama principal de arquitectura (`model`, `domain`, `operations` y `ports`), para mantenerlo legible y reducido.
