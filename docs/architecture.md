@@ -116,8 +116,12 @@ backend/game/src/main/java/software/ulpgc/chess/
 
 Para consultar el modelado exhaustivo de clases, atributos, métodos, relaciones y puertos, ver [docs/diagrams/README.md](diagrams/README.md).
 
-![Diagrama de Clases - Dominio y Bots](diagrams/chess-game-domain-diagram.jpg)
+![Diagrama de Clases - Modelo de Dominio](diagrams/chess-game-model-diagram.jpg)
 
-![Diagrama de Clases - Aplicación y Adaptadores](diagrams/chess-game-application-diagram.jpg)
+![Diagrama de Clases - Reglas y Bots](diagrams/chess-game-rules-bots-diagram.jpg)
+
+![Diagrama de Clases - Operaciones y Puertos](diagrams/chess-game-operations-diagram.jpg)
+
+![Diagrama de Clases - Persistencia y WebSockets](diagrams/chess-game-persistence-diagram.jpg)
 
 
