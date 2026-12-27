@@ -116,10 +116,19 @@ Cada microservicio expone una API REST con Javalin (y WebSockets donde aplica), 
 > [!NOTE]
 > Para una visión visual exhaustiva de todo el diseño, consulta los **[Diagramas de Clases UML en docs/diagrams/](docs/diagrams/README.md)** con el modelado detallado de los 4 servicios.
 
+### Bloque 1: Núcleo de Ajedrez (`backend/game`)
+Modela de forma inmutable y sin dependencias externas el tablero (`Board`, `BoardBuilder`), las coordenadas (`Square`, `File`, `Rank`), las piezas (`Piece`) y el estado completo FEN (`GamePosition`, `State`, `CastlingRight`, `GameStatus`).
+
 ![Diagrama de Clases UML - Modelo de Dominio](docs/diagrams/game/chess-game-model-diagram.jpg)
 
-> [!TIP]
-> El resto de diagramas de `game` (reglas/bots, operaciones de tablero y persistencia/WebSockets), así como los de `auth-service`, `player-service` y `match-service`, están disponibles en [`docs/diagrams/`](docs/diagrams/README.md).
+Otros diagramas de `backend/game`: [Reglas y Bots](docs/diagrams/game/chess-game-rules-bots-diagram.jpg) · [Operaciones y Puertos](docs/diagrams/game/chess-game-operations-diagram.jpg) · [Persistencia y WebSockets](docs/diagrams/game/chess-game-persistence-diagram.jpg).
+
+### Bloque 2: Salas y Microservicios (`match-service`, `auth-service`, `player-service`)
+Orquesta el ciclo de vida de las salas multijugador (`Match`, `MatchClock`), la persistencia SQLite desacoplada por puertos (`MatchStore`) y la comunicación HTTP entre microservicios (`GameServiceClient`, `PlayerServiceClient`).
+
+![Diagrama de Clases UML - Match Service Core](docs/diagrams/match-service/chess-match-core-diagram.jpg)
+
+Otros diagramas de microservicios: [Match Tiempo Real y Tablas](docs/diagrams/match-service/chess-match-realtime-diagram.jpg) · [Auth Service](docs/diagrams/auth-service/chess-auth-class-diagram.jpg) · [Player Service](docs/diagrams/player-service/chess-player-class-diagram.jpg).
 
 ### Modelo (`software.ulpgc.chess.architecture.model`)
 Estructuras de datos inmutables y representación lógica del ajedrez sin dependencias externas:
