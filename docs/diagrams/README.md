@@ -8,9 +8,13 @@ Este directorio contiene los diagramas de clases UML correspondientes al sistema
 
 Diagrama de clases integral del módulo del backend encargado del modelado puro del ajedrez, orquestación mediante casos de uso, abstracción de puertos de entrada/salida y adaptadores técnicos (HTTP Javalin, FEN, UCI y Algebraico).
 
-![Diagrama de Clases - Dominio y Bots](chess-game-domain-diagram.jpg)
+![Diagrama de Clases - Modelo de Dominio](chess-game-model-diagram.jpg)
 
-![Diagrama de Clases - Aplicación y Adaptadores](chess-game-application-diagram.jpg)
+![Diagrama de Clases - Reglas y Bots](chess-game-rules-bots-diagram.jpg)
+
+![Diagrama de Clases - Operaciones de Tablero y Puertos](chess-game-operations-diagram.jpg)
+
+![Diagrama de Clases - Persistencia, Bots y WebSockets](chess-game-persistence-diagram.jpg)
 
 ### Puntos Clave de Diseño:
 
@@ -150,4 +154,6 @@ Diagrama de clases del servicio de autenticación (`RegisterUserOperation`, `Aut
 
 Diagrama de clases del servicio de salas y emparejamiento (`CreateMatchOperation`, `JoinMatchOperation`, `TickMatchClockOperation`, `OfferDrawOperation`, `RespondDrawOperation`, `FinishMatchOperation`, `MatchWebSocketNotifier`, `SqlMatchStore`, `SqlMatchMapper` y clientes HTTP hacia `game` y `player-service`):
 
-![Diagrama de Clases - Match Service](chess-match-class-diagram.jpg)
+![Diagrama de Clases - Match Service (Core y Persistencia)](chess-match-core-diagram.jpg)
+
+![Diagrama de Clases - Match Service (Tiempo Real, Tablas y Endpoints)](chess-match-realtime-diagram.jpg)
