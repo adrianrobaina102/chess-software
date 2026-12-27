@@ -116,13 +116,13 @@ Cada microservicio expone una API REST con Javalin (y WebSockets donde aplica), 
 > [!NOTE]
 > Para una visión visual exhaustiva de todo el diseño, consulta los **[Diagramas de Clases UML en docs/diagrams/](docs/diagrams/README.md)** con el modelado detallado de los 4 servicios.
 
-![Diagrama de Clases UML - Modelo de Dominio](docs/diagrams/chess-game-model-diagram.jpg)
+![Diagrama de Clases UML - Modelo de Dominio](docs/diagrams/game/chess-game-model-diagram.jpg)
 
-![Diagrama de Clases UML - Reglas y Bots](docs/diagrams/chess-game-rules-bots-diagram.jpg)
+![Diagrama de Clases UML - Reglas y Bots](docs/diagrams/game/chess-game-rules-bots-diagram.jpg)
 
-![Diagrama de Clases UML - Operaciones de Tablero y Puertos](docs/diagrams/chess-game-operations-diagram.jpg)
+![Diagrama de Clases UML - Operaciones de Tablero y Puertos](docs/diagrams/game/chess-game-operations-diagram.jpg)
 
-![Diagrama de Clases UML - Persistencia, Bots y WebSockets](docs/diagrams/chess-game-persistence-diagram.jpg)
+![Diagrama de Clases UML - Persistencia, Bots y WebSockets](docs/diagrams/game/chess-game-persistence-diagram.jpg)
 
 ### Modelo (`software.ulpgc.chess.architecture.model`)
 Estructuras de datos inmutables y representación lógica del ajedrez sin dependencias externas:
