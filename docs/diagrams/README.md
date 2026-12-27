@@ -6,7 +6,7 @@ Este directorio contiene los diagramas de clases UML correspondientes al sistema
 
 ## 1. Módulo `backend/game` (Núcleo de Ajedrez, Casos de Uso y Adaptadores)
 
-Diagrama de clases integral del módulo del backend encargado del modelado puro del ajedrez, orquestación mediante casos de uso, abstracción de puertos de entrada/salida y adaptadores técnicos (HTTP Javalin, FEN, UCI y Algebraico).
+Diagrama principal del modelo de dominio del módulo `backend/game` encargado del modelado puro del ajedrez, junto con enlaces al resto de diagramas (reglas/bots, operaciones/puertos y persistencia/WebSockets).
 
 ![Diagrama de Clases - Modelo de Dominio](game/chess-game-model-diagram.jpg)
 

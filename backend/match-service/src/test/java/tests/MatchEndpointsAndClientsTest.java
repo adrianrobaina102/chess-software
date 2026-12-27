@@ -66,7 +66,7 @@ class MatchEndpointsAndClientsTest {
                     .POST(HttpRequest.BodyPublishers.ofString("{\"code\":\"NOPE00\",\"playerId\":\"p2\",\"playerName\":\"B\"}")).build(), HttpResponse.BodyHandlers.ofString());
             assertThat(badJoin.statusCode()).isEqualTo(400);
 
-            for (String path : new String[]{"/api/matches", "/api/matches/tick", "/api/matches/draw/offer", "/api/matches/draw/respond", "/api/matches/finish"}) {
+            for (String path : new String[]{"/api/matches", "/api/matches/m1/tick", "/api/matches/m1/draw/offer", "/api/matches/m1/draw/respond", "/api/matches/finish"}) {
                 var res = client.send(HttpRequest.newBuilder(URI.create(base + path))
                         .header("Content-Type", "application/json")
                         .POST(HttpRequest.BodyPublishers.ofString("{\"code\":\"NOPE00\",\"playerId\":\"p1\",\"winnerId\":\"p1\",\"accept\":true}")).build(), HttpResponse.BodyHandlers.ofString());

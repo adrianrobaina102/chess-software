@@ -35,11 +35,11 @@ mvn -f backend/match-service/pom.xml test
 * `backend/auth-service` (`7071`): registro, login, hash de contraseñas y emisión/verificación de tokens HMAC.
 * `backend/player-service` (`7072`): perfiles de jugador y estadísticas (`wins`, `losses`, `draws`).
 * `backend/match-service` (`7073`): salas multijugador, unión, reconexión, reloj en tiempo real, ofertas de tablas e historial.
-* `backend/load-balancer` (`80`): balanceador **Nginx + Consul** (`docker-compose.yml`).
+* `backend/load-balancer` (`8080` -> `80`): balanceador **Nginx + Consul** (`docker-compose.yml`).
 
 ### Ejecución del Sistema
 1. Ejecutar `software.ulpgc.chess.Main` en `game`, `auth-service`, `player-service` y `match-service` (o levantar todo el stack con `docker compose up -d --build` desde `backend/load-balancer/`).
-2. Abrir la interfaz web en `http://localhost` (vía Nginx) o `http://localhost:7070`.
+2. Abrir la interfaz web en `http://localhost:7070` (o usar la API vía Nginx en `http://localhost:8080`).
 
 ## 4. Estructura del proyecto
 
