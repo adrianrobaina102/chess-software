@@ -32,7 +32,7 @@ Otros diagramas de `backend/game`: [Reglas y Bots](game/chess-game-rules-bots-di
 
 ### D. Adaptadores de Infraestructura (`infrastructure.adapters`)
 - **Adaptadores de Entrada (`adapters.in`):** `rest/` (9 `EndPoint`s Javalin) y `deserializers/` (`Fen*Deserializer`, `UciMoveDeserializer`, `AlgebraicPositionDeserializer`).
-- **Adaptadores de Salida (`adapters.out`):** `persistence/` (`SqlGameStore`, `SqliteDialect`, `FileGameStore`, `JsonFamousGamesProvider`), `serializers/` (`Fen*Serializer`, `UciMoveSerializer`, `AlgebraicPositionSerializer`) y `ws/` (`GameWebSocketNotifier`, `GameEventPayloadSerializer`).
+- **Adaptadores de Salida (`adapters.out`):** `persistence/` (`SqlGameStore`, `SqliteDialect`, `JsonFamousGamesProvider`), `serializers/` (`Fen*Serializer`, `UciMoveSerializer`, `AlgebraicPositionSerializer`) y `ws/` (`GameWebSocketNotifier`, `GameEventPayloadSerializer`).
 
 ### E. Inversión de Dependencias (Pure DI — `infrastructure.service`)
 - Ninguna clase de negocio o adaptador crea instancias acopladas de sus colaboradores.

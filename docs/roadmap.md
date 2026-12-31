@@ -12,7 +12,7 @@ Resumen del estado actual y de las tareas finales de cierre antes de la entrega.
 - Reglas de movimiento por pieza (`RookRule`, `BishopRule`, `QueenRule`, `KingRule`, `KnightRule`, `PawnRule`, `PawnMoveFilter`, `CastlingRule`).
 - Validación legal completa con detección de jaque, jaque mate, ahogado (`PseudoLegalMoveValidator`, `CheckDetector`, `ChessMoveValidator`, `GameStatusEvaluator`), coronación (`q/r/b/n`), enroque completo y *en passant*.
 - Modo Un Jugador contra Bot con 5 niveles (`RandomChessBot`, `CaptureFirstChessBot`, `GreedyChessBot`, `MinimaxChessBot`).
-- Persistencia SQLite (`SqlGameStore` + `SqliteDialect`), almacenamiento en archivo (`FileGameStore`), catálogo JSON (`JsonFamousGamesProvider`), WebSockets (`GameWebSocketNotifier` + `GameEventPayloadSerializer`) y pruebas unitarias.
+- Persistencia SQLite (`SqlGameStore` + `SqliteDialect`), catálogo JSON (`JsonFamousGamesProvider`), WebSockets (`GameWebSocketNotifier` + `GameEventPayloadSerializer`) y pruebas unitarias.
 
 ### Microservicios, Infraestructura y Calidad SOLID
 - **`auth-service` (`7071`):** registro, login, `Sha256PasswordHasher`, `HmacTokenProvider` + `HmacSigner`, `SqlUserStore` + `SqlUserMapper` y tests.
