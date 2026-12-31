@@ -70,7 +70,7 @@ chess-software/
     │       │   └── ports/                      # in/ y out/ (events/, persistence/, serializers/)
     │       ├── infrastructure/
     │       │   ├── adapters/in/                # rest/ (EndPoints Javalin) y deserializers/ (FEN, UCI, algebraico)
-    │       │   ├── adapters/out/               # persistence/ (SqlGameStore, FileGameStore, JsonFamousGamesProvider), serializers/, ws/
+    │       │   ├── adapters/out/               # persistence/ (SqlGameStore, JsonFamousGamesProvider), serializers/, ws/
     │       │   └── service/                    # WebService, ConsulRegistrar, GameAdapters, GameWiring, GameEndpoints
     │       └── Main.java                       # Punto de entrada mínimo
     ├── auth-service/                           # Microservicio de autenticación
@@ -138,7 +138,7 @@ Interfaces segregadas (ISP) que definen los contratos entre el núcleo y el exte
 
 ### Adaptadores y Ensamblaje (`software.ulpgc.chess.infrastructure`)
 * **Adaptadores de entrada (`adapters.in`):** Endpoints Javalin (`rest/`, todos implementando `EndPoint`) y deserializadores FEN/UCI/algebraico (`deserializers/`).
-* **Adaptadores de salida (`adapters.out`):** Persistencia SQLite (`SqlGameStore`, `SqliteDialect`) y archivo (`FileGameStore`, `JsonFamousGamesProvider`), serializadores FEN/UCI/algebraico (`serializers/`), y notificaciones WebSocket (`GameWebSocketNotifier` + `GameEventPayloadSerializer`).
+* **Adaptadores de salida (`adapters.out`):** Persistencia SQLite (`SqlGameStore`, `SqliteDialect`) y catálogo JSON (`JsonFamousGamesProvider`), serializadores FEN/UCI/algebraico (`serializers/`), y notificaciones WebSocket (`GameWebSocketNotifier` + `GameEventPayloadSerializer`).
 * **Ensamblaje (`service`):** Pure DI mediante `GameAdapters`, `GameWiring`, `GameEndpoints`, `WebService` y `ConsulRegistrar` (y equivalentes `*Wiring` / `*Endpoints` en `auth-service`, `player-service` y `match-service`).
 
 ## 7. Arquitectura hexagonal ligera del Frontend
@@ -186,7 +186,7 @@ Sobre la base multijugador se han incorporado funcionalidades propias completas 
 
 ## 11. Verificación
 El repositorio incluye pruebas unitarias automatizadas con JUnit 5 y AssertJ en todos los microservicios:
-* **`backend/game`:** `tests.in`, `tests.model`, `tests.out` (incluidos `SqlGameStoreTest`, `FileGameStoreTest` y `JsonFamousGamesProviderTest`), `tests.process` (`ChessBotTest`, `ChessMoveValidatorTest`, `GameStatusEvaluatorTest`) y `tests.operations`.
+* **`backend/game`:** `tests.in`, `tests.model`, `tests.out` (incluidos `SqlGameStoreTest` y `JsonFamousGamesProviderTest`), `tests.process` (`ChessBotTest`, `ChessMoveValidatorTest`, `GameStatusEvaluatorTest`) y `tests.operations`.
 * **`backend/auth-service`:** operaciones de registro/login, `SqlUserStore` y adaptadores HMAC/hash.
 * **`backend/player-service`:** creación/consulta de jugador, actualización de estadísticas y `SqlPlayerStore`.
 * **`backend/match-service`:** creación (con elección de color), unión, reconexión, historial, reloj, ofertas de tablas, `SqlMatchStore` y pruebas E2E ([`AcceptanceTests.java`](backend/match-service/src/test/java/tests/AcceptanceTests.java)) contra Nginx.

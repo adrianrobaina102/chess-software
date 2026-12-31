@@ -104,7 +104,7 @@ backend/game/src/main/java/software/ulpgc/chess/
 ├── infrastructure/                      <-- EL EXTERIOR (Traducción, persistencia y librerías)
 │   ├── adapters/                        <-- Implementaciones concretas:
 │   │   ├── in/                          <-- rest/ (Javalin EndPoints) y deserializers/ (FEN, UCI, Algebraic)
-│   │   └── out/                         <-- persistence/ (SqlGameStore, FileGameStore, JsonFamousGamesProvider), serializers/, ws/
+│   │   └── out/                         <-- persistence/ (SqlGameStore, JsonFamousGamesProvider), serializers/, ws/
 │   └── service/                         <-- Pure DI y arranque (GameAdapters, GameWiring, GameEndpoints, WebService, ConsulRegistrar)
 │
 └── Main.java                            <-- Punto de entrada mínimo
